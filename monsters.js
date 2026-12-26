@@ -80,10 +80,10 @@ const DRAW={
   bone(f.n,0,.22,0,.1,.26,.2,c);const m=mul(f.n,mul(T(f.tw*.01,.24,.03),RX(e.scare?-.45:f.hot?-.75:-1.3)));headOn('neck',mul(m,S(1.15,1.15,1.15)));if(e.scare)faceM=m},
  // Clarkitect's model (caroler.js). It moves like bad stop motion: everything holds still, then snaps to the next pose.
  caroler(e){const hot=e.hot||e.scare,n=Math.floor(time*(hot?11:7)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
-  if(!e.scare&&(e.jn!==n||e.jx===undefined)){e.jn=n;e.jx=e.x;e.jy=e.y;e.jz=e.z;e.jw=e.yaw+(h(1)-.5)*(hot?.5:.9);e.jk=h(2)<.45&&e.jk!==undefined?e.jk:h(3)*(hot?6:5)|0;e.jg=e.walk}
+  if(!e.scare&&(e.jx===undefined||e.jn!==n&&Math.hypot(e.x-e.jx,e.z-e.jz)>.02)){e.jn=n;e.jl=h(4);e.jx=e.x;e.jy=e.y;e.jz=e.z;e.jw=e.yaw+(h(1)-.5)*(hot?.5:.9);e.jk=h(2)<.45&&e.jk!==undefined?e.jk:h(3)*(hot?6:5)|0;e.jg=e.walk}
   const o=e.scare?0:e.jk,w=e.scare?0:Math.sin(e.jg*.8),m=mul(e.scare?at0(e):mul(T(e.jx,e.jy,e.jz),RY(e.jw)),RZ(w*.05));
   for(const[k,s]of[['l',-1],['r',1]])carPut(k,mul(m,mul(T(0,1.15,0),mul(RX(w*s*.55),T(0,-1.15,0)))));
-  const b=mul(m,mul(T(0,1.15,0),mul(RX(e.scare?.12:hot?.26:.04+h(4)*.14),T(0,-1.15,0))));
+  const b=mul(m,mul(T(0,1.15,0),mul(RX(e.scare?.12:hot?.26:.04+(e.jl||0)*.14),T(0,-1.15,0))));
   carPut('body'+o,b,CARPOSE[o]);const f=CAROLER.face;faceM=mul(b,T(f[0],f[1],f[2]))},
  bacterium(e){const k=[.09,.13,.05],k2=[.055,.08,.03];if(!e.st&&!e.scare){const m=at0(e);for(let q=0;q<9;q++){const a=q*.7;part('sphere',mul(m,mul(T(Math.cos(a)*.35,.16+.05*(q%3),Math.sin(a)*.35),S(.6,.34,.5))),q%2?k:k2)}for(let q=0;q<9;q++)limb(m,Math.cos(q)*.4,.3,Math.sin(q)*.4,1.4,.7,.06,k,q*.9);put('skull',mul(m,mul(T(.1,.3,.2),mul(RZ(1.3),RX(.4)))),[.35,.38,.3]);return}
   const f=ghoul(e,{H:1.15,sh:.75,c:k,t:[.35,.16,.1],al:.95,hs:1.7,lean:.45,hl:.62,aw:.1,lw:.13});for(let q=0;q<20;q++){const a=q*2.1;part('cap',mul(f.b,mul(mul(T(Math.sin(a)*.17,-.05+q*.042,Math.cos(a)*.12),mul(RY(a),RZ(1.1+Math.sin(q)*.5))),S(.05,.2,.05))),q%2?k:k2,18)}for(const h of f.hands)for(let q=0;q<7;q++)part('cap',mul(h,mul(mul(T(0,.05+q*.12,0),mul(RY(q*1.3),RZ(.6))),S(.035,.13,.035))),q%2?k2:k,18);bone(f.n,0,.16,0,.2,.24,.12,k);headOn('skull',mul(f.head(0,.32,.12,-.12),S(1.25,1.25,1.25)))},
@@ -109,7 +109,7 @@ const DRAW={
 let scare=null;
 const SCARE={still:{d:.56,s:'still'},headhunter:{d:.42,s:'deep'},caroler:{d:.62,s:'wood'},bacterium:{d:.66,s:'deep',y:.05},bellhop:{d:.56,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
 function lose(k){if(busy)return;busy=true;const q=SCARE[k]||SCARE.mimic,on=sv.scares!==false,end=on?1450:250;if(on){scare={k:SCARE[k]?k:'mimic',q,t0:time};document.body.classList.add('scared');scareSound(q.s)}else burst(90,1,.8,1.2,'lowpass');
- setTimeout(()=>{scare=null;dark(1,'')},end);setTimeout(()=>{document.body.classList.remove('scared');load(L.key);cam.d=0;dark(0);busy=false},end+900)}
+ setTimeout(()=>{scare=null;dark(1,'')},end);setTimeout(()=>{document.body.classList.remove('scared');load(inFestive()?'festive':L.key);cam.d=0;dark(0);busy=false},end+900)}
 function renderScare(){const u=P1.u,w=cv.width,h=cv.height,s=scare,t=time-s.t0,q=s.q,C=[-40,1.6,-40],j=(a,b)=>Math.sin(time*a+b);
  const d=t<.14?lerp(q.d*3.2,q.d*.92,t/.14):t<1.05?q.d*(1+.05*Math.sin(t*6)):lerp(q.d,q.d*.55,clamp((t-1.05)/.35,0,1)),e={k:s.k,x:0,y:0,z:0,yaw:Math.PI,scare:1,hot:1,walk:time*9,t:9,st:2,turned:1,stun:0,rage:1,skin:'green',wm:time};
  part.dry=1;DRAW[s.k](e);part.dry=0;const X=C[0]+j(71,0)*.012*q.d,Y=C[1]+(q.y||0)+j(83,2)*.014*q.d,Z=C[2]+d;e.x=X-faceM[12];e.y=Y-faceM[13];e.z=Z-faceM[14];

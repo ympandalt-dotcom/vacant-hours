@@ -278,7 +278,8 @@ function tube(L,x,y,z,ry,path,r,cols,turns){const n=cols.length,c=Math.cos(ry),s
  for(let i=0;i<P.length-1;i++)for(let k=0;k<n;k++){const a=at(i,k),b=at(i,k+1),d=at(i+1,k+1),e=at(i+1,k);for(const q of[a,b,d,a,d,e])L.v.push(...q,...cols[k],0,0,0)}}
 const caneP=(h,r)=>{const o=[];for(let k=0;k<=12;k++)o.push([0,h*k/12]);for(let k=1;k<=10;k++){const a=k/10*3.3;o.push([r-Math.cos(a)*r,h+Math.sin(a)*r])}return o},archP=(w,h)=>{const o=[];for(let k=0;k<=9;k++)o.push([-w,h*k/9]);for(let k=1;k<16;k++){const a=k/16*3.1416;o.push([-Math.cos(a)*w,h+Math.sin(a)*w])}for(let k=9;k>=0;k--)o.push([w,h*k/9]);return o};
 // The Caroler's rooms, from the recording: a dark room with one lit tree, and through the arch a red hall of candy canes.
-function redRooms(L){const R=[1,.1,.07],s=STY,rd=[.85,.03,.04],wh=[.92,.88,.84],gn=[.03,.05,.03],yl=[.9,.62,.1],sp=[1,.5,.16],
+const redZone=(x,z)=>z>132.9&&x>62&&x<104;
+function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.03,.04],wh=[.92,.88,.84],gn=[.03,.05,.03],yl=[.9,.62,.1],sp=[1,.5,.16],
   bigCane=(x,z,h,ry,r=.17)=>{tube(L,x,0,z,ry,caneP(h,r*2.7),r,[rd,rd,rd,wh,rd,wh,wh,rd,wh,wh],.045);L.solid(x-r,z-r,x+r,z+r,0,h);L.lights.push({x,z,col:[1,.3,.25],I:.28,r:4})},
   stripes=(x,z,w,h,ry)=>{tube(L,x,0,z,ry,archP(w,h),.13,[rd,rd,rd,yl,gn,gn,gn,yl],.05);for(const q of[-w,w]){const a=x+Math.cos(ry)*q,b=z-Math.sin(ry)*q;L.solid(a-.13,b-.13,a+.13,b+.13,0,2)}},
   dash=(x0,z0,x1,z1,y,col,gap=.62,t=.05)=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.floor(l/gap),ax=Math.abs(x1-x0)>.01;for(let k=0;k<n;k++){const q=(k+.5)/n;L.box(x0+(x1-x0)*q,y,z0+(z1-z0)*q,ax?gap*.6:t,.035,ax?t:gap*.6,col,M.glow)}},
@@ -308,10 +309,17 @@ function redRooms(L){const R=[1,.1,.07],s=STY,rd=[.85,.03,.04],wh=[.92,.88,.84],
  for(const[x,z,a]of[[74.5,170.5,0],[90.5,170.5,0],[82.5,180.5,0],[98.5,180.5,0],[70.5,175.5,1.571],[86.5,175.5,1.571]])stripes(x,z,1.7,1.9,a);
  prop.tree(L,82.5,178,0,3.4,1);prop.tree(L,64.5,186,0,3.2,1);prop.tree(L,101.5,166,0,3,1);prop.gift(L,81.4,0,176.8,.5,[.4,.05,.05],[.7,.6,.4]);prop.gift(L,83.8,0,177,.4,[.05,.2,.09],[.6,.1,.08]);
  for(const[x,z]of[[78.5,167],[94.5,176]]){const w=[.5,.34,.16];for(const q of[-1,1]){L.box(x,.5,z+q*.22,.62,1.1,.05,w,M.wood,0,0,-q*.36)}L.solid(x-.3,z-.35,x+.3,z+.35,0,1)}
- for(const x of[67,76,95])prop.door(L,x,0,187.93,'z',[.36,.17,.12]);prop.door(L,62.07,0,176,'x',[.36,.17,.12]);prop.sentry(L,79.4,186.9,0,3.14);prop.sentry(L,87,186.9,0,3.14);
+ for(const x of[67,76,95])prop.door(L,x,0,187.93,'z',[.36,.17,.12]);prop.sentry(L,79.4,186.9,0,3.14);prop.sentry(L,87,186.9,0,3.14);
  // back to the yellow halls: a black door and a window onto the canes
  L.carve(105,132,109,188,s.hall,0,3.3);for(const z of[137,147,157,167,180])L.light(107,z,[1,.9,.55],z===167?.45:.75,9,'panel');L.carve(104,168,105,174,s.hall,1.15,2.45);for(const z of[168.05,170,172,173.95])L.box(104.5,1.8,z,.3,1.3,.09,[.42,.36,.2],M.wood);
  L.carve(104,182,105,183,s.hall,0,2.3);openDoor(L,104.5,182.5,'x',[.07,.05,.045]);frame(104.5,182.5,'x',[.12,.08,.05]);L.box(108.96,1,160,.05,.14,55,[.3,.19,.08],M.wood);
+ // much darker than the rest of the Lobby: only the bulbs and a little red get through
+ for(const l of L.lights.slice(n0))if(redZone(l.x,l.z))l.I*=l.r>12?.12:l.z>164?.27:.4;
+ // the blue house built into the end wall. Its front door is the way to Liminal Home
+ L.fill(62,170,63,182);const bl=[.13,.27,.5],tr=[.75,.74,.68];L.box(63.06,2.15,176,.12,4.3,12,bl,M.siding);for(const z of[170.1,181.9])L.box(63.14,2.15,z,.16,4.3,.22,tr);L.box(63.55,3.25,176,1.3,.12,12.4,[.09,.09,.12],M.siding,0,-.42);
+ prop.door(L,63.16,0,176,'x',[.42,.06,.05]);prop.wreath(L,63.3,1.62,176,'x');for(const z of[172.6,179.4]){prop.win(L,63.15,1.6,z,'x',1.9,1.3);L.box(63.2,.85,z,.2,.1,2.1,tr)}L.box(63.9,.05,176,1.5,.1,2.4,[.3,.29,.28],M.concrete);
+ prop.string(L,63.9,2.9,170.3,63.9,2.9,181.7);L.add(G.sphere,mul(T(63.3,2.45,176),S(.16,.2,.16)),[1,.7,.35],M.glow);L.glow(63.4,2.45,176,[1,.6,.25],1);L.lights.push({x:64.6,z:176,col:[1,.62,.3],I:.42,r:5});
+ (L.portals=L.portals||[]).push({x:64.2,z:176,t:'Enter Liminal Home',to:'home',at:[22.5,31.6,Math.PI]});
  L.subject('redroom',tx,1.7,tz,16);L.subject('canes',82,2,173.4,16);L.spot('spot19',86.5,186)}
 
 const lobby0=buildLobby,pools0=buildPools;
@@ -382,6 +390,9 @@ function buildHome(){const L=newLevel(104,96,{name:'Liminal Home',fog:[.03,.024,
  // front garden under an indoor night sky
  L.carve(12,6,90,29,s.lawn,0,14);L.carve(21,24,24,29,s.path,0,14);for(const x of[31,57,83]){L.carve(x-9,29,x-8,31,s.homew,0,2.25);openDoor(L,x-8.5,29.5,'z',[.4,.1,.08]);L.light(x-7,28.3,W,.9,9,'bulb',2.6);for(const q of[-4,4])prop.win(L,x-8.5+q,1.6,28.94,'z',2,1.4)}
  prop.fence(L,12.4,7,89,7,[.78,.76,.68],0);for(const[x,z]of[[18,14],[44,12],[70,16],[84,11]])prop.tree(L,x,z,0,5,x===44);for(let k=0;k<4;k++)L.light(22+k*18,18,[.5,.62,1],.45,14,'bulb',11);prop.snowman(L,36,18,0,1.1);L.sbox(56,0,19,1.9,1.2,4,[.12,.16,.2],M.metal);L.box(56,1.5,19.2,1.7,.6,2.1,[.03,.04,.05]);for(const q of[-.95,.95])for(const e of[-1.3,1.3])L.add(G.cyl,mul(mul(T(56+q,.32,19+e),RZ(1.571)),S(.64,.24,.64)),[.03,.03,.03]);
+ // the way back, at the end of the garden path
+ for(const q of[-1,1])L.box(22.5+q*.75,1.25,24.2,.16,2.5,.16,[.5,.05,.05],M.wood);L.box(22.5,2.5,24.2,1.9,.16,.2,[.5,.05,.05],M.wood);prop.string(L,21.6,2.75,24.2,23.4,2.75,24.2);prop.wreath(L,22.5,2.1,24.1,'z');L.lights.push({x:22.5,z:24.6,col:[1,.15,.08],I:.9,r:5});
+ L.portals=[{x:22.5,z:24.4,t:'Go to Festive Rooms',to:'lobby',at:[65.4,176,-Math.PI/2]}];
  L.items.push({id:'gift5',x:88.3,y:0,z:88},{id:'gift6',x:24,y:0,z:9});L.subject('living',19,1,32);L.subject('stairs2',58,2,67,14);L.subject('porch',48.5,1.6,29,20);L.spot('spot9',50.5,42.5);L.spot('spot10',44,20);
  L.mobs=[{k:'chair',x:20.5,z:38.5},{k:'chair',x:70.5,z:78.5}];L.menu=[23,1.6,38.5,18.5,1.1,32];return L}
 

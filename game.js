@@ -138,9 +138,9 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot17:['Photo spots','Cloud bench','Dreamcore'],
  spot18:['Photo spots','Two lawn chairs','Dreamcore, the pink side'],
  hilltv:['Places','Television on a hill','Dreamcore'],
- redroom:['Places','The Caroler\'s tree','Lobby, behind the three-knob door'],
- canes:['Places','Candy cane hall','Lobby, past the red room'],
- spot19:['Photo spots','Between the canes','Candy cane hall'],
+ redroom:['Places','The Caroler\'s tree','Festive Rooms'],
+ canes:['Places','Candy cane hall','Festive Rooms'],
+ spot19:['Photo spots','Between the canes','Festive Rooms'],
  spot6:['Photo spots','Under the arch lights','Christmas Square'],
  spot7:['Photo spots','Facing the window','Lobby, far east'],
  spot8:['Photo spots','Slide deck','Poolrooms'],
@@ -153,7 +153,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Follows first, then hunts. Staring makes it faster'],
- caroler:['Entities','Caroler','Red rooms. Faster than you, so stay near a door. Light makes it worse'],
+ caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
@@ -188,7 +188,9 @@ function floorAt(x,z,y,step,h,rad=.28){let g=-99;for(const[a,b]of[[-rad,-rad],[r
 function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.ceil(d/.25);for(let k=1;k<n;k++){const t=k/n;if(d*(1-t)<skip)break;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t,i=cell(x,z);if(i<0||y<L.f[i]||y>L.c[i])return false}
  // a shut door blocks the view
  for(const o of L.doors){if(o.o>.4)continue;const X=o.ax==='x',a=X?x0:z0,b=X?x1:z1,t=((X?o.x:o.z)-a)/(b-a||1e-6);if(t>0&&t<1&&Math.abs((X?z0+(z1-z0)*t-o.z:x0+(x1-x0)*t-o.x))<.5&&y0+(y1-y0)*t<o.y+2.2&&y0+(y1-y0)*t>o.y)return false}return true}
-function load(k,at){L=getLevel(k);const s=at||L.start;pl.x=s[0];pl.z=s[1];pl.y=L.f[L.i(s[0],s[1])];pl.vy=0;pl.yaw=pl.face=s[2];pl.pitch=0;ents(k);hud()}
+// Festive Rooms is part of the Lobby's map, but it has its own teleport: [level, x, z, facing]
+const ZONES={festive:['lobby',82,134.6,Math.PI]},inFestive=()=>!!L&&redCell(L.i(pl.x,pl.z)),placeName=()=>inFestive()?'Festive Rooms':L?L.name:'';let zoneWas='';
+function load(k,at){const zn=ZONES[k];if(zn){k=zn[0];at=at||zn.slice(1)}L=getLevel(k);const s=at||L.start;pl.x=s[0];pl.z=s[1];pl.y=L.f[L.i(s[0],s[1])];pl.vy=0;pl.yaw=pl.face=s[2];pl.pitch=0;ents(k);hud()}
 function step(dt){
  const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
  let ix=inp.x+((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)),iy=inp.y+((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0));const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}const moving=l>.12;
@@ -228,6 +230,7 @@ const KIND={
  mimic:{own:1,eye:1.3,kill:1},misremembered:{own:1,eye:1.3,kill:1},looker:{own:1,eye:1.5,kill:0}};
 function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:[e.x,e.z],hot:0,chase:0,walk:0,wp:0,st:0,t:0,stun:0,still:0,stare:0}));own=[];shots=[];spawnT=25+Math.random()*25;ticket=0;fieldT=0;flows.clear()}
 function flow(tx,tz,max=1e5){const W=L.W,n=W*L.H,d=new Int16Array(n).fill(-1),q=[L.i(tx,tz)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h];if(d[i]>=max)break;for(const j of[i+1,i-1,i+W,i-W]){if(j<0||j>=n||d[j]>=0||!L.s[j]||L.s[j].opaque)continue;if(Math.abs(L.f[i]-L.f[j])>.6||L.c[j]-L.f[j]<1.9||L.s[j]===STY.lift)continue;d[j]=d[i]+1;q.push(j)}}return d}
+let gloom=0;
 // only the Caroler may set foot in the red rooms
 const redCell=j=>L.key==='lobby'&&(j/L.W|0)>131&&j%L.W>61&&j%L.W<105;
 function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd&&(e.k==='caroler'||!redCell(j))){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
@@ -253,8 +256,11 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(q.ai==='sit'){e.hot=mobs.some(m=>m!==e&&KIND[m.k].kill&&Math.hypot(m.x-e.x,m.z-e.z)<14)?1:0;continue}
   if(q.ai==='watched'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.stare=w?e.stare+dt:0;let go=!w;
    e.hot=0;if(T&&go&&r<60&&(!q.gap||d>q.gap)){follow(e,f,w?2.6:q.sp,dt);e.hot=1;e.tk=(e.tk||0)+dt}continue}
-  // the Caroler staggers around its two red rooms. Step inside and it runs at you, faster than you can sprint, watched or not
-  if(q.ai==='carol'){if(T&&r<90){e.in=(e.in||0)+dt;e.hot=1;if(e.in>.9)follow(e,f,P.some(p=>beam(p,e))?q.sp+.8:q.sp,dt);else turnTo(e,T.x-e.x,T.z-e.z,dt)}else{e.in=0;e.hot=0;patrol(e,q,dt)}continue}
+  // The Caroler is a weeping angel: it only moves while nobody looks at it, and then it outruns you.
+  // Stare for more than 4 seconds, or put a flashlight on it, and it runs at you anyway for a while
+  if(q.ai==='carol'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.rage=Math.max(0,(e.rage||0)-dt);if(!T||r>=90){e.in=0;e.hot=0;e.stare=0;e.rage=0;if(!w)patrol(e,q,dt);continue}
+   e.in=(e.in||0)+dt;e.stare=clamp(e.stare+(w?dt:-dt*.5),0,9);if(e.stare>4){e.rage=6;e.stare=0}if(P.some(p=>inArea(p)&&beam(p,e)))e.rage=Math.max(e.rage,5);e.hot=0;
+   if(e.in>.9&&(!w||e.rage>0)){e.hot=1;follow(e,f,e.rage>0?q.sp+.6:q.sp,dt)}continue}
   if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
   if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.5?1:0;if(e.aim>1.7){e.aim=-1.6;const l=Math.hypot(T.x-e.x,T.z-e.z),v=11;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
@@ -365,7 +371,7 @@ function render(){size();if(L.fogAt)L.fog=L.fogAt(cam.x,cam.z);if(scare)return r
  fov=lerp(fov,tool===1&&mode==='play'?.78:pl.sp>4.5?1.24:1.12,.12);const f=w<h?fov*1.18:fov,yw=Math.atan2(-cam.dx,-cam.dz),pt=Math.asin(clamp(cam.dy,-1,1)),sh=ride&&ride.t>1.3&&ride.t<4.4?Math.sin(time*47)*.006:0;
  const VP=mul(persp(f,w/h,.07,L.day?300:130),mul(RX(-pt+sh),mul(RY(-yw),T(-cam.x,-cam.y,-cam.z))));
  gl.useProgram(P1.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1i(u.uL,0);gl.uniform1i(u.uTV,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.lm);
- gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,cam.x,cam.y,cam.z);gl.uniform3f(u.uFog,...L.fog);gl.uniform3f(u.uAmb,...L.amb);gl.uniform1f(u.uDen,L.dens);gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,uw);gl.uniform1f(u.uShot,shotLight);gl.uniform1f(u.uDim,dim);gl.uniform1f(u.uSelf,0);
+ gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,cam.x,cam.y,cam.z);gloom=lerp(gloom,mode!=='menu'&&redCell(L.i(cam.x,cam.z))?1:0,.07);const gm=(a,b)=>a.map((v,i)=>lerp(v,b[i],gloom));gl.uniform3f(u.uFog,...gm(L.fog,[.005,.001,.001]));gl.uniform3f(u.uAmb,...gm(L.amb,[.0045,.0025,.002]));gl.uniform1f(u.uDen,lerp(L.dens,.05,gloom));gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,uw);gl.uniform1f(u.uShot,shotLight);gl.uniform1f(u.uDim,dim);gl.uniform1f(u.uSelf,0);
  const on=mode!=='menu'&&torch&&tool!==1;gl.uniform1f(u.uFl,on&&tool===0?1:0);const sk=mode!=='menu'&&tool===3&&spk>0?.8+Math.random()*.35:0;gl.uniform4f(u.uSpk,pl.x-Math.sin(pl.face)*.6+Math.cos(pl.face)*.4,pl.y+1.45,pl.z-Math.cos(pl.face)*.6-Math.sin(pl.face)*.4,sk);let nf=null,nd=26;if(mode!=='menu')for(const p of others())if(p.l===L.key&&!p.z&&p.t===0&&p.o){const d=Math.hypot(p.x-cam.x,p.zz-cam.z);if(d<nd){nd=d;nf=p}}if(nf){const c=Math.cos(nf.p);gl.uniform4f(u.uQP,nf.x,nf.y+1.35,nf.zz,1);gl.uniform3f(u.uQD,-Math.sin(nf.a)*c,Math.sin(nf.p),-Math.cos(nf.a)*c)}else gl.uniform4f(u.uQP,0,0,0,0);gl.uniform3f(u.uFP,pl.x+Math.cos(pl.yaw)*.25,pl.y+pl.h-.35,pl.z-Math.sin(pl.yaw)*.25);const dy=cam.dy+.02,dl=Math.hypot(cam.dx,dy,cam.dz);gl.uniform3f(u.uFD,cam.dx/dl,dy/dl,cam.dz/dl);gl.uniform3f(u.uPl,mode==='menu'?-99:pl.x,pl.y,pl.z);
  bind(L.mesh.b);bind.last=null;gl.uniformMatrix4fv(u.uM,false,ID);gl.uniform3f(u.uTint,1,1,1);gl.uniform1f(u.uMO,-1);const far=L.day?260:2.1/L.dens,fl2=Math.hypot(cam.dx,cam.dz),hfov=Math.atan(Math.tan(f/2)*w/h)*1.12+.12;for(const c of L.mesh.parts){const x=c.x-cam.x,z=c.z-cam.z,d=Math.hypot(x,z);if(d-c.r>far)continue;if(fl2>.92&&d>c.r*1.2&&Math.acos(clamp((x*cam.dx+z*cam.dz)/fl2/d,-1,1))>hfov+Math.asin(c.r/d))continue;if(fl2>.75&&d>c.r+2&&(x*cam.dx+z*cam.dz)/fl2<-c.r)continue;gl.drawArrays(gl.TRIANGLES,c.s,c.n)}
  drawEnts();if(mode!=='menu'&&!cam.first){gl.uniform1f(u.uSelf,1);blocky(pl,skinOf(sv.coat));gl.uniform1f(u.uSelf,0)}
@@ -386,7 +392,9 @@ function shoot(){if(tool!==1||mode!=='play'||shotLight>.05||busy)return;shotReq=
 let msgT;function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2800)}
 
 // ---------- Interaction ----------
-function look(){let b=null,bd=2.1;for(const i of L.items)if(!sv.got[i.id]){const d=Math.hypot(i.x-pl.x,i.z-pl.z);if(d<bd&&Math.abs(i.y-pl.y)<1.6){bd=d;b={t:'Take '+DEF[i.id][1].toLowerCase(),f:()=>award(i.id)}}}
+// A door to another level. Dark, load, light.
+function portal(to,at){if(busy)return;busy=true;burst(220,2,.3,.4);dark(1,'');setTimeout(()=>{load(to,at);cam.d=0;say(zoneWas=placeName());hud();push();dark(0);busy=false},520)}
+function look(){const zn=placeName();if(zn!==zoneWas){zoneWas=zn;hud();say(zn)}let b=null,bd=2.1;for(const p of L.portals||[]){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<1.8&&(!b||d<bd)){bd=d;b={t:p.t,f:()=>portal(p.to,p.at)}}}for(const i of L.items)if(!sv.got[i.id]){const d=Math.hypot(i.x-pl.x,i.z-pl.z);if(d<bd&&Math.abs(i.y-pl.y)<1.6){bd=d;b={t:'Take '+DEF[i.id][1].toLowerCase(),f:()=>award(i.id)}}}
  if(!b)for(const t of L.tvs){const dx=t.x-pl.x,dz=t.z-pl.z,d=Math.hypot(dx,dz);if(d<2.3&&(dx*cam.dx+dz*cam.dz)/d>.5&&-(dx*t.dx+dz*t.dz)/d>.1){b={t:'Watch television',f:watch};break}}
  if(!b&&L.rack&&!sv.spk&&Math.hypot(L.rack.x-pl.x,L.rack.z-pl.z)<2)b={t:'Search the coat rack',f:()=>{sv.spk=1;save();hud();chime();say('You found sparklers. They keep things away')}};
  if(!b){let q=1.7;for(const d of L.doors){const e=Math.hypot(d.x-pl.x,d.z-pl.z);if(e<q&&Math.abs(d.y-pl.y)<1){q=e;b={t:d.want?'Close door':'Open door',f:()=>{d.want=d.want?0:1;net.door=[++net.seq,L.key,L.doors.indexOf(d),d.want];push();burst(d.want?500:220,2,.25,.25);d.want||burst(120,1,.4,.15,'lowpass')}}}}}
@@ -421,11 +429,11 @@ function draw(v){const h=$('in'),t=$('pt');h.scrollTop=0;
   <label class="row"><span></span><span>Jumpscares<small>Loud and sudden. Turn off for a quiet fade.</small></span><input type="checkbox" id="s-scares" ${sv.scares!==false?'checked':''}></label>
   <div class="row"><span></span><span>Start over<small id="rs">Clears the album, film and skins.</small></span><button class="act" id="s-wipe">Erase</button></div>`}
  draw.v=v}
-$('in').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;draw('album')}if(d.go){if(draw.v==='floors'){close();ride={t:0,to:d.go,done:0};burst(200,1,.4,.8,'lowpass')}else play(d.go)}if(d.mp==='go')goPlay();else if(d.mp){if(d.mp==='solo'){leaveRoom();solo=true;goPlay()}else goRoom(d.mp==='new'?newCode():'public',d.mp==='new')}if(d.to){const p=net.peers.get(d.to);if(p&&p.l){close();const at=[p.x,p.zz,p.a];load(p.l,at);pl.y=p.y;cam.d=0;hud();push()}}if(d.em){close();pl.emote=d.em;pl.et=time;view=0;if(tool===1)tool=0;hud()}if(d.coat){const c=COATS[d.coat];if(!sv.coats.includes(d.coat)){sv.tok-=c[2];sv.coats.push(d.coat)}sv.coat=d.coat;save();hud();draw('shop')}
+$('in').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;draw('album')}if(d.go){if(draw.v==='floors'&&!ZONES[d.go]){close();ride={t:0,to:d.go,done:0};burst(200,1,.4,.8,'lowpass')}else play(d.go)}if(d.mp==='go')goPlay();else if(d.mp){if(d.mp==='solo'){leaveRoom();solo=true;goPlay()}else goRoom(d.mp==='new'?newCode():'public',d.mp==='new')}if(d.to){const p=net.peers.get(d.to);if(p&&p.l){close();const at=[p.x,p.zz,p.a];load(p.l,at);pl.y=p.y;cam.d=0;hud();push()}}if(d.em){close();pl.emote=d.em;pl.et=time;view=0;if(tool===1)tool=0;hud()}if(d.coat){const c=COATS[d.coat];if(!sv.coats.includes(d.coat)){sv.tok-=c[2];sv.coats.push(d.coat)}sv.coat=d.coat;save();hud();draw('shop')}
  if(b.id==='s-wipe'){if(b.textContent==='Erase')b.textContent='Sure?';else{sv={...sv,got:{},pics:[],tok:0,spk:0,coats:['green'],coat:'green'};if(tool===3)tool=0;save();hud();b.textContent='Erased'}}});
 $('in').addEventListener('input',e=>{const i=e.target,k=i.id.slice(2);if(k==='name'){sv.name=clean(i.value,16)||'Player';}else if(k==='code'){return}else if(i.type==='range'){sv[k]=+i.value;if(k==='vol'&&master)master.gain.value=sv.vol}else if(i.type==='checkbox')sv[k]=i.checked;save()});
-function hud(){$('tok').textContent=sv.tok;$('pct').textContent=`${L?L.name:''}, ${pct()}% found`;$('i3').hidden=!sv.spk;[0,1,3].forEach(k=>$('i'+k).classList.toggle('on',tool===k&&(k||torch)));$('shot').hidden=$('finder').hidden=tool!==1;$('run').classList.toggle('on',pl.run);$('duck').classList.toggle('on',pl.duck);$('zoom').classList.toggle('on',view===1)}
-function play(k){if(!net.code&&!solo)connect('public');audio();$('pan').hidden=true;$('menu').hidden=true;$('hud').hidden=false;ride=null;L&&(L.liftOpen=1);dark(1,'');setTimeout(()=>{load(k||(L&&L.key)||'lobby');cam.d=0;mode='play';hud();dark(0);say(L.name);cv.focus()},520)}
+function hud(){$('tok').textContent=sv.tok;$('pct').textContent=`${placeName()}, ${pct()}% found`;$('i3').hidden=!sv.spk;[0,1,3].forEach(k=>$('i'+k).classList.toggle('on',tool===k&&(k||torch)));$('shot').hidden=$('finder').hidden=tool!==1;$('run').classList.toggle('on',pl.run);$('duck').classList.toggle('on',pl.duck);$('zoom').classList.toggle('on',view===1)}
+function play(k){if(!net.code&&!solo)connect('public');audio();$('pan').hidden=true;$('menu').hidden=true;$('hud').hidden=false;ride=null;L&&(L.liftOpen=1);dark(1,'');setTimeout(()=>{load(k||(L&&L.key)||'lobby');cam.d=0;mode='play';hud();dark(0);say(zoneWas=placeName());cv.focus()},520)}
 function menu(){release();mode='menu';$('menu').hidden=false;$('hud').hidden=true;$('m-play').textContent='Continue';tool=0;keep=[pl.x,pl.z,pl.yaw]}
 let keep=null;
 let solo=false;
