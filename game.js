@@ -198,7 +198,7 @@ function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0)
  // a shut door blocks the view
  for(const o of L.doors){if(o.o>.4)continue;const X=o.ax==='x',a=X?x0:z0,b=X?x1:z1,t=((X?o.x:o.z)-a)/(b-a||1e-6);if(t>0&&t<1&&Math.abs((X?z0+(z1-z0)*t-o.z:x0+(x1-x0)*t-o.x))<.5&&y0+(y1-y0)*t<o.y+2.2&&y0+(y1-y0)*t>o.y)return false}return true}
 // Festive Rooms is part of the Lobby's map, but it has its own teleport: [level, x, z, facing]
-const ZONES={festive:['lobby',82,134.6,Math.PI],blue:['lobby',114.6,160.4,-Math.PI/2]},inFestive=()=>!!L&&redCell(L.i(pl.x,pl.z)),inBlue=()=>!!L&&L.key==='lobby'&&pl.x>112&&pl.z>139&&pl.z<181,placeName=()=>inFestive()?'Festive Rooms':inBlue()?'The Blue House':L?L.name:'';let zoneWas='';
+const ZONES={festive:['lobby',82,134.6,Math.PI]},inFestive=()=>!!L&&redCell(L.i(pl.x,pl.z)),inBlue=()=>!!L&&L.key==='lobby'&&pl.x>112&&pl.z>139&&pl.z<181,placeName=()=>inFestive()?'Festive Rooms':inBlue()?'The Blue House':L?L.name:'';let zoneWas='';
 function load(k,at){const zn=ZONES[k];if(zn){k=zn[0];at=at||zn.slice(1)}L=getLevel(k);const s=at||L.start;pl.x=s[0];pl.z=s[1];pl.y=L.f[L.i(s[0],s[1])];pl.vy=0;pl.yaw=pl.face=s[2];pl.pitch=0;ents(k);hud()}
 function step(dt){
  const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
