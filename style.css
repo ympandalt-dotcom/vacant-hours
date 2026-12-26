@@ -53,3 +53,4 @@ input[type=range]{width:46%;accent-color:var(--ink);height:44px}input[type=check
 
 #fan{display:block;margin-top:8px;font-size:12px;opacity:.75}
 #note a{color:inherit}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}.quick .act{min-height:48px}
