@@ -1,10 +1,12 @@
 // ---------- Multiplayer for the website ----------
-// GitHub Pages can't run a server. So the first player in a room becomes its host and the others connect to that player
-// with WebRTC, the same thing video calls use. The free PeerJS cloud server only introduces players to each other.
-// If the host leaves, the others meet again and one of them becomes the new host.
-// The room code never leaves the device: it only makes the room's hidden address and the key that locks the introductions.
+// GitHub Pages can't run a server, and some internet connections block some services. So the game uses several free ways
+// to reach other players at the same time. Two players only need one way in common, and the quickest one carries the moves:
+//  1. byPeers: the first player hosts and the others connect to them with WebRTC. PeerJS only introduces them
+//  2. byServer: public message servers (MQTT). Anyone can listen there, so everything is locked with a key made from the room code
+// The room code never leaves the device. Never send anything private.
+const ONLINE_SERVERS=window.ONLINE_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const ONLINE_MAX=12,ONLINE_SIGNAL=window.ONLINE_SIGNAL||'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4';
-const online=(()=>{
+const byPeers=(()=>{
  const enc=new TextEncoder,dec=new TextDecoder,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>(v%36).toString(36)).join(''),wait=ms=>new Promise(r=>setTimeout(r,ms)),fail=(m,code)=>Object.assign(Error(m),{code});
  const turn={urls:['eu-0','us-0'].flatMap(s=>['','?transport=tcp'].map(t=>`turn:${s}.turn.peerjs.com:3478${t}`)),username:'peerjs',credential:'peerjsp'};
  // On the public server everything goes through a relay, so strangers never see each other's internet address
@@ -60,4 +62,51 @@ const online=(()=>{
     if(out.length||all)flush();l.t=now;if(all)l.full=now}},50);return s.api}
  async function enter(room){const sec=await secrets(room);for(let slot=0;slot<4;slot++)for(let go=0;go<2;go++){const name=sec.base+slot,token=rnd(12),sig=await signal(name,token);if(sig)return host(sec,sig,name,token,slot);
    const c=await call(sec,name);if(c==='full')throw fail('full','limit_reached');if(c!=='gone'){await wait(60);return guest(c)}if(go===0)await wait(500)}throw fail('nobody answered','no_path')}
- return{enter,async join(room){if(!window.RTCPeerConnection)throw fail('This browser has no WebRTC','no_server');for(let k=1;;k++)try{return await enter(room+(k>1?'-'+k:''))}catch(e){if(e.code!=='limit_reached'||!room.startsWith('public')||k>=5)throw e}}}})();
+ return async room=>{if(!window.RTCPeerConnection)throw fail('This browser has no WebRTC','no_server');for(let k=1;;k++)try{return await enter(room+(k>1?'-'+k:''))}catch(e){if(e.code!=='limit_reached'||!room.startsWith('public')||k>=5)throw e}}})();
+
+const byServer=(()=>{
+ const enc=new TextEncoder,dec=new TextDecoder,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>(v%36).toString(36)).join('');
+ const str=s=>{const b=typeof s==='string'?enc.encode(s):s;return[b.length>>8,b.length&255,...b]};
+ const packet=(type,body)=>{let n=body.length;const h=[type];do{let b=n%128;n=n/128|0;if(n)b|=128;h.push(b)}while(n);const o=new Uint8Array(h.length+body.length);o.set(h);o.set(body,h.length);return o};
+ // the room code never leaves the device: it only makes the channel name and the key
+ async function secrets(room){const base=await crypto.subtle.importKey('raw',enc.encode('nul-'+room),'PBKDF2',false,['deriveBits','deriveKey']),kdf=s=>({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('nul-'+s),iterations:60000});
+  const id=new Uint8Array(await crypto.subtle.deriveBits(kdf('channel'),base,96));return{channel:'nul3/'+Array.from(id,v=>v.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.deriveKey(kdf('key'),base,{name:'AES-GCM',length:128},false,['encrypt','decrypt'])}}
+ // an address may carry a name and password: wss://name:password@server
+ function dial(url,first,will){const au=/^(wss?:\/\/)([^:@/]+):([^@/]+)@(.+)$/.exec(url);if(au)url=au[1]+au[4];return new Promise((ok,no)=>{let ws,buf=new Uint8Array(0),up=false;const c={onMessage(){},onClose(){},send:p=>{if(ws.readyState===1)ws.send(p)},busy:()=>ws.bufferedAmount,close(){up=false;clearInterval(c.ping);try{c.send(packet(0xE0,[]));ws.close()}catch(e){}}};
+  const timer=setTimeout(()=>{try{ws.close()}catch(e){}no(Error('slow'))},25000),die=()=>{clearTimeout(timer);clearInterval(c.ping);if(up){up=false;c.onClose()}else no(Error('closed'))};
+  try{ws=new WebSocket(url,'mqtt')}catch(e){clearTimeout(timer);no(e);return}
+  ws.binaryType='arraybuffer';ws.onclose=die;ws.onerror=()=>{};ws.onopen=()=>ws.send(packet(0x10,[...str('MQTT'),4,au?0xC6:0x06,0,40,...str(first),...str(will),0,0,...(au?[...str(au[2]),...str(au[3])]:[])]));
+  ws.onmessage=e=>{const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;
+   for(;;){let i=1,len=0,m=1,b;do{if(i>=buf.length||i>4)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);if(buf.length<i+len)return;const type=buf[0]>>4,p=buf.slice(i,i+len);buf=buf.slice(i+len);
+    if(type===2){clearTimeout(timer);if(p[1]){no(Error('refused'));ws.close();return}up=true;c.ping=setInterval(()=>c.send(packet(0xC0,[])),20000);ok(c)}
+    else if(type===3){const t=p[0]<<8|p[1];c.onMessage(dec.decode(p.slice(2,2+t)),p.slice(2+t))}}}})}
+ async function enter(url,room){const{channel,key}=await secrets(room),id=rnd(12),mine=channel+'/'+id,c=await dial(url,'nul'+rnd(16),mine),peers=new Map();let slow=true,cb=null,lost=null,latest=null,sent='',sentAt=0,n=0,gone=false,soon=0;
+  const tell=()=>{if(cb&&!soon)soon=setTimeout(()=>{soon=0;cb&&cb({peers:[{kind:'viewer',peer:id,sameTab:true},...[...peers].filter(([,p])=>p.d).map(([k,p])=>({kind:'viewer',peer:k,presence:p.d}))]})},25)};
+  c.onMessage=async(topic,data)=>{const k=topic.slice(channel.length+1);if(k===id||!/^[a-z0-9]{12}$/.test(k))return;if(!data.length){if(peers.delete(k))tell();return}if(data.length>9000||!peers.has(k)&&peers.size>=ONLINE_MAX+4)return;
+   try{const m=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))));if(gone||!m||typeof m.d!=='object'||!m.d||!(m.n>0))return;const p=peers.get(k)||{n:0};if(m.n<=p.n)return;p.n=m.n;p.d=m.d;p.at=Date.now();peers.set(k,p);tell()}catch(e){}};
+  const pump=setInterval(async()=>{const now=Date.now();for(const[k,p]of peers)if(now-p.at>9000){peers.delete(k);tell()}
+   if(!latest||c.busy()>30000||slow&&now-sentAt<1500)return;const s=JSON.stringify({...latest,hb:0});if(s===sent&&now-sentAt<1200)return;sent=s;sentAt=now;
+   try{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify({n:++n,d:latest}))));if(!gone)c.send(packet(0x30,[...str(mine),...iv,...x]))}catch(e){}},110);
+  const stop=()=>{gone=true;clearInterval(pump);clearTimeout(soon);cb=null};c.onClose=()=>{const f=lost;stop();f&&f()};c.send(packet(0x82,[0,1,...str(channel+'/+'),0]));
+  await new Promise(r=>setTimeout(r,1300));if(gone)throw Error('closed');
+  return{slow:v=>{slow=v},count:()=>peers.size,presence:async d=>{latest=d},onPeers(f,l){cb=f;lost=l;tell()},async leave(){if(gone)return;c.send(packet(0x30,str(mine)));stop();c.onClose=()=>{};c.close()}}}
+ return async(url,room)=>{for(let k=1;;k++){const g=await enter(url,room+(k>1?'-'+k:''));if(g.count()<ONLINE_MAX)return g;await g.leave();if(!room.startsWith('public')||k>=5)throw Object.assign(Error('full'),{code:'limit_reached'})}}})();
+
+// Runs all the ways side by side and shows the game one list of players
+const online={async join(room){
+ const uid='u'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>(v%36).toString(36)).join(''),ways=[{name:'PeerJS',go:()=>byPeers(room)},...ONLINE_SERVERS.map(u=>({name:new URL(u).hostname,go:()=>byServer(u,room)}))];
+ const best=new Map();let cb=null,lost=null,latest=null,n=0,gone=false,down=0,soon=0;for(const w of ways)w.seen=new Map();
+ const tell=()=>{if(cb&&!soon)soon=setTimeout(()=>{soon=0;cb&&cb({peers:[{kind:'viewer',peer:uid,sameTab:true},...[...best].map(([k,p])=>({kind:'viewer',peer:k,presence:p.d}))]})},15)};
+ const tidy=()=>{let ch=false;for(const k of best.keys())if(!ways.some(w=>w.seen.has(k))){best.delete(k);ch=true}if(ch)tell()};
+ const hear=(w,peers)=>{const now=Date.now(),live=new Set();for(const q of peers){if(q.sameTab)continue;const d=q.presence,k=d&&d._u;if(typeof k!=='string'||!/^u[a-z0-9]{12}$/.test(k)||k===uid||!(d._i>0))continue;live.add(k);const o=w.seen.get(k);if(!o||o.i!==d._i)w.seen.set(k,{i:d._i,at:now});const b=best.get(k);if(!b||d._i>b.i){best.set(k,{i:d._i,d});tell()}}
+  for(const k of w.seen.keys())if(!live.has(k))w.seen.delete(k);tidy()};
+ // a slow way only idles, unless somebody can be reached by nothing better
+ const clock=setInterval(()=>{const now=Date.now();ways.forEach((w,i)=>{if(w.g&&w.g.slow)w.g.slow(![...w.seen].some(([k,s])=>now-s.at<5000&&!ways.slice(0,i).some(v=>v.seen.has(k)&&now-v.seen.get(k).at<4000)))});
+  if(ways.some(w=>w.g))down=0;else if(!document.hidden&&(down=down||now)&&now-down>12000&&lost){const f=lost;stop();f()}},400);
+ const stop=()=>{if(gone)return;gone=true;cb=null;clearInterval(clock);clearTimeout(soon);for(const w of ways)if(w.g)w.g.leave().catch(()=>{})};
+ let first,tried=0;const ready=new Promise((ok,no)=>{first={ok,no}});
+ for(const w of ways)(async()=>{let told=false;while(!gone){if(document.hidden&&told){await new Promise(r=>setTimeout(r,500));continue}let rest=15000;
+   try{const g=await w.go();if(gone){g.leave();return}w.g=g;if(latest)g.presence(latest);first.ok();told=true;rest=600;await new Promise(r=>g.onPeers(c=>hear(w,c.peers),r));w.g=null;w.seen.clear();tidy()}
+   catch(e){w.err=e;if(!told){told=true;if(++tried===ways.length)first.no(ways.map(v=>v.err).find(e=>e&&e.code==='limit_reached')||e)}}if(!gone)await new Promise(r=>setTimeout(r,rest+Math.random()*400))}})();
+ try{await ready}catch(e){stop();throw e}
+ return{presence:async d=>{latest={...d,_u:uid,_i:++n};for(const w of ways)if(w.g)w.g.presence(latest)},onPeers(f,l){cb=f;lost=l;tell()},async leave(){stop()},paths:()=>ways.map(w=>[w.name,!!w.g,w.seen.size,w.err&&w.err.message||''])}}};
