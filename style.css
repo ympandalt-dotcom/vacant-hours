@@ -48,3 +48,5 @@ h1{margin:0;font-size:clamp(38px,8vw,64px);line-height:.95;font-weight:700}
 .act{min-height:44px;padding:0 16px;border:1.5px solid var(--ink)}.act:disabled{opacity:.4}.sw{width:44px;height:44px;border-radius:50%;flex:none}
 input[type=range]{width:46%;accent-color:var(--ink);height:44px}input[type=checkbox]{width:26px;height:26px;accent-color:var(--red)}
 #tvv{position:fixed;inset:0;background:#000;display:grid;place-items:center}#tvv canvas{width:100%;height:100%;object-fit:contain}#tvv button{position:absolute;right:14px;top:14px;min-height:44px;padding:0 16px;background:rgba(0,0,0,.6);border:1.5px solid #fff}
+
+.scared #hud,.scared #tags{visibility:hidden}.scared #dark{transition:none}

@@ -2,6 +2,7 @@
 // Put a path ('still.mp3', in the same folder as index.html) or a data:audio/... link between the quotes.
 // Leave '' to keep the built-in sound.
 const MY_STILL_IDLE='still_idle.mp3';     // plays on repeat while Still Life is near
+const SCARE_FILES={scream:'scare_scream.mp3',deep:'scare_deep.mp3',wood:'scare_wood.mp3',machine:'scare_machine.mp3'}; // jumpscare sounds
 const MY_STILL_SCREECH='still_screech.mp3';  // plays when it chases you ('' = same as idle)
 let ac,master,noise,humG,wat,tvG,heart=0;
 // Still Life's voice: an original reed-like cry built from odd harmonics, breath and a cracking pitch, barely overdriven.
@@ -25,12 +26,14 @@ function audio(){if(ac){ac.resume();return}const C=window.AudioContext||window.w
  tvG=ac.createGain();tvG.gain.value=0;tvG.connect(master);
  const wb=(len,k,sd,dr)=>{const sr=24000,d=reed(sr,len,k,sd,dr),b=ac.createBuffer(1,d.length,sr);b.getChannelData(0).set(d);return b};slF=ac.createBiquadFilter();slF.type='lowpass';slF.frequency.value=900;slP=ac.createStereoPanner?ac.createStereoPanner():null;slG=ac.createGain();slG.gain.value=0;const ws=ac.createBufferSource(),echo=ac.createDelay(1),eg=ac.createGain();ws.buffer=wb(13.6,IDLE,77,1.25);ws.loop=true;slCry=wb(2.95,CRY,41,1.35);
  echo.delayTime.value=.19;eg.gain.value=.34;ws.connect(slG);slG.connect(slF);slF.connect(echo);echo.connect(eg);eg.connect(echo);if(slP){slF.connect(slP);eg.connect(slP);slP.connect(master)}else{slF.connect(master);eg.connect(master)}ws.start();
- const idle=MY_STILL_IDLE,cry=MY_STILL_SCREECH||idle;if(idle)mySound(idle,b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.connect(slG);ws.stop();n.start()});if(cry)mySound(cry,b=>{slCry=b});
+ const idle=MY_STILL_IDLE,cry=MY_STILL_SCREECH||idle;if(idle)mySound(idle,b=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.connect(slG);ws.stop();n.start()});if(cry)mySound(cry,b=>{slCry=b});for(const k in SCARE_FILES)mySound(SCARE_FILES[k],b=>{scareBuf[k]=b});
 const raw=atob(CLIP),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
  ac.decodeAudioData(u8.buffer,b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(tvG);s.start()},()=>{})}
 function burst(f,q,g,len,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime;s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=q;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(b);b.connect(v);v.connect(master);s.start(t,Math.random());s.stop(t+len)}
 function tone(f,g,len,at=0,type='sine'){if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(v);v.connect(master);o.start(t);o.stop(t+len)}
 const chime=()=>{[659,880,1175].forEach((f,i)=>tone(f,.09,.7,i*.09))};
+const scareBuf={};
+function scareSound(k){if(!ac)return;const b=k==='still'?slCry:scareBuf[k]||slCry;if(!b)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+1.4);g.gain.linearRampToValueAtTime(0,t+1.55);s.connect(g);g.connect(master);s.start(0,0,1.6);tone(46,.6,1.3,0,'sawtooth')}
 function stillVoice(dt){if(!ac||!slG)return;const e=mobs.find(m=>m.k==='still'),t=ac.currentTime;if(!e||sv.calm||mode==='menu'||mode==='tv'||busy){slG.gain.setTargetAtTime(0,t,.2);return}
  const d=near(e),v=Math.max(0,1-d/48)**1.7,clear=sight(cam.x,cam.y,cam.z,e.x,e.y+2,e.z),dx=e.x-pl.x,dz=e.z-pl.z;
  slG.gain.setTargetAtTime(e.hot||e.stun>0?0:v*.85,t,.15);slF.frequency.setTargetAtTime((clear?5200:1300)*(.35+.65*Math.max(0,1-d/48)),t,.2);if(slP)slP.pan.setTargetAtTime(clamp((dx*Math.cos(pl.yaw)-dz*Math.sin(pl.yaw))/(d+2),-.85,.85),t,.1);

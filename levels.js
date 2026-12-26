@@ -118,7 +118,7 @@ const SENTRY=(()=>{const r=[.62,.07,.07],k=[.04,.035,.035],g=[.8,.6,.2],s=[.78,.
 
 // ---------- Level 1: the lobby and the street inside it ----------
 function buildLobby(){
- const L=newLevel(160,150,{name:'Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
+ const L=newLevel(160,150,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
  // street
  L.carve(8,3,24,87,s.walk,.14,16);L.carve(11,3,21,87,s.road,0,16);L.carve(2,3,8,87,s.yard,.14,16);
  [[6,16,s.house2],[24,36,s.house],[52,64,s.house2],[72,83,s.house]].forEach(([a,b,h])=>{L.carve(2,a,8,b,h,4.6,16);
@@ -198,7 +198,7 @@ function buildLobby(){
 
 // ---------- Level 2: the pools ----------
 function buildPools(){
- const L=newLevel(140,120,{name:'Poolrooms',fog:[.012,.034,.028],dens:.021,amb:[.018,.036,.03],start:[7,32.5,0],step:'tile',wet:1}),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
+ const L=newLevel(140,120,{name:'The Poolrooms',fog:[.012,.034,.028],dens:.021,amb:[.018,.036,.03],start:[7,32.5,0],step:'tile',wet:1}),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
  L.carve(9,31,10,34,s.lift,0,2.7);L.carve(4,29,9,36,s.lift,0,3.2);L.light(6.5,32.5,[1,.98,.9],1.25,8,'panel');for(const z of[29.12,35.88])L.box(6.5,1,z,4.6,.12,.12,[.8,.8,.74]);
  L.lift={x:9.5,z0:31,z1:34,cx:6.5,cz:32.5,face:1,h:2.7};
  L.carve(10,20,25,46,s.pool,0,7);L.carve(14,21,24,29,s.wet,-1.7,7);prop.rail(L,14,29.1,24,29.1,0);prop.rail(L,13.9,21,13.9,29,0);
@@ -300,7 +300,7 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  L.add(G.cyl,mul(T(60.8,.95,22.6),S(.06,1.9,.06)),[.07,.05,.04]);for(let k=0;k<6;k++){const a=k*1.047;L.box(60.8+Math.cos(a)*.16,1.8,22.6+Math.sin(a)*.16,.34,.04,.04,[.07,.05,.04],0,-a,.5);L.box(60.8+Math.cos(a)*.16,.1,22.6+Math.sin(a)*.16,.36,.04,.04,[.07,.05,.04],0,-a,-.4)}L.solid(60.6,22.4,61,22.8,0,2);L.rack={x:60.8,z:22.6};
  L.items.push({id:'gift1',x:53.5,y:0,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('square',32,6,120,30);L.subject('train',41,.6,120,12);L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
- L.mobs=[{k:'nutcracker',x:38,z:14,way:[[36,20],[58,12],[47,18],[41,30],[41,47],[66,12],[56,22]]},{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:28.5,z:133.5},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:84.5,z:84.5,yaw:.6},{k:'nutcracker',x:120.5,z:90.5,way:[[127,90],[104,102],[144,104],[127,75],[108,60]]}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
+ L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:28.5,z:133.5},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:84.5,z:84.5,yaw:.6}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
  // stairs down from the gallery into the slide hall
  for(let k=0;k<8;k++)L.carve(79+k,33,80+k,37,s.warm,3.2-.4*(k+1)+.4,6.5);L.carve(87,10,136,50,s.pool,0,15);L.carve(94,14,132,44,s.wet,-2.2,15);L.carve(108,27,118,31,s.pool,0,15);
@@ -357,8 +357,8 @@ function buildHotel(){const L=newLevel(124,92,{name:'Liminal Hotel',fog:[.035,.0
  L.items.push({id:'gift7',x:115.5,y:0,z:16},{id:'gift8',x:43.4,y:0,z:66.8});L.subject('desk',20,1.4,31.6);L.subject('corridor',90,1.5,43.5,26);L.subject('ballroom',56,2,60,18);L.spot('spot11',75.5,43.5);
  L.mobs=[{k:'bellhop',x:75.5,z:43.5,way:[[37,44],[75,43],[115,43],[115,73],[75,73],[37,73],[37,16],[75,15],[115,15]]}];L.menu=[84,1.6,43.4,60,1.4,43.6];return L}
 
-// ---------- Pipe Halls ----------
-function buildPipes(){const L=newLevel(112,92,{name:'Pipe Halls',fog:[.009,.007,.008],dens:.036,amb:[.014,.012,.014]}),s=STY,A=[1,.5,.22],R=[1,.12,.07],P=[[.34,.2,.12],[.22,.24,.24],[.3,.12,.08],[.2,.26,.2]];lift(L,2,40,1);
+// ---------- Pipedreams ----------
+function buildPipes(){const L=newLevel(112,92,{name:'Pipedreams',fog:[.009,.007,.008],dens:.036,amb:[.014,.012,.014]}),s=STY,A=[1,.5,.22],R=[1,.12,.07],P=[[.34,.2,.12],[.22,.24,.24],[.3,.12,.08],[.2,.26,.2]];lift(L,2,40,1);
  const run=(x0,z0,x1,z1)=>{L.carve(x0,z0,x1,z1,s.pipe,0,3.4);const h=x1-x0>z1-z0;for(let k=0;k<5;k++){const o=.3+k*.52,y=k<3?3.05-k*.05:[.5,1.1][k-3],r=[.2,.13,.17,.14,.1][k];if(k<3)h?prop.pipe(L,x0,y,z0+o+.4,x1,y,z0+o+.4,r,P[k]):prop.pipe(L,x0+o+.4,y,z0,x0+o+.4,y,z1,r,P[k]);else h?prop.pipe(L,x0,y,z0+.14,x1,y,z0+.14,r,P[k%4]):prop.pipe(L,x1-.14,y,z0,x1-.14,y,z1,r,P[k%4])}
   const n=(h?x1-x0:z1-z0)/11|0;for(let k=0;k<n;k++){const t=6+k*11,x=h?x0+t:x0+1.5,z=h?z0+1.5:z0+t,c=(k+x0+z0)%3===0?R:A;L.light(x+(h?0:.9),z+(h?.9:0),c,.75,9,'bulb',2.6)}};
  for(const z of[8,28,41,62,82])run(8,z,106,z+3);for(const x of[12,34,60,84,103])run(x,8,x+3,85);
@@ -368,10 +368,10 @@ function buildPipes(){const L=newLevel(112,92,{name:'Pipe Halls',fog:[.009,.007,
  L.carve(15,45,33,61,s.pipe,0,5);L.carve(22,44,25,45,s.pipe,0,3);for(let k=0;k<7;k++)prop.pipe(L,16+k*2.6,0,60.4,16+k*2.6,5,60.4,.25,P[k%4]);L.light(24,53,[.9,.95,1],.5,10,'bulb',3.6);for(let k=0;k<4;k++)L.sbox(18+k*3.6,0,50,1.6,1.9,.8,[.18,.2,.22],M.metal);prop.tv(L,30.5,0,58,2,1);
  for(let k=0;k<60;k++)L.glow(14+((k*37)%90),1+(k%5)*.4,9+((k*53)%74),[.05,.045,.05],3,-1);
  L.items.push({id:'gift9',x:104.5,y:0,z:10},{id:'gift10',x:31.6,y:0,z:59});L.subject('boilers',74,2,53,16);L.subject('catwalk',48,.5,53,16);L.spot('spot12',74.5,53);
- L.mobs=[{k:'headhunter',x:85.5,z:83,way:[[13,29],[35,42],[61,63],[85,42],[104,29],[85,9],[35,83],[13,83],[74,53]]}];L.menu=[60,1.7,42.4,80,1.6,42.6];return L}
+ L.mobs=[];L.menu=[60,1.7,42.4,80,1.6,42.6];return L}
 
-// ---------- Empty Mall ----------
-function buildMall(){const L=newLevel(128,92,{name:'Empty Mall',fog:[.022,.016,.013],dens:.018,amb:[.028,.022,.018]}),s=STY,W=[1,.76,.48],R=rng(55);lift(L,2,40,1);
+// ---------- Dead Mall ----------
+function buildMall(){const L=newLevel(128,92,{name:'Dead Mall',fog:[.022,.016,.013],dens:.018,amb:[.028,.022,.018]}),s=STY,W=[1,.76,.48],R=rng(55);lift(L,2,40,1);
  L.carve(8,28,120,58,s.mall,0,15);for(let x=16;x<118;x+=14)for(const z of[31,54]){L.fill(x,z,x+1,z+1)}
  for(let x=22;x<118;x+=14){L.light(x,43,W,.95,16,'panel');L.light(x+6,33,W,.6,10,'bulb',5.4)}
  // fountain and tree
@@ -388,28 +388,67 @@ function buildMall(){const L=newLevel(128,92,{name:'Empty Mall',fog:[.022,.016,.
  L.items.push({id:'gift11',x:20.8,y:4,z:84.8},{id:'gift12',x:101,y:0,z:16});L.subject('fountain',63,4,43,24);L.subject('arcade',46,1.3,17,16);L.subject('tvshop',90,1.4,16,16);L.spot('spot13',63,64);
  L.mobs=[{k:'mannequin',x:32.5,z:18.5},{k:'mannequin',x:106.5,z:22.5},{k:'mannequin',x:60.5,z:66.5},{k:'giant',x:110.5,z:50.5}];L.menu=[36,3.4,52,63,3.4,43];return L}
 
-// ---------- Dream Field ----------
-function buildDream(){const L=newLevel(116,112,{name:'Dream Field',fog:[.36,.55,.85],dens:.0062,amb:[.42,.44,.42],day:1}),s=STY;lift(L,2,50,1);
- const hill=(x,z)=>{let h=0;for(const[a,b,r,k]of[[40,24,20,3.4],[92,30,22,4.6],[84,92,24,3.8],[30,92,18,2.6],[60,62,12,1]]){const d=Math.hypot(x-a,z-b)/r;if(d<1)h+=k*(1-d*d)**2}return h};
- for(let z=4;z<108;z++)for(let x=8;x<112;x++){const h=x<13?0:Math.round(hill(x+.5,z+.5)/.2)*.2,p=Math.abs(z+.5-(53.5+Math.sin((x-8)*.09)*9*Math.min(1,(x-8)/12)))<1.7||(x>58&&x<62&&z>16&&z<98&&Math.abs(x+.5-60-Math.sin(z*.1)*1.2)<1.6);L.carve(x,z,x+1,z+1,p?s.path:s.field,h,34)}
- const y=(x,z)=>L.f[L.i(x,z)];
- // the sun hangs from the ceiling
- L.add(G.sphere,mul(T(86,24,56),S(12,12,4)),[1,.72,.12],M.glow);for(let k=0;k<16;k++){const a=k*.3927;L.add(G.cone,mul(mul(T(86+.2,24+Math.sin(a)*8.6,56+Math.cos(a)*8.6),RX(1.571-a)),S(.9,k%2?4.2:6,2.8)),k%2?[1,.55,.08]:[1,.8,.2],M.glow)}L.add(G.sphere,mul(T(83.5,24,56),S(4,10.4,10.4)),[1,.8,.24],M.glow);for(const q of[-1,1]){for(let k=0;k<7;k++){const a=.3+k*.42;L.box(81.6,24.6-Math.sin(a)*.8,56+q*2+Math.cos(a)*1,.3,.22,.4,[.4,.2,.02],M.plain)}L.add(G.sphere,mul(T(81.8,22.8,56+q*3.3),S(.6,1.2,1.6)),[1,.5,.2],M.glow)}for(let k=0;k<11;k++){const a=.5+k*.214;L.box(81.6,23-Math.sin(a)*1.6,56+Math.cos(a)*2,.3,.24,.46,[.4,.2,.02],M.plain)}L.glow(80,24,56,[1,.7,.25],22,-1);
- const R=rng(8);for(let k=0;k<26;k++){const x=12+R()*96,z=8+R()*96,h=14+R()*11;if(x>36&&Math.abs(z-56)<17)continue;for(let q=0;q<5;q++)L.add(G.sphere,mul(T(x+q*1.5-3,h+Math.sin(q*1.7)*.5,z+R()*1.4),S(2.8,1.5+R(),2.2)),[.72,.78,.85],M.glow);L.box(x,(h+34)/2,z,.03,34-h,.03,[.8,.85,.9])}
- for(let k=0;k<420;k++){const x=10+R()*100,z=6+R()*100,h=y(x,z),c=[[1,.85,.2],[1,.4,.5],[1,1,1],[.6,.45,1]][k%4];if(L.s[L.i(x,z)]===s.path)continue;L.box(x,h+.12,z,.03,.24,.03,[.15,.4,.1]);L.box(x,h+.27,z,.16,.05,.16,c,0,k);L.box(x,h+.28,z,.06,.07,.06,[1,.7,.1])}
- for(const[x,z,h]of[[22,34,6],[50,40,5],[74,20,7],[100,70,6],[40,76,6],[66,98,5],[20,72,5],[104,14,6]]){const g=y(x,z);L.add(G.cyl,mul(T(x,g+h*.25,z),S(.6,h*.5,.6)),[.35,.2,.1]);for(let q=0;q<5;q++)L.add(G.sphere,mul(T(x+Math.cos(q*1.26)*1.2,g+h*.62+(q%2)*.8,z+Math.sin(q*1.26)*1.2),S(3,2.8,3)),[.2,.5+.04*q,.12]);L.solid(x-.3,z-.3,x+.3,z+.3,g,g+h)}
- // playground
- {const g=y(46,58),px=46,pz=68,c=[.8,.12,.1],b=[.1,.3,.75],w=[.85,.7,.15];L.sbox(px,g,pz,2,1.8,2,b);for(let k=0;k<9;k++)L.box(px+1.3+k*.32,g+1.7-k*.19,pz,.42,.1,.9,c,0,0,-.53);for(let k=0;k<4;k++)L.sbox(px-1.2-k*.35,g,pz,.36,1.44-k*.4,1,w);for(const q of[-1,1])for(const e of[-1,1])L.box(px+q*.95,g+2.7,pz+e*.95,.1,1.9,.1,c);L.add(G.cone,mul(T(px,g+4,pz),S(3.2,1.2,3.2)),c);
-  for(const q of[-2,2]){L.box(px+10+q,g+1.3,pz-.7,.1,2.8,.1,b,0,0,0,.45);L.box(px+10+q,g+1.3,pz+.7,.1,2.8,.1,b,0,0,0,-.45)}L.box(px+10,g+2.55,pz,4.2,.1,.1,b);for(const q of[-.9,.9]){for(const e of[-.22,.22])L.box(px+10+q+e,g+1.5,pz,.03,2.1,.03,[.5,.5,.5]);L.box(px+10+q,g+.45,pz,.56,.06,.26,c)}
-  L.add(G.cyl,mul(T(px+4,g+.25,pz+7),S(3.4,.16,3.4)),w);for(let k=0;k<6;k++)L.box(px+4+Math.cos(k*1.047)*1.4,g+.75,pz+7+Math.sin(k*1.047)*1.4,.07,1,.07,c);L.solid(px+2.8,pz+5.8,px+5.2,pz+8.2,g,g+.34);L.box(px-4,g+.6,pz+6,4,.1,.4,b,0,0,.16);L.box(px-4,g+.3,pz+6,.3,.6,.4,c)}
- // doors that stand by themselves, and a television on a hill
- for(const[x,z,c]of[[30,50,[.7,.1,.1]],[76,66,[.1,.25,.7]],[60,24,[.75,.6,.1]],[92,88,[.5,.2,.6]]]){const g=y(x,z);prop.door(L,x+.5,g,z+.5,'z',c,2.3)}prop.tv(L,92,y(92,30),30,3,2);prop.sofa(L,87,y(87,30),30,1,[.65,.12,.1]);for(let x=22;x<36;x+=.01+3.4)prop.fence(L,x,86,x+3.4,86,[.92,.92,.88],y(x+1.7,86));
- L.items.push({id:'gift13',x:40.5,y:y(40,24),z:24.5},{id:'gift14',x:108,y:y(108,104),z:104});L.subject('sun',82,23,56,70);L.subject('playground',46,2,68,22);L.subject('hilltv',92,y(92,30)+1,30,20);L.spot('spot14',60,63);
- L.mobs=[];L.menu=[34,3,62,84,16,57];return L}
+// ---------- Dreamcore ----------
+for(const[k,t]of[['A',0],['B',.25],['C',.5],['D',.75],['E',1]]){const q=(a,b)=>a.map((v,i)=>v+(b[i]-v)*t),w=q([.35,.62,1],[1,.5,.6]),c=q([.3,.55,1],[.95,.46,.68]);STY['lawn1'+k]=sty(w,M.sky,[.26,.6,.1],M.grass,c,M.sky);STY['lawn2'+k]=sty(w,M.sky,[.38,.72,.16],M.grass,c,M.sky);STY['way'+k]=sty(w,M.sky,q([.85,.66,.36],[.3,.29,.31]),M.concrete,c,M.sky);for(const p of['lawn1','lawn2','way'])STY[p+k].bank={w:[.24,.5,.1],wm:M.grass}}
+STY.chessW=sty([.35,.62,1],M.sky,[.85,.84,.8],M.concrete,[.3,.55,1],M.sky);STY.chessB=sty([.35,.62,1],M.sky,[.05,.05,.07],M.concrete,[.3,.55,1],M.sky);
+// Dreamcore: 240 by 220 metres, no monsters. Blue sky to the north, a pink dawn over the street in the south.
+function buildDream(){const L=newLevel(240,220,{name:'Dreamcore',fog:[.36,.55,.85],dens:.0042,amb:[.42,.44,.42],day:1}),s=STY;lift(L,2,100,1);
+ L.fogAt=(x,z)=>{const t=clamp((z-128)/36,0,1);return[lerp(.36,.86,t),lerp(.55,.46,t),lerp(.85,.6,t)]};
+ const flat=[[26,16,72,62],[82,24,118,60],[128,18,196,54],[40,96,92,132],[150,84,226,132],[30,160,216,204]];
+ const hill=(x,z)=>{let h=0;for(const[a,b,r,k]of[[24,82,20,3.6],[100,78,24,4.6],[128,70,22,3.2],[214,34,24,6],[120,112,26,4.2],[24,140,22,4.4],[98,146,20,3],[140,146,22,3.8],[208,148,20,4.4],[76,76,16,2],[214,70,20,3.4]]){const d=Math.hypot(x-a,z-b)/r;if(d<1)h+=k*(1-d*d)**2}for(const[a,b,c,d]of flat){const o=Math.max(a-x,x-c,b-z,z-d);h*=clamp(o/6,0,1)}return h};
+ const band=z=>'ABCDE'[clamp(Math.floor((z-124)/9),0,4)],P=[[8,104,40,110],[40,110,92,104],[92,104,140,100],[140,100,150,108],[150,108,224,108],[60,104,56,62],[56,20,56,62],[100,103,100,60],[118,42,130,40],[72,40,82,42],[132,100,134,50],[70,132,76,182],[60,106,70,132],[186,110,182,182],[34,182,214,182],[196,36,206,100]];
+ const road=(x,z)=>P.some(([a,b,c,d],k)=>{const vx=c-a,vz=d-b,t=clamp(((x-a)*vx+(z-b)*vz)/(vx*vx+vz*vz),0,1);return Math.hypot(x-a-vx*t,z-b-vz*t)<(k===14?3.4:1.5)});
+ for(let z=4;z<216;z++)for(let x=8;x<236;x++){const h=x<13?0:Math.round(hill(x+.5,z+.5)/.2)*.2;L.carve(x,z,x+1,z+1,s[(road(x+.5,z+.5)?'way':(x+Math.floor(z/3)*0>>2)%2?'lawn1':'lawn2')+band(z)],h,34)}
+ const y=(x,z)=>L.f[L.i(x,z)],R=rng(8),sph=(x,q,z,w,h,d,c,m)=>L.add(G.sphere,mul(T(x,q,z),S(w,h,d)),c,m),ball=lathe(arc(.5,0,-1.5708,1.5708,3),6),puff=lathe(arc(.5,0,-1.5708,1.5708,5),8),W=[.93,.95,1];
+ // the sun hangs from the ceiling and watches the lift
+ {const X=104,Z=108,Y=23;sph(X,Y,Z,4,15,15,[1,.72,.12],M.glow);for(let k=0;k<16;k++){const a=k*.3927;L.add(G.cone,mul(mul(T(X+.4,Y+Math.sin(a)*9.6,Z+Math.cos(a)*9.6),RX(1.571-a)),S(.9,k%2?4.6:6.6,3.2)),k%2?[1,.55,.08]:[1,.8,.2],M.glow)}sph(X-1.4,Y,Z,3,13,13,[1,.8,.24],M.glow);for(const q of[-1,1]){sph(X-2.9,Y+1.6,Z+q*2.6,.5,2.6,1.9,[.98,.96,.9],M.glow);sph(X-3.1,Y+1.4,Z+q*2.5,.4,1.3,1,[.02,.015,.01]);sph(X-2.6,Y-1,Z+q*4.2,.6,1.4,1.9,[1,.5,.2],M.glow)}for(let k=0;k<15;k++){const a=.35+k*.174;L.box(X-2.9,Y-1.6-Math.sin(a)*2,Z+Math.cos(a)*2.7,.3,.3,.5,[.4,.16,.02])}L.box(X,33,Z,.06,5,.06,[.8,.8,.8]);L.glow(X-5,Y,Z,[1,.7,.25],26,-1)}
+ // clouds on strings
+ for(let k=0;k<70;k++){const x=14+R()*216,z=8+R()*204,h=15+R()*11;if(Math.abs(z-108)<13&&x<116)continue;for(let q=0;q<5;q++)L.add(puff,mul(T(x+q*1.7-3.4,h+Math.sin(q*1.7)*.5,z+R()*1.6),S(3.2,1.6+R()*1.2,2.5)),[.74,.78,.86],M.glow);L.box(x,(h+34)/2,z,.03,34-h,.03,[.8,.85,.9])}
+ for(let k=0;k<620;k++){const x=10+R()*222,z=6+R()*208,c=[[1,.85,.2],[1,.4,.5],[1,1,1],[.6,.45,1]][k%4],i=L.i(x,z);if(L.s[i].f[1]<.58||flat.slice(0,3).some(f=>x>f[0]&&x<f[2]&&z>f[1]&&z<f[3]))continue;const h=y(x,z);L.box(x,h+.12,z,.03,.24,.03,[.15,.4,.1]);L.box(x,h+.27,z,.17,.05,.17,c,0,k);L.box(x,h+.28,z,.06,.07,.06,[1,.7,.1])}
+ for(let k=0;k<64;k++){const x=14+R()*216,z=8+R()*204,h=4.5+R()*3;if(road(x,z)||road(x+2,z)||road(x-2,z)||flat.some(f=>x>f[0]-3&&x<f[2]+3&&z>f[1]-3&&z<f[3]+3))continue;const g=y(x,z);L.add(G.cyl,mul(T(x,g+h*.25,z),S(.6,h*.5,.6)),[.35,.2,.1]);for(let q=0;q<5;q++)sph(x+Math.cos(q*1.26)*1.2,g+h*.62+(q%2)*.8,z+Math.sin(q*1.26)*1.2,3,2.8,3,z>150&&q%2?[.9,.45,.55]:[.2,.5+.04*q,.12]);L.solid(x-.3,z-.3,x+.3,z+.3,g,g+h)}
+ const chute=(px,pz,c,b)=>{const w=[.85,.7,.15];L.sbox(px,0,pz,2,1.8,2,b);for(let k=0;k<9;k++)L.box(px+1.3+k*.32,1.7-k*.19,pz,.42,.1,.9,c,0,0,-.53);for(let k=0;k<4;k++)L.sbox(px-1.2-k*.35,0,pz,.36,1.44-k*.4,1,w);for(const q of[-1,1])for(const e of[-1,1])L.box(px+q*.95,2.7,pz+e*.95,.1,1.9,.1,c);L.add(G.cone,mul(T(px,4,pz),S(3.2,1.2,3.2)),c)};
+ const swing=(px,pz,b,c)=>{for(const q of[-2,2]){L.box(px+q,1.3,pz-.7,.1,2.8,.1,b,0,0,0,.45);L.box(px+q,1.3,pz+.7,.1,2.8,.1,b,0,0,0,-.45)}L.box(px,2.55,pz,4.2,.1,.1,b);for(const q of[-.9,.9]){for(const e of[-.22,.22])L.box(px+q+e,1.5,pz,.03,2.1,.03,[.5,.5,.5]);L.box(px+q,.45,pz,.56,.06,.26,c)}};
+ const carousel=(px,q,pz,rz)=>{const m=mul(T(px,q,pz),RZ(rz)),c=[.8,.12,.1];L.add(G.cyl,mul(m,mul(T(0,.25,0),S(4.4,.18,4.4))),[.85,.7,.15]);for(let k=0;k<8;k++){const a=k*.785;L.add(G.cyl,mul(m,mul(T(Math.cos(a)*1.8,.85,Math.sin(a)*1.8),S(.08,1.2,.08))),c);L.add(G.box,mul(m,mul(mul(T(Math.cos(a)*.9,1.4,Math.sin(a)*.9),RY(-a)),S(1.9,.07,.07))),k%2?c:[.1,.3,.75])}};
+ // A Sunny Day: the fenced playground under the sun
+ chute(56,118,[.8,.12,.1],[.1,.3,.75]);chute(78,122,[.1,.55,.3],[.8,.3,.5]);swing(66,123,[.1,.3,.75],[.8,.12,.1]);swing(66,128,[.8,.5,.1],[.1,.3,.75]);carousel(80,0,113,0);L.solid(78.2,111.2,81.8,114.8,0,.34);
+ for(let k=0;k<3;k++){L.box(48,.6,115+k*3,4,.1,.4,[.1,.3,.75],0,0,.16*(k%2?-1:1));L.box(48,.3,115+k*3,.3,.6,.4,[.8,.12,.1])}for(let x=44;x<90;x+=3.5){if(Math.abs(x-61)<4||Math.abs(x-70)<4)continue;prop.fence(L,x,131,x+3.4,131,[.92,.92,.88])}for(let z=114;z<130;z+=3.5){prop.fence(L,44,z,44,z+3.4,[.92,.92,.88]);prop.fence(L,90,z,90,z+3.4,[.92,.92,.88])}
+ // ball pit maze, with a playground tree buried in the middle
+ {const pal=[[.9,.15,.15],[.15,.4,.95],[.98,.8,.1],[.15,.75,.35],[.95,.45,.75]],N=8,cz=5,ox=28,oz=18,open=new Set(['4,7,s']),vis=new Set(['0,0']),stk=[[0,0]];while(stk.length){const[a,b]=stk[stk.length-1],o=[[1,0,'e'],[-1,0,'w'],[0,1,'s'],[0,-1,'n']].filter(([p,q])=>a+p>=0&&b+q>=0&&a+p<N&&b+q<N&&!vis.has((a+p)+','+(b+q)));if(!o.length){stk.pop();continue}const[p,q,d]=o[R()*o.length|0];open.add(`${a},${b},${d}`);open.add(`${a+p},${b+q},${{e:'w',w:'e',s:'n',n:'s'}[d]}`);vis.add((a+p)+','+(b+q));stk.push([a+p,b+q])}
+  for(const e of['3,3,e','4,3,w','3,4,e','4,4,w','3,3,s','3,4,n','4,3,s','4,4,n','7,4,e','5,7,s','1,1,e','2,1,w','6,5,s','6,6,n'])open.add(e);
+  for(let b=0;b<N;b++)for(let a=0;a<N;a++){const x=ox+a*cz,z=oz+b*cz,c=pal[(a*3+b)%5];if(!open.has(`${a},${b},n`))L.sbox(x+cz/2,0,z,cz+.3,1.9,.3,c);if(!open.has(`${a},${b},w`))L.sbox(x,0,z+cz/2,.3,1.9,cz+.3,c);if(b===N-1&&!open.has(`${a},${b},s`))L.sbox(x+cz/2,0,z+cz,cz+.3,1.9,.3,c);if(a===N-1&&!open.has(`${a},${b},e`))L.sbox(x+cz,0,z+cz/2,.3,1.9,cz+.3,c);
+   for(let k=0;k<17;k++){const r=.34+R()*.16;L.add(ball,mul(T(x+.5+R()*4,r*.3,z+.5+R()*4),S(r,r,r)),pal[R()*5|0])}}
+  L.add(G.cyl,mul(mul(T(48,2.4,38),RZ(.16)),S(1.3,6,1.3)),[.4,.23,.1]);for(let q=0;q<9;q++)sph(47.4+Math.cos(q*1.3)*2,5.6+(q%3)*1.1,38+Math.sin(q*1.3)*2,3,2.6,3,[.14,.5+.04*(q%4),.14]);L.solid(47.4,37.4,48.6,38.6,0,6);L.subject('ballpit',48,3,38,26)}
+ // chessboard with half its pieces missing
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++)L.carve(84+i*4,26+j*4,88+i*4,30+j*4,(i+j)%2?s.chessB:s.chessW,0,34);
+ {const piece=(i,j,k,c,down)=>{const x=86+i*4,z=28+j*4,H=[2.2,3.2,3.4,3.8,4.4,4.8][k],m=down?mul(T(x,.65,z),mul(RY(down),RZ(1.5))):T(x,0,z),A=(g,yy,w,h,q=0)=>L.add(g,mul(m,mul(T(q,yy*H,0),S(w,h,w))),c);A(G.cyl,.05,1.9,.1*H);A(G.cyl,.12,1.5,.06*H);A(G.cone,.42,1.35,.72*H);A(G.cyl,.68,1,.05*H);if(k===0)A(G.sphere,.85,1,1);else if(k===1){A(G.cyl,.84,1.15,.24*H);for(let q=0;q<4;q++)L.add(G.box,mul(m,mul(T(Math.cos(q*1.571)*.42,.99*H,Math.sin(q*1.571)*.42),S(.3,.3,.3))),c)}else if(k===2){A(G.sphere,.84,.95,1.3);L.add(G.box,mul(m,mul(mul(T(.34,.9*H,0),RZ(-.7)),S(.5,.9,.55))),c);A(G.cone,1,.3,.4,-.1)}else if(k===3){A(G.sphere,.84,.9,1.3);A(G.sphere,1,.25,.3)}else{A(G.cyl,.8,.9,.2*H);A(G.sphere,.92,1,.5);if(k===5){A(G.box,1.02,.2,.8);L.add(G.box,mul(m,mul(T(0,1.03*H,0),S(.6,.2,.2))),c)}else for(let q=0;q<6;q++)L.add(G.sphere,mul(m,mul(T(Math.cos(q)*.4,.97*H,Math.sin(q)*.4),S(.24,.24,.24))),c)}
+   down?L.solid(x-1.2,z-1.2,x+1.2,z+1.2,0,1.2):L.solid(x-.75,z-.75,x+.75,z+.75,0,H)},w=[.82,.78,.68],b=[.045,.04,.05];
+  for(const q of[[0,0,1,w],[2,0,3,w],[4,0,5,w],[6,0,2,w],[1,1,0,w],[3,1,0,w,.8],[6,1,0,w],[7,3,0,w],[4,3,4,w],[0,7,1,b],[1,7,2,b],[3,7,4,b,2],[4,7,5,b],[7,7,1,b],[2,6,0,b],[5,6,0,b],[7,6,0,b,1.1],[3,4,0,b],[1,4,3,b]])piece(...q);L.subject('chess',100,2,42,32)}
+ // the hallway of clouds, a bench in it, and a carousel that sank through the floor
+ {const wz=x=>36+Math.sin((x-130)*.16)*6;for(let x=130;x<176;x+=1.9)for(const q of[-1,1])for(let k=0;k<3;k++){const z=wz(x)+q*(4.2+R()*.8);sph(x+R(),.7+k*1.5,z,3.3,2.3+R()*.6,2.6,W.map(v=>v*(.8+R()*.12)),M.glow);if(!k)L.solid(x-1,z-.9,x+1.6,z+.9,0,5)}
+  const X=152,Z=wz(152)-2.3;for(let k=0;k<4;k++){sph(X-1.2+k*.8,.35,Z,1.2,.7,1.1,[1,1,1],M.glow);sph(X-1.2+k*.8,.95,Z-.5,1.1,.9,.6,[1,1,1],M.glow)}L.solid(X-1.7,Z-.6,X+1.7,Z+.5,0,.6);L.spot('spot17',X,Z+2.6);carousel(186,-.62,38,.2);L.solid(184,36,188,40,0,.5);L.subject('sunk',186,.6,38,18)}
+ // stairs that disagree about which way is up; the big one can be climbed
+ {const X=146,Z=74,c=[[.95,.6,.7],[.6,.8,.95],[.98,.86,.5],[.65,.9,.7]];const g=y(X,Z),fl=Math.ceil(g/.2)*.2;for(let z=70;z<78;z++)for(let x=140;x<162;x++){const i=L.i(x,z);L.f[i]=x<144?fl:Math.min(fl+.4*Math.max(0,x-143),fl+5.6);L.s[i]=x%2?s.chessW:s.lawn1A}
+  for(let z=71;z<77;z++)L.box(159.5,fl+5.62,z+.5,3,.04,1,c[z%4]);prop.door(L,161.4,fl+5.6,74,'x',[.85,.2,.25],2.3);prop.rail(L,157,70.05,162,70.05,fl+5.6);prop.rail(L,157,77.95,162,77.95,fl+5.6);
+  for(const[a,b,h,dx,dz,up,k]of[[150,64,9,1,0,1,0],[166,72,14,0,1,-1,1],[156,84,12,-1,0,1,2],[142,82,15,1,0,-1,3],[168,86,8,0,-1,1,0]]){for(let q=0;q<11;q++)L.box(a+dx*q*.7,h+up*q*.42,b+dz*q*.7,dx?.72:2.4,.42,dz?.72:2.4,c[(k+q%2)%4]);const q=11,e=up>0?0:-2.3;L.box(a+dx*(q+.9)*.7,h+up*q*.42,b+dz*(q+.9)*.7,3,.3,3,c[k]);prop.door(L,a+dx*(q+1)*.7,h+up*q*.42+.15+(up>0?0:e-.3),b+dz*(q+1)*.7,dx?'x':'z',c[(k+2)%4],2.2)}L.subject('relativity',156,fl+6,74,34)}
+ // farmland: a barn you can walk into, windmills, a water tower, hay
+ {const r=[.55,.07,.05],w=[.85,.83,.78],X=176,Z=94;for(const q of[-1,1]){L.sbox(X,0,Z+q*5,14,5,.3,r);for(const e of[-1,1])L.sbox(X+q*7,0,Z+e*3.4,.3,5,3.4,r);L.box(X+q*7,4.4,Z,.3,1.2,4,r);for(let k=0;k<5;k++)L.box(X+q*7,5.4+k*.75,Z,.28,.76,9.6-k*2,r);for(let k=0;k<5;k++)L.box(X,5.4+k*.75,Z+q*(4.75-k),13.8,.78,1.1,[.2,.16,.15]);L.box(X+q*7.18,3.9,Z,.08,.2,4.4,w);for(const e of[-1,1])L.box(X+q*7.18,1.95,Z+e*2.1,.08,3.9,.2,w)}
+  for(let k=0;k<7;k++){const hx=X-5+k*1.7;L.add(G.cyl,mul(mul(T(hx,.7,Z-3.6),RX(1.571)),S(1.4,1.5,1.4)),[.8,.62,.2]);L.solid(hx-.6,Z-4.4,hx+.6,Z-2.8,0,1.4)}prop.tv(L,X+4,0,Z+3.6,2,1.3);prop.chair(L,X+4,0,Z+1,0);
+  for(const[x,z,h]of[[204,94,13],[216,116,15],[158,124,12]]){L.add(G.cone,mul(T(x,h/2,z),S(4.4,h*1.5,4.4)),w);L.solid(x-1.5,z-1.5,x+1.5,z+1.5,0,h);for(let k=0;k<4;k++){const a=k*1.571+.5,m=mul(T(x-2.1,h*.78,z),RX(a));L.add(G.box,mul(m,mul(T(0,3,0),S(.12,6,.16))),[.4,.25,.12]);for(let q=0;q<6;q++)L.add(G.box,mul(m,mul(T(0,1.4+q*.8,.55),S(.06,.66,1))),[.92,.9,.85])}sph(x-2,h*.78,z,.8,.8,.8,r)}
+  L.add(G.cyl,mul(T(222,13,92),S(6,5,6)),[.7,.78,.85]);L.add(G.cone,mul(T(222,16.5,92),S(6.6,2.2,6.6)),r);for(const a of[-1,1])for(const b of[-1,1]){L.box(222+a*2,5.3,92+b*2,.3,10.6,.3,[.5,.5,.52]);L.solid(221.8+a*2,91.8+b*2,222.2+a*2,92.2+b*2,0,10)}for(let k=0;k<14;k++){const x=190+R()*34,z=112+R()*18;L.add(G.cyl,mul(mul(T(x,.7,z),RX(1.571)),S(1.4,1.5,1.4)),[.8,.62,.2]);L.solid(x-.6,z-.7,x+.6,z+.7,0,1.4)}L.subject('farm',190,5,96,44)}
+ // the pastel street under a pink dawn
+ {const c=[[.95,.62,.68],[.6,.82,.72],[.98,.86,.5],[.62,.74,.95],[.85,.7,.92],[.98,.72,.48]];let k=0;for(const q of[-1,1])for(let x=44;x<210;x+=22){if((q<0&&(Math.abs(x-76)<13&&x>66&&x<80||Math.abs(x-182)<9))){k++;continue}const z=182+q*13,f=-q,a=c[k++%6];L.sbox(x,0,z,12,3.6,8,a,M.siding);for(let e=0;e<7;e++)L.box(x,3.75+e*.36,z,12.8-e*.05,.37,9.4-e*1.35,e%2?[.3,.26,.27]:[.34,.29,.3]);const dz=z+f*4.03;prop.door(L,x,0,dz,'z',c[(k+2)%6].map(v=>v*.7));for(const e of[-3.6,3.6]){L.box(x+e,1.8,dz,2.2,1.5,.06,[1,.86,.55],M.glow);L.box(x+e,1.8,dz+f*.04,.08,1.5,.05,[.95,.95,.92]);L.box(x+e,1.8,dz+f*.04,2.2,.08,.05,[.95,.95,.92]);for(const o of[-1.35,1.35])L.box(x+e+o,1.8,dz,.4,1.7,.1,c[(k+4)%6])}L.box(x+3.6,5.6,z-1.6,.9,2.4,.9,[.5,.25,.2]);L.sbox(x,0,dz+f*.6,2.4,.16,1.2,[.7,.68,.66]);
+   for(const e of[-4.4,4.4])prop.fence(L,x+e-1.8,182+q*6.2,x+e+1.8,182+q*6.2,[.93,.92,.9]);L.sbox(x+7.6,0,182+q*5,.16,1.1,.16,[.9,.9,.9]);L.box(x+7.6,1.2,182+q*5,.3,.3,.55,a)}
+  for(let x=36;x<214;x+=18){L.add(G.cyl,mul(T(x,4,177.4),S(.24,8,.24)),[.3,.2,.13]);L.box(x,7.4,177.4,.14,.14,2,[.3,.2,.13]);L.solid(x-.12,177.28,x+.12,177.52,0,8);if(x<200)for(const o of[-.8,.8])for(let q=0;q<6;q++){const t=q/6,u=(q+1)/6,sg=v=>7.45-Math.sin(v*Math.PI)*.8;L.box(x+(t+u)*9,(sg(t)+sg(u))/2,177.4+o,3.04,.03,.03,[.05,.05,.05],0,0,Math.atan2(sg(u)-sg(t),3))}}
+  for(const o of[-.7,.7]){prop.chair(L,166+o,0,170.6,0,[.9,.9,.92])}L.spot('spot18',166,173.4);L.subject('street2',120,3,182,60)}
+ // doors standing by themselves, chairs in the grass, and a television on a hill
+ for(const[x,z,c]of[[30,96,[.7,.1,.1]],[118,96,[.1,.25,.7]],[76,68,[.75,.6,.1]],[124,132,[.5,.2,.6]],[206,64,[.1,.5,.3]],[18,170,[.9,.4,.5]],[226,150,[.95,.95,.9]]])prop.door(L,x+.5,y(x,z),z+.5,'z',c,2.3);for(let k=0;k<22;k++){const x=16+R()*210,z=12+R()*140;if(!road(x,z)&&!flat.some(f=>x>f[0]&&x<f[2]&&z>f[1]&&z<f[3]))prop.chair(L,x,y(x,z),z,k%4,[[.8,.2,.2],[.2,.35,.8],[.85,.7,.2]][k%3])}
+ {const g=y(214,34);prop.tv(L,214,g,34,3,2);prop.sofa(L,209,y(209,34),34,1,[.65,.12,.1]);L.subject('hilltv',214,g+1,34,20)}
+ L.items.push({id:'gift13',x:120.5,y:y(120,112),z:112.5},{id:'gift14',x:208.5,y:y(208,148),z:148.5});L.subject('sun',101,23,108,80);L.subject('playground',62,2,120,30);L.spot('spot14',72,107);
+ L.mobs=[];L.menu=[26,3.4,103,100,13,110];return L}
 
-// ---------- Quiet Office ----------
+// ---------- Desolate Office ----------
 STY.office=sty([.62,.63,.58],M.plaster,[.25,.28,.3],M.carpet,[.6,.61,.57],M.ceil);STY.glass=sty([.36,.42,.44],M.plaster,[.2,.24,.3],M.carpet,[.55,.57,.54],M.ceil);
-function buildOffice(){const L=newLevel(112,88,{name:'Quiet Office',fog:[.022,.026,.026],dens:.027,amb:[.036,.041,.04]}),W=[.86,.97,1],R=rng(909);lift(L,2,40,1);
+function buildOffice(){const L=newLevel(112,88,{name:'Desolate Office',fog:[.022,.026,.026],dens:.027,amb:[.036,.041,.04]}),W=[.86,.97,1],R=rng(909);lift(L,2,40,1);
  L.carve(8,8,104,80,STY.office,0,3.1);
  for(const x of[36,68])for(const[a,b]of[[8,20],[24,38],[46,60],[64,80]])L.fill(x,a,x+1,b);for(const z of[27,58])for(const[a,b]of[[8,14],[18,30],[33,50],[55,64],[72,84],[88,104]])L.fill(a,z,b,z+1);
  for(let z=12;z<80;z+=9)for(let x=13;x<104;x+=9){if(!L.open(x,z)||R()<.3)continue;L.light(x,z,W,.72,10,'panel')}
