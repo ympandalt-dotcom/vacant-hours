@@ -1,7 +1,7 @@
 // ---------- Renderer ----------
 const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
-const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
-void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
+const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR;uniform float uMix;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
+void main(){vec4 w=uM*vec4(mix(aP,aQ,uMix),1.);vP=w.xyz;vN=mat3(uM)*mix(aN,aR,uMix);vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
 const FS=`precision highp float;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
 uniform sampler2D uL,uTV,uK;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -152,7 +152,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot14:['Photo spots','Middle of the field','Dreamcore'],
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
- headhunter:['Entities','Headhunter','Follows first, then hunts. Staring makes it faster'],
+ headhunter:['Entities','Headhunter','Roams, listens, hunts. Hide until it gives up. Staring makes it faster'],
  caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Flickers when danger is near'],
@@ -222,7 +222,7 @@ function camera(){const cy=Math.cos(pl.pitch),dx=-Math.sin(pl.yaw)*cy,dy=Math.si
 let mobs=[],own=[],fieldT=0,shots=[],spawnT=40,ticket=0,rolling=null;
 // ai: how it hunts. kill: touching it ends your run. Shared entities are run by one player per floor and copied to the rest.
 const KIND={
- headhunter:{ai:'stalk',sp:4.1,walk:1.7,eye:2.2,kill:1},
+ headhunter:{ai:'stalk',sp:4.9,walk:1.7,eye:2.2,kill:1},
  caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
  bellhop:{ai:'ticket',see:15,sp:5.3,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
  still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
@@ -247,6 +247,24 @@ function watchedBy(p,e,h){if(p.me)return seen(e,h);const dx=e.x-p.x,dy=e.y+h-p.y
 const beam=(p,e)=>{if(!p.lit)return false;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||1;return d<14&&(-Math.sin(p.a)*dx-Math.cos(p.a)*dz)/d>.94&&sight(p.x,p.y+1.4,p.z,e.x,e.y+1.4,e.z)};
 const spy=(e,p,r)=>Math.hypot(e.x-p.x,e.z-p.z)<(p.low?Math.min(r,6):r)&&sight(e.x,e.y+1.6,e.z,p.x,p.y+(p.low?.7:1.2),p.z);
 function patrol(e,q,dt){if(!e.way)return;const w=e.way[e.wp%e.way.length];if(!e.f||e.fw!==e.wp){e.f=flow(w[0],w[1]);e.fw=e.wp}const i=L.i(e.x,e.z);if(e.f[i]<0)e.wp=(e.wp+1)%e.way.length;else{follow(e,e.f,q.walk,dt);if(e.f[i]<=1)e.wp=(e.wp+1)%e.way.length}}
+// The Headhunter's mind. It never stands and waits: it roams the whole floor, and
+//  0 roam: walk to a new place each time, often somewhere near a player. Looks and listens on the way
+//  1 stalk: creep after someone for a few seconds, then attack. Attacks at once if you look at it or get close
+//  2 hunt: chase what it can see, or can still hear running
+//  3 search: go to where it last saw you, check a few spots around there, then give up and leave the area
+function roamTo(e,near,lo,hi,far){const f=flow(e.x,e.z),c=[];for(let k=0;k<f.length;k+=7){if(f[k]<4||redCell(k)||L.c[k]-L.f[k]<2.1)continue;const x=k%L.W,z=k/L.W|0;if(near){const d=Math.hypot(x-near.x,z-near.z);if(d<lo||d>hi)continue}else if(f[k]<18||f[k]>80)continue;if(far&&Math.hypot(x-far.x,z-far.z)<28)continue;c.push(k)}
+ if(!c.length)return near?roamTo(e):false;const k=c[Math.random()*c.length|0];e.gf=flow(k%L.W,k/L.W|0);return true}
+function huntThink(e,q,P,dt){const i=L.i(e.x,e.z),go=sp=>{if(!e.gf||e.gf[i]<=0||e.gf[i]===undefined)return true;const x=e.x,z=e.z;follow(e,e.gf,sp,dt);e.jam=Math.hypot(e.x-x,e.z-z)<sp*dt*.2?(e.jam||0)+dt:0;if(e.jam>.8){e.jam=0;return true}return e.gf[i]<=1};
+ const set=st=>{e.st=st;e.t=0;e.gf=null;e.jam=0};e.calm=Math.max(0,(e.calm||0)-dt);e.call=Math.max(0,(e.call||0)-dt);
+ // what it can sense right now: line of sight, footsteps of someone sprinting, a whistle
+ let S=null,sd=1e9,H=null,hd=1e9;for(const p of P){if(redCell(L.i(p.x,p.z)))continue;const d=Math.hypot(p.x-e.x,p.z-e.z),f=flows.get(p.id);if(!f||f[i]<0)continue;if(d<sd&&spy(e,p,e.st===2?30:22)){S=p;sd=d}if(d<hd&&(e.call>0&&d<30||p.sp>4.4&&!p.low&&d<15)){H=p;hd=d}}
+ const mark=p=>{e.lx=p.x;e.lz=p.z;e.who=p.id};
+ if(e.st===0){e.hot=0;if(S&&(!e.calm||sd<7)){mark(S);set(sd<7?2:1);return}if(H&&!e.calm){mark(H);set(3);e.left2=6;return}
+  if(go(q.walk+.5)){const o=P.filter(p=>!redCell(L.i(p.x,p.z))),p=o[Math.random()*o.length|0];p&&!e.calm&&Math.random()<.6?roamTo(e,p,8,24):roamTo(e,null,0,0,e.calm>0?{x:e.lx,z:e.lz}:null)}return}
+ if(e.st===1){e.hot=0;if(!S){if(e.t>1.2)set(3),e.left2=6;else go(3)}else{mark(S);const f=flows.get(S.id);if(sd<6||e.t>7||P.some(p=>watchedBy(p,e,2)&&Math.hypot(p.x-e.x,p.z-e.z)<18)&&e.t>1.2){set(2);return}follow(e,f,sd>11?3.6:2.2,dt)}return}
+ if(e.st===2){e.hot=1;const p=S||(H&&hd<12?H:null);if(p){mark(p);e.lost=0;follow(e,flows.get(p.id),P.some(o=>watchedBy(o,e,2))?5.4:q.sp,dt)}else{e.lost=(e.lost||0)+dt;if(!e.gf||e.lg!==e.lx+e.lz){e.gf=flow(e.lx,e.lz);e.lg=e.lx+e.lz}if(go(q.sp)||e.lost>5){set(3);e.left2=6;return}}if(p)e.gf=null;if(e.t>40){set(0);e.calm=14}return}
+ e.hot=0;if(S&&!e.calm){mark(S);set(2);return}if(H&&!e.calm&&e.t>1)mark(H);
+ if(!e.gf&&e.left2===6){e.left2=4;e.gf=flow(e.lx,e.lz);return}if(go(3)){if(e.left2-->0)roamTo(e,{x:e.lx,z:e.lz},3,11);else{set(0);e.calm=12}}if(e.t>24){set(0);e.calm=12}}
 function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fieldT<0){fieldT=.4;const keep=new Set();for(const p of P.slice(0,8)){flows.set(p.id,flow(p.x,p.z,90));keep.add(p.id)}for(const k of flows.keys())if(!keep.has(k))flows.delete(k)}
  for(const p of P){const o=whSeen.get(p.id);if(o!==undefined&&o!==p.wh)for(const e of mobs)if(Math.hypot(e.x-p.x,e.z-p.z)<26&&['hunt','stalk'].includes(KIND[e.k].ai)){e.call=7}whSeen.set(p.id,p.wh);
   if(p.stun&&p.stun[0]!==stunSeen.get(p.id)){stunSeen.set(p.id,p.stun[0]);const e=mobs[p.stun[1]];if(e&&KIND[e.k].stun)e.stun=KIND[e.k].stun}}
@@ -267,9 +285,7 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(q.ai==='ticket'){e.cool=(e.cool||0)-dt;const tp=P.find(p=>p.id===e.tgt);if(e.st&&!tp){e.st=0;e.tgt=null;e.cool=20}
    if(!e.st){e.hot=0;if(e.cool<0){const s=P.find(p=>spy(e,p,q.see));if(s){e.st=1;e.tgt=s.id;e.left=35;e.no=1+(Math.random()*1e6|0);const g=flow(s.x,s.z,34),c=[];for(let k=0;k<g.length;k++)if(g[k]>9&&g[k]<30&&L.s[k]!==STY.lift)c.push(k);const k=c[Math.random()*c.length|0]||L.i(s.x,s.z);e.tx=k%L.W+.5;e.tz=(k/L.W|0)+.5;continue}}patrol(e,q,dt)}
    else{const g=flows.get(tp.id),D=Math.hypot(e.x-tp.x,e.z-tp.z);if(e.st===1){e.hot=0;e.left-=dt;if(tp.tk===e.no){e.st=0;e.tgt=null;e.cool=90;continue}if(g&&D>3)follow(e,g,4.6,dt);else turnTo(e,tp.x-e.x,tp.z-e.z,dt);if(e.left<=0){e.st=2;e.left=16}}else{e.hot=1;e.left-=dt;if(g)follow(e,g,q.sp,dt);if(e.left<0){e.st=0;e.tgt=null;e.cool=60}}}continue}
-  if(q.ai==='stalk'){if(e.st===0){e.hot=0;if(T&&r<55){e.t=0;e.st=1}else patrol(e,q,dt)}
-   else if(e.st===1){e.hot=0;if(!T)e.st=0;else{if(r>13)follow(e,f,3.2,dt);else turnTo(e,T.x-e.x,T.z-e.z,dt);if(e.t>50||d<4.5||e.call>0){e.st=2;e.t=0}}}
-   else{e.hot=1;if(!T||e.t>45){e.st=0;e.t=0;e.wp=(e.wp+3)%e.way.length;if(T)e.st=0,e.f=null}else follow(e,f,P.some(p=>watchedBy(p,e,2))?5.4:q.sp,dt)}e.call=Math.max(0,(e.call||0)-dt);continue}
+  if(q.ai==='stalk'){huntThink(e,q,P,dt);continue}
   // plain hunters
   const s=P.find(p=>spy(e,p,q.see)||(q.hear&&p.sp>4.4&&!p.low&&Math.hypot(e.x-p.x,e.z-p.z)<q.hear&&flows.get(p.id)?.[i]>=0));if(e.call>0){e.call-=dt;if(T)e.chase=Math.max(e.chase,.5)}if(s){if(e.chase<=0)e.wind=.8;e.chase=6}else e.chase-=dt;e.wind=(e.wind||0)-dt;if(e.chase>0&&T){e.hot=1;if(e.wind<0)follow(e,f,q.sp,dt)}else{e.hot=0;patrol(e,q,dt)}}
  for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt}shots=shots.filter(s=>{const c=cell(s.x,s.z);return s.t<3&&c>=0&&s.y>L.f[c]&&s.y<L.c[c]})}
