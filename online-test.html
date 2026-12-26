@@ -1,16 +1,10 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Multiplayer check</title>
-<style>body{font:16px/1.5 system-ui;background:#111;color:#eee;padding:20px;max-width:640px;margin:auto}h1{font-size:26px}li{margin:4px 0}.ok{color:#7be07b}.no{color:#ff9a8a}#d{font-size:20px;font-weight:700}</style>
-<h1>Multiplayer check 2</h1><p id="d">Checking, about 20 seconds...</p><ol id="o"></ol>
-<script src="online.js?v=31"></script><script>
-const W=18000,list=[],row=n=>{const l=document.createElement('li');l.textContent=n+': ...';document.getElementById('o').append(l);return(t,ok)=>{l.textContent=n+': '+t;l.className=ok?'ok':'no'}};
-const sec=t=>((performance.now()-t)/1000).toFixed(1)+' s';online.dial.wait=W;
-// message servers: does the line open, and does the server answer?
-for(const[n,u]of[['EMQX','wss://broker.emqx.io:8084/mqtt'],['HiveMQ','wss://broker.hivemq.com:8884/mqtt'],['Mosquitto','wss://test.mosquitto.org:8081/mqtt'],['Eclipse','wss://mqtt.eclipseprojects.io/mqtt'],['shiftr','wss://public:public@public.cloud.shiftr.io'],['EMQX no lock proto','wss://broker.emqx.io:8084/mqtt#raw']])list.push((async()=>{const p=row(n),t=performance.now(),raw=u.endsWith('#raw');
- let opened='';const plain=u.replace('#raw','').replace(/\/\/.*@/,'//');const o=new Promise(r=>{let w;try{w=new WebSocket(plain,'mqtt')}catch(e){opened='blocked';r();return}const k=setTimeout(()=>{opened='line never opened';try{w.close()}catch(e){}r()},W);w.onopen=()=>{clearTimeout(k);opened='line opened '+sec(t);w.close();r()};w.onerror=()=>{if(!opened){clearTimeout(k);opened='line refused '+sec(t);r()}}});
- if(raw){await o;p(opened,/opened \d/.test(opened));return}
- const a=online.dial(u,'nul'+Math.random().toString(36).slice(2),'nul3/x').then(c=>{const s=sec(t);c.close();return'WORKS '+s},e=>'no answer ('+e.message+')');const[,r]=await Promise.all([o,a]);p(r+', '+opened,r.startsWith('WORKS'))})());
-// other kinds of connection
-for(const[n,u]of[['Echo','wss://echo.websocket.org/'],['Postman echo','wss://ws.postman-echo.com/raw'],['PeerJS','wss://0.peerjs.com/peerjs?key=peerjs&id=nul'+Math.random().toString(36).slice(2)+'&token=x1&version=1.5.4'],['Tracker','wss://tracker.openwebtorrent.com/'],['ntfy','wss://ntfy.sh/nul-check-topic/ws']])list.push(new Promise(r=>{const p=row(n),t=performance.now();let w,d=0;const f=(x,ok)=>{if(!d){d=1;p(x,ok);try{w.close()}catch(e){}r()}};try{w=new WebSocket(u)}catch(e){f('blocked');return}setTimeout(()=>f('line never opened'),W);w.onopen=()=>f('line opened '+sec(t),1);w.onerror=()=>f('line refused '+sec(t))}));
-for(const[n,u]of[['Firebase','https://firebaseio.com/'],['Firestore','https://firestore.googleapis.com/'],['Supabase','https://supabase.com/favicon.ico'],['Cloudflare Workers','https://workers.dev/'],['ntfy web','https://ntfy.sh/v1/health']])list.push((async()=>{const p=row(n),t=performance.now(),c=new AbortController;setTimeout(()=>c.abort(),W);try{await fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal});p('reachable '+sec(t),1)}catch(e){p('not reachable '+sec(t))}})());
-Promise.all(list).then(()=>{document.getElementById('d').textContent='Done. Send a screenshot of this page.'});
+<style>body{font:18px/1.6 system-ui;background:#111;color:#eee;padding:20px;max-width:640px;margin:auto}h1{font-size:26px}.ok{color:#7be07b}.no{color:#ff9a8a}#d{font-weight:700}</style>
+<h1>Multiplayer check 3</h1><p>Two pretend players on this device join a room and look for each other.</p><p id="d">Checking, up to 40 seconds...</p><ol id="o"></ol>
+<script src="online.js?v=32"></script><script>
+const run=async(name,room)=>{const l=document.createElement('li');l.textContent=name+': ...';document.getElementById('o').append(l);let a,b,step='reaching PeerJS';try{const t=performance.now();a=await online.enter(room);step='connecting the players';b=await online.enter(room);const t1=((performance.now()-t)/1000).toFixed(1);step='sending moves';
+ let last=0;const lag=[],iv=setInterval(()=>{a.presence({t:performance.now()});b.presence({t:1})},60);await new Promise((ok,no)=>{setTimeout(()=>no(Error('nothing arrived')),9000);b.onPeers(c=>{const p=c.peers.find(p=>!p.sameTab);if(p&&p.presence.t>last){last=p.presence.t;lag.push(performance.now()-last);if(lag.length>=15)ok()}},()=>{})});clearInterval(iv);
+ lag.sort((x,y)=>x-y);l.textContent=`${name}: WORKS. Joined in ${t1} s, delay ${Math.round(lag[7])} ms`;l.className='ok'}catch(e){l.textContent=`${name}: failed while ${step} (${e.message})`;l.className='no'}b&&b.leave();a&&a.leave()};
+const id=()=>Math.random().toString(36).slice(2);
+(async()=>{await run('Private room','code-check'+id());await run('Public server','public-check'+id());document.getElementById('d').textContent='Done. Send a screenshot of this page.'})();
 </script></html>
