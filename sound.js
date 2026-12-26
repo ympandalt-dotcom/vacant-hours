@@ -1,7 +1,7 @@
 // ===== YOUR STILL LIFE SOUND =====
 // Put a path ('still.mp3', in the same folder as index.html) or a data:audio/... link between the quotes.
 // Leave '' to keep the built-in sound.
-const MY_STILL_IDLE='still life.mp3';     // plays on repeat while Still Life is near
+const MY_STILL_IDLE='https://github.com/ympandalt-dotcom/vacant-hours/blob/main/still%20life.mp3';     // plays on repeat while Still Life is near
 const MY_STILL_SCREECH='';  // plays when it chases you ('' = same as idle)
 let ac,master,noise,humG,wat,tvG,heart=0;
 // Still Life's voice: an original reed-like cry built from odd harmonics, breath and a cracking pitch, barely overdriven.
