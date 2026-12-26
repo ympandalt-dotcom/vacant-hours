@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Multiplayer check</title>
+<style>body{font:18px/1.6 system-ui;background:#111;color:#eee;padding:24px}</style><h1>Multiplayer check</h1><p>Two pretend players join a test room on each server and look for each other.</p><ul id="o"></ul>
+<script src="online.js"></script><script>
+const say=t=>{const l=document.createElement('li');l.textContent=t;document.getElementById('o').append(l)};
+(async()=>{const all=[...ONLINE_SERVERS];for(const u of all){const name=new URL(u).hostname;try{ONLINE_SERVERS.splice(0,9,u);const room='test-'+Math.random().toString(36).slice(2),t0=performance.now();
+ const a=await online.join(room),b=await online.join(room),t1=performance.now();let sent=0,lag=[];
+ const seen=new Promise((ok,no)=>{setTimeout(()=>no(Error('players did not see each other')),8000);b.onPeers(c=>{const p=c.peers.find(p=>!p.sameTab);if(p&&p.presence.t>sent){sent=p.presence.t;lag.push(performance.now()-sent);if(lag.length>=15)ok()}},()=>{})});
+ const iv=setInterval(()=>a.presence({t:performance.now()}),60);await seen;clearInterval(iv);let gone=false;b.onPeers(c=>{gone=c.peers.length===1},()=>{});await a.leave();await new Promise(r=>setTimeout(r,1500));await b.leave();
+ lag.sort((x,y)=>x-y);say(name+': works. Delay about '+Math.round(lag[7])+' ms, leaving '+(gone?'works':'was not noticed'))}catch(e){say(name+': failed, '+e.message)}}say('Done')})();
+</script></html>
