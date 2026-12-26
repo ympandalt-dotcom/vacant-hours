@@ -138,6 +138,9 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot17:['Photo spots','Cloud bench','Dreamcore'],
  spot18:['Photo spots','Two lawn chairs','Dreamcore, the pink side'],
  hilltv:['Places','Television on a hill','Dreamcore'],
+ redroom:['Places','The Caroler\'s tree','Lobby, behind the three-knob door'],
+ canes:['Places','Candy cane hall','Lobby, past the red room'],
+ spot19:['Photo spots','Between the canes','Candy cane hall'],
  spot6:['Photo spots','Under the arch lights','Christmas Square'],
  spot7:['Photo spots','Facing the window','Lobby, far east'],
  spot8:['Photo spots','Slide deck','Poolrooms'],
@@ -150,7 +153,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Follows first, then hunts. Staring makes it faster'],
- caroler:['Entities','Caroler','Watch it, but keep your flashlight off it'],
+ caroler:['Entities','Caroler','Red rooms. Never look away, and keep your flashlight off it'],
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
@@ -182,7 +185,9 @@ function floorAt(x,z,y,step,h,rad=.28){let g=-99;for(const[a,b]of[[-rad,-rad],[r
  for(const b of L.boxes){if(x+rad<=b.x0||x-rad>=b.x1||z+rad<=b.z0||z-rad>=b.z1)continue;if(b.y1<=y+step){g=Math.max(g,b.y1);continue}if(b.y0<y+h)return null}
  for(const d of L.doors)if(d.o<.6&&Math.abs(x-d.x)<(d.ax==='x'?.1:.5)+rad&&Math.abs(z-d.z)<(d.ax==='x'?.5:.1)+rad&&Math.abs(y-d.y)<1.5)return null;
  if(liftShut()&&Math.abs(x-L.lift.x)<.5+rad&&z>L.lift.z0-1&&z<L.lift.z1+1)return null;return g}
-function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.ceil(d/.25);for(let k=1;k<n;k++){const t=k/n;if(d*(1-t)<skip)break;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t,i=cell(x,z);if(i<0||y<L.f[i]||y>L.c[i])return false}return true}
+function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.ceil(d/.25);for(let k=1;k<n;k++){const t=k/n;if(d*(1-t)<skip)break;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t,i=cell(x,z);if(i<0||y<L.f[i]||y>L.c[i])return false}
+ // a shut door blocks the view
+ for(const o of L.doors){if(o.o>.4)continue;const X=o.ax==='x',a=X?x0:z0,b=X?x1:z1,t=((X?o.x:o.z)-a)/(b-a||1e-6);if(t>0&&t<1&&Math.abs((X?z0+(z1-z0)*t-o.z:x0+(x1-x0)*t-o.x))<.5&&y0+(y1-y0)*t<o.y+2.2&&y0+(y1-y0)*t>o.y)return false}return true}
 function load(k,at){L=getLevel(k);const s=at||L.start;pl.x=s[0];pl.z=s[1];pl.y=L.f[L.i(s[0],s[1])];pl.vy=0;pl.yaw=pl.face=s[2];pl.pitch=0;ents(k);hud()}
 function step(dt){
  const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
@@ -216,7 +221,7 @@ let mobs=[],own=[],fieldT=0,shots=[],spawnT=40,ticket=0,rolling=null;
 // ai: how it hunts. kill: touching it ends your run. Shared entities are run by one player per floor and copied to the rest.
 const KIND={
  headhunter:{ai:'stalk',sp:4.1,walk:1.7,eye:2.2,kill:1},
- caroler:{ai:'watched',sp:5.6,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
+ caroler:{ai:'carol',sp:5.4,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
  bellhop:{ai:'ticket',see:15,sp:5.3,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
  still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
  mannequin:{ai:'watched',sp:2.2,eye:1.6,kill:0,gap:2.2},chair:{ai:'watched',sp:2.6,eye:.7,kill:0,gap:1.8},lampman:{ai:'sit',eye:1.3,kill:0},
@@ -226,7 +231,7 @@ function flow(tx,tz,max=1e5){const W=L.W,n=W*L.H,d=new Int16Array(n).fill(-1),q=
 function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
  const tx=b%W+.5,tz=(b/W|0)+.5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,sp*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.walk+=s*2;if(d>.05)turnTo(e,dx,dz,dt);e.y=lerp(e.y,L.f[L.i(e.x,e.z)],Math.min(1,dt*9))}
 const turnTo=(e,dx,dz,dt)=>e.yaw+=wrap(Math.atan2(dx,dz)-e.yaw)*Math.min(1,dt*7);
-const near=e=>Math.hypot(e.x-pl.x,e.z-pl.z),inArea=p=>L.key!=='lobby'||(p.z>97&&p.x<62);
+const near=e=>Math.hypot(e.x-pl.x,e.z-pl.z),inArea=p=>L.key!=='lobby'||(p.z>132.6&&p.x>62&&p.x<104);
 const seen=(e,h)=>{if(!cam.first&&near(e)<4.2){const X=e.x-pl.x,Z=e.z-pl.z;return(X*cam.dx+Z*cam.dz)/(Math.hypot(X,Z)||1)>.25}const dx=e.x-cam.x,dy=e.y+h-cam.y,dz=e.z-cam.z,d=Math.hypot(dx,dy,dz);return(dx*cam.dx+dy*cam.dy+dz*cam.dz)/d>.62&&sight(cam.x,cam.y,cam.z,e.x,e.y+h,e.z)};
 function whistle(){if(mode!=='play'||busy)return;tone(2350,.16,.16);tone(2100,.16,.3,.14);wh++;say('You whistle. Something might have heard')}
 let wh=0;const whSeen=new Map(),flows=new Map();
@@ -244,8 +249,10 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   let T=null,r=1e9;for(const p of P){if(q.area&&!inArea(p))continue;const f=flows.get(p.id),v=f?f[i]:-1;if(v>=0&&v<r){r=v;T=p}}const f=T&&flows.get(T.id),d=T?Math.hypot(e.x-T.x,e.z-T.z):1e9;
   if(T&&T.spark&&d<4.4&&q.kill&&e.k!=='caroler'){e.hot=0;const a=Math.atan2(e.x-T.x,e.z-T.z),nx=e.x+Math.sin(a)*dt*3,nz=e.z+Math.cos(a)*dt*3;if(L.open(nx,nz)&&Math.abs(L.f[L.i(nx,nz)]-e.y)<.6){e.x=nx;e.z=nz}continue}
   if(q.ai==='sit'){e.hot=mobs.some(m=>m!==e&&KIND[m.k].kill&&Math.hypot(m.x-e.x,m.z-e.z)<14)?1:0;continue}
-  if(q.ai==='watched'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.stare=w?e.stare+dt:0;let go=!w;if(e.k==='caroler'){if(P.some(p=>beam(p,e)))e.rage=5;e.rage=(e.rage||0)-dt;if(w&&(e.rage>0||e.stare>7))go=true;if(e.t<8)go=false}
+  if(q.ai==='watched'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.stare=w?e.stare+dt:0;let go=!w;
    e.hot=0;if(T&&go&&r<60&&(!q.gap||d>q.gap)){follow(e,f,w?2.6:q.sp,dt);e.hot=1;e.tk=(e.tk||0)+dt}continue}
+  // the Caroler staggers around its two red rooms. Step inside and it comes: slowly while you watch it, fast when you look away or light it up
+  if(q.ai==='carol'){if(P.some(p=>inArea(p)&&beam(p,e)))e.rage=5;e.rage=(e.rage||0)-dt;e.hot=0;if(T&&r<90){e.in=(e.in||0)+dt;const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.away=w?0:(e.away||0)+dt;const run=e.in>2.5&&(e.rage>0||e.away>.7);follow(e,f,run?q.sp:e.in>25?2.9:1.7,dt);e.hot=run?1:0}else{e.in=0;patrol(e,q,dt)}continue}
   if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
   if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.5?1:0;if(e.aim>1.7){e.aim=-1.6;const l=Math.hypot(T.x-e.x,T.z-e.z),v=11;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
@@ -346,7 +353,7 @@ function drawEnts(){if(!sv.calm)for(const e of[...mobs,...own])if(Math.hypot(e.x
  for(const b of mobs)if(b.k==='bellhop'&&b.st===1&&b.tgt===me()&&ticket!==b.no){const m=mul(T(b.tx,L.f[L.i(b.tx,b.tz)]+1+Math.sin(time*3)*.08,b.tz),RY(time*2));part('box',mul(m,S(.42,.22,.02)),[1,.8,.35],M.glow);part('box',mul(m,S(.3,.12,.03)),[.6,.08,.06])}
  if(L.dice){const r=rolling,m=mul(T(L.dice.x,L.f[L.i(L.dice.x,L.dice.z)]+.2+(r?Math.abs(Math.sin(r.t*7))*.5*(1.7-r.t):0),L.dice.z),r?mul(RX(r.t*13),RZ(r.t*9)):ID),p=pen(m);p('box',0,0,0,.36,.36,.36,[.85,.84,.8]);const n=r?r.n:diceTop,D=[[0,0],[-.1,-.1],[.1,.1],[-.1,.1],[.1,-.1],[-.1,0],[.1,0]];for(const i of[[],[0],[1,2],[0,1,2],[1,2,3,4],[0,1,2,3,4],[1,2,3,4,5,6]][n])p('sphere',D[i][0],.18,D[i][1],.065,.03,.065,[.02,.02,.02]);for(const s of[-1,1]){p('sphere',0,0,s*.18,.07,.07,.03,[.02,.02,.02]);for(const q of[-.09,.09])p('sphere',s*.18,q,q,.03,.07,.07,[.02,.02,.02])}}
  if(L.train)for(let q=0;q<5;q++){const a=time*.35-q*.135,t=L.train,m=mul(T(t.x+Math.cos(a)*t.r,.1,t.z+Math.sin(a)*t.r),RY(-a)),p=(g,x,y,z,w,h,d,c,mt)=>part(g,mul(m,mul(T(x,y,z),S(w,h,d))),c,mt),c=[[.6,.06,.05],[.08,.32,.15],[.72,.5,.12],[.12,.2,.48],[.6,.06,.05]][q];p('box',0,.2,0,.62,.12,1.05,[.05,.05,.05]);for(const s of[-.3,.3])for(const z of[-.32,.32])part('cyl',mul(m,mul(mul(T(s,.16,z),RZ(1.571)),S(.3,.06,.3))),[.7,.55,.2]);if(!q){part('cyl',mul(m,mul(mul(T(0,.52,.14),RX(1.571)),S(.5,.8,.5))),c);p('box',0,.68,-.36,.6,.86,.36,c);p('cyl',0,.92,.34,.15,.36,.15,[.05,.05,.05]);p('sphere',0,.52,.56,.16,.16,.08,[1,.85,.5],M.glow)}else{p('box',0,.48,0,.6,.46,1,c);p('box',0,.8,.15,.34,.3,.34,q%2?[.75,.1,.1]:[.1,.3,.6]);p('sphere',.05,.8,-.25,.3,.3,.3,[.8,.65,.2])}}
- for(const d of L.doors){if(Math.hypot(d.x-cam.x,d.z-cam.z)>45)continue;const m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65))));part('box',mul(m,mul(T(.48,1.1,0),S(.96,2.2,.07))),d.c);for(const y of[.62,1.6])for(const x of[.27,.69])part('box',mul(m,mul(T(x,y,0),S(.31,.74,.1))),d.c.map(v=>v*.84));part('sphere',mul(m,mul(T(.87,1.02,0),S(.08,.08,.26))),[.7,.55,.2])}
+ for(const d of L.doors){if(Math.hypot(d.x-cam.x,d.z-cam.z)>45)continue;const m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65))));part('box',mul(m,mul(T(.48,1.1,0),S(.96,2.2,.07))),d.c);for(const y of[.62,1.6])for(const x of[.27,.69])part('box',mul(m,mul(T(x,y,0),S(.31,.74,.1))),d.c.map(v=>v*.84));for(const y of d.k?[.78,1.12,1.42]:[1.02])part('sphere',mul(m,mul(T(.87,y,0),S(.08,.08,.26))),[.7,.55,.2])}
  for(const i of L.items){if(sv.got[i.id])continue;const m=mul(T(i.x,i.y+.04+Math.sin(time*2)*.03,i.z),RY(time*.5)),lt=i.id[0]==='l',go=i.id[0]==='g';part('box',mul(m,mul(T(0,.2,0),S(.52,.38,.4))),go?[.85,.58,.12]:lt?[.08,.3,.15]:[.72,.1,.1]);part('box',mul(m,mul(T(0,.4,0),S(.56,.06,.44))),go?[.7,.08,.08]:[.85,.78,.55]);if(go){part('box',mul(m,mul(T(0,.2,0),S(.1,.39,.41))),[.7,.08,.08]);for(const s of[-1,1])part('sphere',mul(m,mul(T(s*.09,.47,0),S(.18,.12,.1))),[.7,.08,.08])}else for(let k=0;k<5;k++)lt?part('sphere',mul(m,mul(T(-.2+k*.1,.46,(k%2)*.12-.06),S(.08,.1,.08))),BULB[k%4],M.glow):part('cap',mul(m,mul(mul(T(-.2+k*.1,.48,0),RX(k%2?.5:-.5)),S(.05,.12,.05))),k%2?[.8,.1,.1]:[.9,.88,.84])}
  const l=L.lift;if(l){const w=(l.z1-l.z0)/2,o=clamp(L.liftOpen,0,1);for(const e of[-1,1])part('box',mul(T(l.x,l.h/2,(l.z0+l.z1)/2+e*(w/2+o*w*.93)),S(.12,l.h,w)),[.7,.69,.6],M.metal)}}
 function persp(f,a,n,r){const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])}

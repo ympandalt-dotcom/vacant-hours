@@ -62,19 +62,29 @@ function ghoul(e,o){const hot=e.hot||e.scare,w=Math.sin(e.walk),tw=e.stun>0?0:Ma
  const b=mul(m,mul(T(0,H,0),RX(e.scare?.35:hot?o.hl||.42:o.lean||.2)));put('ribs',mul(b,mul(T(0,sh*.52,0),S(W,sh/.66,W*(o.D||1)))),o.t||c);part('cap',mul(b,mul(mul(T(0,sh*.96,-.01),RZ(1.571)),S(.13,.22*W,.13))),o.t||c);
  const hands=[];for(const s of[-1,1]){if(o.one===s)continue;const as=s>0?o.a1||1:o.a2||1,u=bone(b,s*.25*W,sh*.95,0,hot?-1.2+w*s*.3+tw*.03:-.1-w*s*.35,(o.al||.62)*as,o.aw||.12,o.sl||c,s*(hot?.2:.12)),f=bone(u,0,0,0,hot?-.55:-.32,(o.al||.62)*as*1.05,(o.aw||.12)*.8,o.sl||c,-s*.1);put('hand',mul(f,mul(RX(hot?-.25+tw*.05:.1),mul(RY(s>0?0:Math.PI*0),S((o.hs||1.25)*s,o.hs||1.25,o.hs||1.25)))),o.hc||c);hands.push(f)}
  const n=mul(b,T(0,sh+.02,.02));return{m,b,n,tw,hot,hands,p:pen(b),head:(x,y,z,roll=0)=>mul(n,mul(T(x+tw*(hot?.012:.004),y,z),mul(RZ(roll+tw*(hot?.09:.025)),RX(e.scare?-.35:-(hot?o.hl||.42:o.lean||.2)*.85))))}}
-// Unpacks one part of the Caroler the first time it is drawn.
-function carMesh(k){if(DG['car'+k])return;const[P,N,U,I]=CAROLER.parts[k].map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),p=new Int16Array(P),n=new Int8Array(N),u=new Uint16Array(U),v=[];
- for(const i of new Uint16Array(I))v.push(p[i*3]/1000,p[i*3+1]/1000,p[i*3+2]/1000,n[i*3]/127,n[i*3+1]/127,n[i*3+2]/127,1,1,1,19,u[i*2]/65535,u[i*2+1]/65535);DG['car'+k]=mesh(v)}
-const carPut=(k,m)=>{carMesh(k);part('car'+k,m,[1,1,1],-1)};
+// Unpacks one part of the Caroler the first time it is drawn. The model comes in a T-pose, so each body pose bends
+// the arms, back and head. Pose: [left arm, right arm, back, head], an arm is [shoulder down, shoulder forward, elbow down, elbow forward].
+const CARPOSE=[[[1.22,.1,.1,.35],[1.22,.1,.1,.35],0,0],[[.7,.2,.75,.5],[.8,.1,.6,.3],.1,-.45],[[.95,.1,.3,.6],[.45,.3,.1,.5],-.16,.5],[[.35,0,1.1,.2],[.55,0,1,.2],.2,.3],[[1.1,.5,.1,1.3],[.8,.4,.2,1],-.08,-.6],[[.6,.9,.1,.5],[.55,.95,.1,.4],0,.35]];
+function carBend(p,n,o){const[x0,y0]=p,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},H=CAROLER.sh;
+ const rz=(a,cx,cy)=>{const c=Math.cos(a),s=Math.sin(a);let x=p[0]-cx,y=p[1]-cy;p[0]=cx+x*c-y*s;p[1]=cy+x*s+y*c;x=n[0];y=n[1];n[0]=x*c-y*s;n[1]=x*s+y*c},ry=(a,cx)=>{const c=Math.cos(a),s=Math.sin(a);let x=p[0]-cx,z=p[2];p[0]=cx+x*c+z*s;p[2]=z*c-x*s;x=n[0];z=n[2];n[0]=x*c+z*s;n[2]=z*c-x*s};
+ const g=x0<0?-1:1,q=o[g<0?0:1],w=sm((g*x0-.13)/.14)*sm((y0-1.2)/.12)*sm((1.85-y0)/.08);
+ if(w>0){const e=sm((g*x0-.46)/.12);if(e>0){ry(-g*q[3]*e,g*.5);rz(-g*q[2]*e,g*.5,H)}ry(-g*q[1]*w,g*.17);rz(-g*q[0]*w,g*.17,H)}
+ const h=sm((y0-1.64)/.14)*(1-w);if(h>0)rz(o[3]*h,0,1.66);const l=sm((y0-1.05)/.7);if(l>0)rz(o[2]*l,0,1.1)}
+function carMesh(k,o){if(DG['car'+k])return;const[P,N,U,I]=CAROLER.parts[o?'body':k].map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),p=new Int16Array(P),n=new Int8Array(N),u=new Uint16Array(U),V=[],v=[];
+ for(let i=0;i<u.length/2;i++){const a=[p[i*3]/1000,p[i*3+1]/1000,p[i*3+2]/1000],b=[n[i*3]/127,n[i*3+1]/127,n[i*3+2]/127];if(o)carBend(a,b,o);V.push([...a,...b,1,1,1,19,u[i*2]/65535,u[i*2+1]/65535])}
+ for(const i of new Uint16Array(I))v.push(...V[i]);DG['car'+k]=mesh(v)}
+const carPut=(k,m,o)=>{carMesh(k,o);part('car'+k,m,[1,1,1],-1)};
 const DRAW={
  still(e){const sk=[.62,.54,.44],j=[.075,.055,.04],f=ghoul(e,{H:1.18,sh:.72,W:1.12,c:sk,t:j,sl:j,leg:[.05,.042,.038],hc:sk,al:.74,a1:1.18,a2:.92,hs:1.45,lean:.28,hl:.55,aw:.14});f.p('cap',0,.42,-.01,.52,.4,.33,j);f.p('cyl',0,.03,0,.46,.08,.3,[.12,.06,.03]);f.p('box',0,.03,.155,.09,.08,.02,[.6,.42,.12]);for(const s of[-1,1])part('cap',mul(f.b,mul(mul(T(s*.13,.5,.15),RZ(s*.22)),S(.1,.26,.03))),j.map(v=>v*1.5));bone(f.n,0,.17,0,.15,.24,.1,sk);headOn('still',mul(f.head(.03,.36,.09,.16),S(1.12,1.12,1.12)))},
  headhunter(e){const c=[.2,.165,.125],f=ghoul(e,{H:1.42,sh:.88,W:1.02,D:.9,c,al:.92,hs:1.75,lean:.22,hl:.48,aw:.12,lw:.14});const k=[.012,.016,.012];for(let q=0;q<16;q++){const a=q*2.4,y=.9-(q%8)*.09;part('cap',mul(f.b,mul(mul(T(Math.sin(a)*.2,y,Math.cos(a)*.12),RZ(Math.sin(q)*.5)),S(.05+.02*(q%3),.1+.05*(q%4),.045))),k,18)}for(const h of f.hands)for(let q=0;q<4;q++)part('cap',mul(h,mul(T(Math.sin(q*2)*.03,.1+q*.13,Math.cos(q*2)*.03),S(.05,.09,.05))),k,18);
   bone(f.n,0,.22,0,.1,.26,.2,c);const m=mul(f.n,mul(T(f.tw*.01,.24,.03),RX(e.scare?-.45:f.hot?-.75:-1.3)));headOn('neck',mul(m,S(1.15,1.15,1.15)));if(e.scare)faceM=m},
- // Clarkitect's model (caroler.js). The two legs swing from the hip; the body sways and leans when it charges.
- caroler(e){const hot=e.hot||e.rage>0||e.scare,w=Math.sin(e.walk*(hot?1.3:1)),m=mul(at0(e),RZ(w*.035));
-  for(const[k,s]of[['l',-1],['r',1]])carPut(k,mul(m,mul(T(0,1.15,0),mul(RX(e.scare?0:w*s*(hot?.6:.35)),T(0,-1.15,0)))));
-  const b=mul(m,mul(T(0,1.15+Math.abs(w)*.03,0),mul(RX(e.scare?.12:hot?.24:.03),mul(RZ(Math.sin(time*(hot?29:1.4)+(e.x||0))*(hot?.035:.015)),T(0,-1.15,0)))));
-  carPut('body',b);const f=CAROLER.face;faceM=mul(b,T(f[0],f[1],f[2]))},
+ // Clarkitect's model (caroler.js). It moves like bad stop motion: everything holds still, then snaps to the next pose.
+ caroler(e){const hot=e.hot||e.scare,n=Math.floor(time*(hot?11:7)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
+  if(!e.scare&&(e.jn!==n||e.jx===undefined)){e.jn=n;e.jx=e.x;e.jy=e.y;e.jz=e.z;e.jw=e.yaw+(h(1)-.5)*(hot?.5:.9);e.jk=h(2)<.45&&e.jk!==undefined?e.jk:h(3)*(hot?6:5)|0;e.jg=e.walk}
+  const o=e.scare?0:e.jk,w=e.scare?0:Math.sin(e.jg*.8),m=mul(e.scare?at0(e):mul(T(e.jx,e.jy,e.jz),RY(e.jw)),RZ(w*.05));
+  for(const[k,s]of[['l',-1],['r',1]])carPut(k,mul(m,mul(T(0,1.15,0),mul(RX(w*s*.55),T(0,-1.15,0)))));
+  const b=mul(m,mul(T(0,1.15,0),mul(RX(e.scare?.12:hot?.26:.04+h(4)*.14),T(0,-1.15,0))));
+  carPut('body'+o,b,CARPOSE[o]);const f=CAROLER.face;faceM=mul(b,T(f[0],f[1],f[2]))},
  bacterium(e){const k=[.09,.13,.05],k2=[.055,.08,.03];if(!e.st&&!e.scare){const m=at0(e);for(let q=0;q<9;q++){const a=q*.7;part('sphere',mul(m,mul(T(Math.cos(a)*.35,.16+.05*(q%3),Math.sin(a)*.35),S(.6,.34,.5))),q%2?k:k2)}for(let q=0;q<9;q++)limb(m,Math.cos(q)*.4,.3,Math.sin(q)*.4,1.4,.7,.06,k,q*.9);put('skull',mul(m,mul(T(.1,.3,.2),mul(RZ(1.3),RX(.4)))),[.35,.38,.3]);return}
   const f=ghoul(e,{H:1.15,sh:.75,c:k,t:[.35,.16,.1],al:.95,hs:1.7,lean:.45,hl:.62,aw:.1,lw:.13});for(let q=0;q<20;q++){const a=q*2.1;part('cap',mul(f.b,mul(mul(T(Math.sin(a)*.17,-.05+q*.042,Math.cos(a)*.12),mul(RY(a),RZ(1.1+Math.sin(q)*.5))),S(.05,.2,.05))),q%2?k:k2,18)}for(const h of f.hands)for(let q=0;q<7;q++)part('cap',mul(h,mul(mul(T(0,.05+q*.12,0),mul(RY(q*1.3),RZ(.6))),S(.035,.13,.035))),q%2?k2:k,18);bone(f.n,0,.16,0,.2,.24,.12,k);headOn('skull',mul(f.head(0,.32,.12,-.12),S(1.25,1.25,1.25)))},
  bellhop(e){const r=[.36,.025,.035],f=ghoul({...e,hot:e.hot||e.st===2},{H:1.06,sh:.7,W:1.08,c:r,t:r,sl:r,leg:[.018,.016,.02],hc:[.56,.45,.35],al:.68,hs:1.55,lean:.06,hl:.3,lw:.16,aw:.15});f.p('cap',0,.38,0,.53,.36,.34,r);for(let q=0;q<5;q++)for(const s of[-1,1])f.p('sphere',s*.09,.12+q*.12,.175-.01*q,.04,.04,.03,[.75,.55,.16]);for(const s of[-1,1]){f.p('box',s*.27,.68,0,.2,.05,.2,[.7,.5,.14]);f.p('box',s*.045,.38,.172,.012,.6,.02,[.7,.5,.14])}for(const h of f.hands){part('cyl',mul(h,mul(T(0,.04,0),S(.15,.05,.15))),[.7,.5,.14]);put('hand',mul(h,mul(RY(.9),S(1.2,1.2,1.2))),[.5,.4,.31])}bone(f.n,0,.13,0,.06,.18,.12,[.5,.4,.31]);headOn('bellhop',mul(f.head(0,.27,.05,e.st===1?.3:.12),S(1.15,1.15,1.15)))},
