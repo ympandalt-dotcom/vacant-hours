@@ -153,7 +153,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Follows first, then hunts. Staring makes it faster'],
- caroler:['Entities','Caroler','Red rooms. Never look away, and keep your flashlight off it'],
+ caroler:['Entities','Caroler','Red rooms. Faster than you, so stay near a door. Light makes it worse'],
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
@@ -221,14 +221,16 @@ let mobs=[],own=[],fieldT=0,shots=[],spawnT=40,ticket=0,rolling=null;
 // ai: how it hunts. kill: touching it ends your run. Shared entities are run by one player per floor and copied to the rest.
 const KIND={
  headhunter:{ai:'stalk',sp:4.1,walk:1.7,eye:2.2,kill:1},
- caroler:{ai:'carol',sp:5.4,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
+ caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
  bellhop:{ai:'ticket',see:15,sp:5.3,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
  still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
  mannequin:{ai:'watched',sp:2.2,eye:1.6,kill:0,gap:2.2},chair:{ai:'watched',sp:2.6,eye:.7,kill:0,gap:1.8},lampman:{ai:'sit',eye:1.3,kill:0},
  mimic:{own:1,eye:1.3,kill:1},misremembered:{own:1,eye:1.3,kill:1},looker:{own:1,eye:1.5,kill:0}};
 function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:[e.x,e.z],hot:0,chase:0,walk:0,wp:0,st:0,t:0,stun:0,still:0,stare:0}));own=[];shots=[];spawnT=25+Math.random()*25;ticket=0;fieldT=0;flows.clear()}
 function flow(tx,tz,max=1e5){const W=L.W,n=W*L.H,d=new Int16Array(n).fill(-1),q=[L.i(tx,tz)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h];if(d[i]>=max)break;for(const j of[i+1,i-1,i+W,i-W]){if(j<0||j>=n||d[j]>=0||!L.s[j]||L.s[j].opaque)continue;if(Math.abs(L.f[i]-L.f[j])>.6||L.c[j]-L.f[j]<1.9||L.s[j]===STY.lift)continue;d[j]=d[i]+1;q.push(j)}}return d}
-function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
+// only the Caroler may set foot in the red rooms
+const redCell=j=>L.key==='lobby'&&(j/L.W|0)>131&&j%L.W>61&&j%L.W<105;
+function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd&&(e.k==='caroler'||!redCell(j))){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
  const tx=b%W+.5,tz=(b/W|0)+.5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,sp*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.walk+=s*2;if(d>.05)turnTo(e,dx,dz,dt);e.y=lerp(e.y,L.f[L.i(e.x,e.z)],Math.min(1,dt*9))}
 const turnTo=(e,dx,dz,dt)=>e.yaw+=wrap(Math.atan2(dx,dz)-e.yaw)*Math.min(1,dt*7);
 const near=e=>Math.hypot(e.x-pl.x,e.z-pl.z),inArea=p=>L.key!=='lobby'||(p.z>132.6&&p.x>62&&p.x<104);
@@ -251,8 +253,8 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(q.ai==='sit'){e.hot=mobs.some(m=>m!==e&&KIND[m.k].kill&&Math.hypot(m.x-e.x,m.z-e.z)<14)?1:0;continue}
   if(q.ai==='watched'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.stare=w?e.stare+dt:0;let go=!w;
    e.hot=0;if(T&&go&&r<60&&(!q.gap||d>q.gap)){follow(e,f,w?2.6:q.sp,dt);e.hot=1;e.tk=(e.tk||0)+dt}continue}
-  // the Caroler staggers around its two red rooms. Step inside and it comes: slowly while you watch it, fast when you look away or light it up
-  if(q.ai==='carol'){if(P.some(p=>inArea(p)&&beam(p,e)))e.rage=5;e.rage=(e.rage||0)-dt;e.hot=0;if(T&&r<90){e.in=(e.in||0)+dt;const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.away=w?0:(e.away||0)+dt;const run=e.in>2.5&&(e.rage>0||e.away>.7);follow(e,f,run?q.sp:e.in>25?2.9:1.7,dt);e.hot=run?1:0}else{e.in=0;patrol(e,q,dt)}continue}
+  // the Caroler staggers around its two red rooms. Step inside and it runs at you, faster than you can sprint, watched or not
+  if(q.ai==='carol'){if(T&&r<90){e.in=(e.in||0)+dt;e.hot=1;if(e.in>.9)follow(e,f,P.some(p=>beam(p,e))?q.sp+.8:q.sp,dt);else turnTo(e,T.x-e.x,T.z-e.z,dt)}else{e.in=0;e.hot=0;patrol(e,q,dt)}continue}
   if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
   if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.5?1:0;if(e.aim>1.7){e.aim=-1.6;const l=Math.hypot(T.x-e.x,T.z-e.z),v=11;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
@@ -268,13 +270,13 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
 let shotN=0,stunOut=null;const stunSeen=new Map();
 const FAKE=['alex_07','m1lo','sunny','rook','JadeFox','tobi','nyx','Pip'];
 // Entities that only you see: the fake friend, the copies of players and the shape in the corner.
-function ownThink(dt){spawnT-=dt;if(spawnT<0&&!own.length&&L.key!=='dream'&&mode==='play'&&!inLift()&&!pl.wet){spawnT=(L.mobs.length?45:26)+Math.random()*40;const f=flow(pl.x,pl.z,22),c=[];for(let k=0;k<f.length;k++)if(f[k]>9&&f[k]<21&&!L.boxes.some(b=>k%L.W+.5>b.x0-.3&&k%L.W+.5<b.x1+.3&&(k/L.W|0)+.5>b.z0-.3&&(k/L.W|0)+.5<b.z1+.3))c.push(k);
+function ownThink(dt){spawnT-=dt;if(spawnT<0&&!own.length&&L.key!=='dream'&&mode==='play'&&!inLift()&&!pl.wet){spawnT=(L.mobs.length?45:26)+Math.random()*40;const f=flow(pl.x,pl.z,22),c=[];for(let k=0;k<f.length;k++)if(!redCell(k)&&f[k]>9&&f[k]<21&&!L.boxes.some(b=>k%L.W+.5>b.x0-.3&&k%L.W+.5<b.x1+.3&&(k/L.W|0)+.5>b.z0-.3&&(k/L.W|0)+.5<b.z1+.3))c.push(k);
   const look=L.key==='home'&&Math.random()<.5,pickC=c.filter(k=>{const v=sight(cam.x,cam.y,cam.z,k%L.W+.5,L.f[k]+1.4,(k/L.W|0)+.5);const e={x:k%L.W+.5,y:L.f[k],z:(k/L.W|0)+.5};return look?v&&!seen(e,1.4):!seen(e,1.4)});const k=(pickC.length?pickC:c)[Math.random()*(pickC.length||c.length)|0];
   if(k!==undefined){const e={x:k%L.W+.5,z:(k/L.W|0)+.5,y:L.f[k],yaw:0,walk:0,t:0,chase:0,hot:0,off:0};if(look)e.k='looker';else if(Math.random()<.42){e.k='mimic';const o=others();e.name=o.length&&Math.random()<.6?o[Math.random()*o.length|0].n:FAKE[Math.random()*FAKE.length|0];e.skin=Object.keys(COATS)[Math.random()*5|0];feed(`${e.name} joined`)}else{e.k='misremembered';e.type=['follower','wanderer','angry'][Math.random()*3|0]}own.push(e)}}
  for(const e of own){e.t+=dt;const d=near(e),i=L.i(e.x,e.z);if(!e.f||(e.ft-=dt)<0){e.ft=.4;e.f=flow(pl.x,pl.z,60)}const ok=e.f[i]>=0&&!inLift();
   if(e.k==='looker'){turnTo(e,pl.x-e.x,pl.z-e.z,1);const c=((e.x-cam.x)*cam.dx+(e.z-cam.z)*cam.dz)/(Math.hypot(e.x-cam.x,e.z-cam.z)||1);if(d<6||(c>.93&&seen(e,1.4)))e.gone=(e.gone||0)+dt;if(e.gone>.55||e.t>40){e.dead=1;if(e.gone)burst(300,.6,.2,.4,'lowpass')}continue}
   if(e.k==='mimic'){if(!e.turned){if(ok&&e.f[i]>4)follow(e,e.f,Math.min(5,2.4+d*.2),dt);else turnTo(e,pl.x-e.x,pl.z-e.z,dt);if(e.t>16&&d<9||e.t>34){e.turned=1;e.t=0;tone(70,.4,1.4,0,'sawtooth');tone(74,.4,1.4,0,'sawtooth')}}else{e.hot=e.t>.8?1:0;if(e.hot&&ok)follow(e,e.f,4.9,dt);if(e.t>15)e.dead=1}}
-  else{if(e.type==='wanderer'){if(!e.g||e.g[i]<=0){const c=[];for(let k=0;k<e.f.length;k++)if(e.f[k]>4)c.push(k);const k=c[Math.random()*c.length|0];e.g=k?flow(k%L.W,(k/L.W|0),70):null}e.g&&follow(e,e.g,1.4,dt)}else if(e.type==='follower'){if(ok&&e.f[i]>5)follow(e,e.f,2.8,dt);else turnTo(e,pl.x-e.x,pl.z-e.z,dt)}else{if(d<13&&sight(e.x,e.y+1.4,e.z,pl.x,pl.y+1,pl.z))e.chase=4;else e.chase-=dt;e.hot=e.chase>0?1:0;if(e.hot&&ok)follow(e,e.f,4.3,dt)}if(e.t>42)e.dead=1}}
+  else{if(e.type==='wanderer'){if(!e.g||e.g[i]<=0){const c=[];for(let k=0;k<e.f.length;k++)if(e.f[k]>4&&!redCell(k))c.push(k);const k=c[Math.random()*c.length|0];e.g=k?flow(k%L.W,(k/L.W|0),70):null}e.g&&follow(e,e.g,1.4,dt)}else if(e.type==='follower'){if(ok&&e.f[i]>5)follow(e,e.f,2.8,dt);else turnTo(e,pl.x-e.x,pl.z-e.z,dt)}else{if(d<13&&sight(e.x,e.y+1.4,e.z,pl.x,pl.y+1,pl.z))e.chase=4;else e.chase-=dt;e.hot=e.chase>0?1:0;if(e.hot&&ok)follow(e,e.f,4.3,dt)}if(e.t>42)e.dead=1}}
  own=own.filter(e=>!e.dead)}
 function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);else pull(dt);ownThink(dt);
  if(rolling){rolling.t+=dt;if(rolling.t>1.7){const n=rolling.n;rolling=null;if(n===1)return lose('dice');sv.tok+=n===6?40:n*3;save();hud();say(n===6?'A six. +40 film':`You rolled a ${n}. +${n*3} film`);chime()}}
@@ -456,7 +458,7 @@ let last=0,slow=0,tvv=$('tvc').getContext('2d');
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(raw>.5||document.hidden)return;tick(Math.min(raw,.05));slow=slow*.97+raw*.03;if(slow>.034&&scale>.55){scale-=.1;slow=.02}}
 function tick(dt){if(mode==='panel'&&(!net.on||back!=='play')){if(net.on){time+=dt;netTick(dt)}return}time+=dt;netTick(dt);drawTV(time);
  if(mode==='menu'){const q=L.menu,a=Math.sin(time*.07)*1.6;cam.x=q[0]+a;cam.y=q[1];cam.z=q[2];const dx=q[3]-cam.x,dy=q[4]-cam.y,dz=q[5]-cam.z,d=Math.hypot(dx,dy,dz);cam.dx=dx/d;cam.dy=dy/d;cam.dz=dz/d;dim=.7}
- else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){step(dt);for(const d of L.doors){if(!d.want&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}doRide(dt);camera();think(dt);stillVoice(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
+ else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){step(dt);for(const d of L.doors){if(!d.want&&!redCell(L.i(d.x,d.z))&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}doRide(dt);camera();think(dt);stillVoice(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
    $('sta').style.width=pl.sta*100+'%';$('sta').style.background=pl.tired?'#e0342c':'';if([...mobs,...own].some(e=>e.hot&&KIND[e.k].kill&&near(e)<16))dim=.72+Math.sin(time*9)*.1}
   else{if(net.on&&!busy)think(dt);stillVoice(dt);camera()}}
  tags();
