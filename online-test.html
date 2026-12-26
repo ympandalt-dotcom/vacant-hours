@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Multiplayer check</title>
 <style>body{font:18px/1.6 system-ui;background:#111;color:#eee;padding:24px}</style><h1>Multiplayer check</h1><p>Two pretend players join a test room on each server and look for each other.</p><ul id="o"></ul>
-<script src="online.js"></script><script>
+<script src="online.js?v=30"></script><script>
 const say=t=>{const l=document.createElement('li');l.textContent=t;document.getElementById('o').append(l)};
 (async()=>{const all=[...ONLINE_SERVERS];for(const u of all){const name=new URL(u).hostname;try{ONLINE_SERVERS.splice(0,9,u);const room='test-'+Math.random().toString(36).slice(2),t0=performance.now();
  const a=await online.join(room),b=await online.join(room),t1=performance.now();let sent=0,lag=[];
