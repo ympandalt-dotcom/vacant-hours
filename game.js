@@ -1,6 +1,6 @@
 // ---------- Renderer ----------
 const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
-const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR,aJ;uniform float uMix,uSkin;uniform mat4 uB[15];uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
+const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR,aJ;uniform float uMix,uSkin;uniform mat4 uB[20];uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
 void main(){vec3 p0=mix(aP,aQ,uMix),n0=mix(aN,aR,uMix);if(uSkin>.5){float k=aJ.z/255.;mat4 b=uB[int(aJ.x+.5)]*(1.-k)+uB[int(aJ.y+.5)]*k;p0=(b*vec4(p0,1.)).xyz;n0=mat3(b)*n0;}vec4 w=uM*vec4(p0,1.);vP=w.xyz;vN=mat3(uM)*n0;vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
 const FS=`precision highp float;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
 uniform sampler2D uL,uTV,uK,uA;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
@@ -28,6 +28,8 @@ void main(){vec3 N=normalize(vN),V=vP-uE;float d=length(V);V/=d;float m=uMO>=0.?
  else if(m<17.5)c*=.6+.5*n(p*.7)+.5*n(p*vec2(26.,19.))*mix(.4,1.,k);
  else if(m<18.5)gloss=.3;
  else if(m<19.5){vec3 t=texture2D(uK,vU).rgb;c*=t*t*1.25;gloss=.08;}
+ else if(m>21.5){if(m<22.5){vec2 q=p*1.9;q.x+=.5*mod(floor(q.y),2.);vec2 g=fract(q)-.5;float a2=atan(g.y,g.x),e=length(g),st=smoothstep(.05,.0,e-.13-.13*pow(abs(cos(a2*4.)),3.));c=mix(c*.85,c*vec3(1.9,2.6,2.4)+.015,st*mix(.35,.75,k));c*=.86+.28*n(p*22.)*mix(.4,1.,k);}
+  else{float w=sin(p.x*3.1+sin(p.y*1.7)*1.6+n(p*1.3)*4.)*sin(p.y*7.+sin(p.x*2.3)*1.2);c*=.78+.42*smoothstep(-.1,.75,w)+.2*n(p*vec2(6.,34.))*mix(.4,1.,k);}}
  else{vec4 t=texture2D(uA,vU);if(t.a<.45)discard;if(m>20.5)em=c*t.rgb*t.rgb*1.5+.002;c*=t.rgb*t.rgb*1.35;gloss=.1;}
  vec3 lm=texture2D(uL,(vP.xz+N.xz*.55)/uSz).rgb;lm=lm*lm*4.;
  float up=N.y>.6?1.:N.y<-.6?.45:.76+.16*N.y;vec3 L=(lm*up+uAmb)*uDim;
@@ -94,8 +96,8 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  gift4:['Festive','Golden gift','Poolrooms, end of the tiled maze'],
  gift5:['Festive','Golden gift','Liminal Home, the attic'],
  gift6:['Festive','Golden gift','Liminal Home, back yard'],
- gift7:['Festive','Golden gift','Liminal Hotel, by a red sign'],
- gift8:['Festive','Golden gift','Liminal Hotel, the ballroom'],
+ gift7:['Festive','Golden gift','Liminal Hotel, a guest room'],
+ gift8:['Festive','Golden gift','Liminal Hotel, atrium terrace'],
  gift9:['Festive','Golden gift','Pipedreams, far corner'],
  gift10:['Festive','Golden gift','Pipedreams, behind the lockers'],
  gift11:['Festive','Golden gift','Dead Mall, upper shop'],
@@ -124,7 +126,9 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  porch:['Places','Pile of couches','Liminal Home, blue room'],
  desk:['Places','Front desk','Liminal Hotel'],
  corridor:['Places','The long corridor','Liminal Hotel'],
- ballroom:['Places','Ballroom','Liminal Hotel'],
+ ballroom:['Places','The atrium','Liminal Hotel'],
+ mailroom:['Places','Mail room','Liminal Hotel, behind the conference hall'],
+ stairhall:['Places','Stairs to nowhere','Liminal Hotel, past the lobby'],
  boilers:['Places','Boilers','Pipedreams'],
  catwalk:['Places','Catwalk','Pipedreams'],
  fountain:['Places','Fountain','Dead Mall'],
@@ -141,7 +145,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot17:['Photo spots','Cloud bench','Dreamcore'],
  spot18:['Photo spots','Two lawn chairs','Dreamcore, the pink side'],
  hilltv:['Places','Television on a hill','Dreamcore'],
- bluehouse:['Places','The blue house','Lobby, past the long yellow corridor'],
+ bluehouse:['Places','The blue house','Lobby, follow the blue signs by the gold door'],
  spot20:['Photo spots','Clothes on the floor','Lobby, the blue house'],
  redroom:['Places','The Caroler\'s tree','Festive Rooms'],
  canes:['Places','Candy cane hall','Festive Rooms'],
@@ -151,7 +155,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot8:['Photo spots','Slide deck','Poolrooms'],
  spot9:['Photo spots','By the fireplace','Liminal Home'],
  spot10:['Photo spots','The long room','Liminal Home'],
- spot11:['Photo spots','Corridor crossing','Liminal Hotel'],
+ spot11:['Photo spots','The long corridor','Liminal Hotel'],
  spot12:['Photo spots','Between the boilers','Pipedreams'],
  spot13:['Photo spots','Food court','Dead Mall'],
  spot14:['Photo spots','Middle of the field','Dreamcore'],
@@ -162,7 +166,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Sits in the blue house, flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
- bellhop:['Entities','Bellhop','Wants your ticket in 35 seconds'],
+ bellhop:['Entities','Bellhop','Follow the music, take the card, and let him read it'],
  misprint:['Entities','Misprint','Very fast. The camera flash stuns it'],
  still:['Entities','Still life','Empty Studio. You will hear it first. It cannot crawl'],
  giant:['Entities','Rolling giant','Waits, creeps, then charges'],
@@ -194,7 +198,7 @@ function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0)
  // a shut door blocks the view
  for(const o of L.doors){if(o.o>.4)continue;const X=o.ax==='x',a=X?x0:z0,b=X?x1:z1,t=((X?o.x:o.z)-a)/(b-a||1e-6);if(t>0&&t<1&&Math.abs((X?z0+(z1-z0)*t-o.z:x0+(x1-x0)*t-o.x))<.5&&y0+(y1-y0)*t<o.y+2.2&&y0+(y1-y0)*t>o.y)return false}return true}
 // Festive Rooms is part of the Lobby's map, but it has its own teleport: [level, x, z, facing]
-const ZONES={festive:['lobby',82,134.6,Math.PI]},inFestive=()=>!!L&&redCell(L.i(pl.x,pl.z)),placeName=()=>inFestive()?'Festive Rooms':L?L.name:'';let zoneWas='';
+const ZONES={festive:['lobby',82,134.6,Math.PI],blue:['lobby',114.6,160.4,-Math.PI/2]},inFestive=()=>!!L&&redCell(L.i(pl.x,pl.z)),inBlue=()=>!!L&&L.key==='lobby'&&pl.x>112&&pl.z>139&&pl.z<181,placeName=()=>inFestive()?'Festive Rooms':inBlue()?'The Blue House':L?L.name:'';let zoneWas='';
 function load(k,at){const zn=ZONES[k];if(zn){k=zn[0];at=at||zn.slice(1)}L=getLevel(k);const s=at||L.start;pl.x=s[0];pl.z=s[1];pl.y=L.f[L.i(s[0],s[1])];pl.vy=0;pl.yaw=pl.face=s[2];pl.pitch=0;ents(k);hud()}
 function step(dt){
  const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),rx=Math.cos(pl.yaw),rz=-Math.sin(pl.yaw);
@@ -289,9 +293,16 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
   if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.5?1:0;if(e.aim>1.7){e.aim=-1.6;const l=Math.hypot(T.x-e.x,T.z-e.z),v=11;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
-  if(q.ai==='ticket'){e.cool=(e.cool||0)-dt;const tp=P.find(p=>p.id===e.tgt);if(e.st&&!tp){e.st=0;e.tgt=null;e.cool=20}
-   if(!e.st){e.hot=0;if(e.cool<0){const s=P.find(p=>spy(e,p,q.see));if(s){e.st=1;e.tgt=s.id;e.left=35;e.no=1+(Math.random()*1e6|0);const g=flow(s.x,s.z,34),c=[];for(let k=0;k<g.length;k++)if(g[k]>9&&g[k]<30&&L.s[k]!==STY.lift)c.push(k);const k=c[Math.random()*c.length|0]||L.i(s.x,s.z);e.tx=k%L.W+.5;e.tz=(k/L.W|0)+.5;continue}}patrol(e,q,dt)}
-   else{const g=flows.get(tp.id),D=Math.hypot(e.x-tp.x,e.z-tp.z);if(e.st===1){e.hot=0;e.left-=dt;if(tp.tk===e.no){e.st=0;e.tgt=null;e.cool=90;continue}if(g&&D>3)follow(e,g,4.6,dt);else turnTo(e,tp.x-e.x,tp.z-e.z,dt);if(e.left<=0){e.st=2;e.left=16}}else{e.hot=1;e.left-=dt;if(g)follow(e,g,q.sp,dt);if(e.left<0){e.st=0;e.tgt=null;e.cool=60}}}continue}
+  // The Bellhop: 0 walks his round, 4 has seen you and runs up, 5 tips his hat, 1 waits while you look for the card, 3 runs up to collect it, 6 reads it and goes, 2 time is up
+  if(q.ai==='ticket'){e.cool=(e.cool||0)-dt;const tp=P.find(p=>p.id===e.tgt),to=(st,left)=>{e.st=st;e.left=left};if(e.st&&!tp){to(0,0);e.tgt=null;e.cool=20}
+   if(!e.st){e.hot=0;if(e.cool<0){const s2=P.find(p=>spy(e,p,q.see));if(s2){to(4,14);e.tgt=s2.id;continue}}patrol(e,q,dt);continue}
+   const g=flows.get(tp.id),D=Math.hypot(e.x-tp.x,e.z-tp.z),face=()=>turnTo(e,tp.x-e.x,tp.z-e.z,dt),go=(sp,near)=>{if(g&&g[i]>=0&&D>near)follow(e,g,sp,dt);else face()};e.left-=dt;e.hot=0;
+   if(e.st===4){go(5.2,2.7);if(D<2.8&&spy(e,tp,6)||e.left<0){to(5,4.4);e.no=1+(Math.random()*1e6|0);const f=flow(tp.x,tp.z),ok=(L.cards||[]).filter(c=>{const v=Math.max(...[0,1,-1].flatMap(a=>[0,1,-1].map(b=>f[L.i(c[0]+a,c[2]+b)]??-1)));return v>14&&v<130}),c=ok[Math.random()*ok.length|0];if(c){e.tx=c[0];e.tz=c[2]}else{e.tx=tp.x;e.tz=tp.z}}}
+   else if(e.st===5){face();if(e.left<0)to(1,75)}
+   else if(e.st===1){if(tp.tk===e.no){to(3,25);continue}go(D>12?3.4:1.7,6.5);if(e.left<=0)to(2,22)}
+   else if(e.st===3){go(5,1.9);if(D<2.1||e.left<0)to(6,5.2)}
+   else if(e.st===6){face();if(e.left<0){to(0,0);e.tgt=null;e.cool=75;e.f=null;e.wp=(e.wp+5)%e.way.length}}
+   else if(e.left>20.4)face();else{e.hot=1;if(g)follow(e,g,q.sp,dt);if(e.left<0){to(0,0);e.tgt=null;e.cool=45}}continue}
   if(q.ai==='stalk'){huntThink(e,q,P,dt);continue}
   // plain hunters
   const s=P.find(p=>spy(e,p,q.see)||(q.hear&&p.sp>4.4&&!p.low&&Math.hypot(e.x-p.x,e.z-p.z)<q.hear&&flows.get(p.id)?.[i]>=0));if(e.call>0){e.call-=dt;if(T)e.chase=Math.max(e.chase,.5)}if(s){if(e.chase<=0)e.wind=.8;e.chase=6}else e.chase-=dt;e.wind=(e.wind||0)-dt;if(e.chase>0&&T){e.hot=1;if(e.wind<0)follow(e,f,q.sp,dt)}else{e.hot=0;patrol(e,q,dt)}}
@@ -299,7 +310,7 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
 let shotN=0,stunOut=null;const stunSeen=new Map();
 const FAKE=['alex_07','m1lo','sunny','rook','JadeFox','tobi','nyx','Pip'];
 // Entities that only you see: the fake friend, the copies of players and the shape in the corner.
-function ownThink(dt){spawnT-=dt;if(spawnT<0&&!own.length&&L.key!=='dream'&&mode==='play'&&!inLift()&&!pl.wet){spawnT=(L.mobs.length?45:26)+Math.random()*40;const f=flow(pl.x,pl.z,22),c=[];for(let k=0;k<f.length;k++)if(!noGo(k)&&f[k]>9&&f[k]<21&&!L.boxes.some(b=>k%L.W+.5>b.x0-.3&&k%L.W+.5<b.x1+.3&&(k/L.W|0)+.5>b.z0-.3&&(k/L.W|0)+.5<b.z1+.3))c.push(k);
+function ownThink(dt){if(mobs.some(e=>e.k==='bellhop'&&e.st&&e.tgt===me())){spawnT=Math.max(spawnT,15);if(!own.some(e=>e.hot))own=[]}else spawnT-=dt;if(spawnT<0&&!own.length&&L.key!=='dream'&&mode==='play'&&!inLift()&&!pl.wet){spawnT=(L.mobs.length?45:26)+Math.random()*40;const f=flow(pl.x,pl.z,22),c=[];for(let k=0;k<f.length;k++)if(!noGo(k)&&f[k]>9&&f[k]<21&&!L.boxes.some(b=>k%L.W+.5>b.x0-.3&&k%L.W+.5<b.x1+.3&&(k/L.W|0)+.5>b.z0-.3&&(k/L.W|0)+.5<b.z1+.3))c.push(k);
   const look=L.key==='home'&&Math.random()<.5,pickC=c.filter(k=>{const v=sight(cam.x,cam.y,cam.z,k%L.W+.5,L.f[k]+1.4,(k/L.W|0)+.5);const e={x:k%L.W+.5,y:L.f[k],z:(k/L.W|0)+.5};return look?v&&!seen(e,1.4):!seen(e,1.4)});const k=(pickC.length?pickC:c)[Math.random()*(pickC.length||c.length)|0];
   if(k!==undefined){const e={x:k%L.W+.5,z:(k/L.W|0)+.5,y:L.f[k],yaw:0,walk:0,t:0,chase:0,hot:0,off:0};if(look)e.k='looker';else if(Math.random()<.42){e.k='mimic';const o=others();e.name=o.length&&Math.random()<.6?o[Math.random()*o.length|0].n:FAKE[Math.random()*FAKE.length|0];e.skin=Object.keys(COATS)[Math.random()*5|0];feed(`${e.name} joined`)}else{e.k='misremembered';e.type=['follower','wanderer','angry'][Math.random()*3|0]}own.push(e)}}
  for(const e of own){e.t+=dt;const d=near(e),i=L.i(e.x,e.z);if(!e.f||(e.ft-=dt)<0){e.ft=.4;e.f=flow(pl.x,pl.z,60)}const ok=e.f[i]>=0&&!inLift();
@@ -315,8 +326,9 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
   if(e.hot&&!e.was&&d<20&&q.kill){if(e.k==='still'){}else if(q.ai!=='watched'){tone(98,.25,1.6,0,'sawtooth');tone(104,.2,1.6,0,'sawtooth')}}e.was=e.hot;
   if(q.kill&&(e.hot||q.ai==='watched'))fear=Math.max(fear,e.hot?1.05-d/17:.6-d/16);
   if(q.kill&&e.hot&&d<.95&&Math.abs(e.y-pl.y)<1.6&&!safe&&(e.k!=='bellhop'||e.tgt===me()))return lose(e.k);
-  if(e.k==='bellhop'&&e.tgt===me()){if(e.st===1){if(ticket!==e.no){if(e.told!==e.no){e.told=e.no;say('Ticket, please. Find it before the time runs out');tone(880,.2,.5);tone(660,.2,.7,.2)}$('tick').hidden=false;$('tick').textContent=`Find your ticket: ${Math.ceil(e.left)}`;const D=Math.hypot(e.tx-pl.x,e.tz-pl.z);e.mt=(e.mt||0)-dt;if(e.mt<0){e.mt=.32;tone([523,659,784,1047][(time*3|0)%4],.12*Math.max(.05,1-D/26),.3,0,'triangle')}if(D<1.4){ticket=e.no;chime();say('Ticket found')}}else $('tick').hidden=true}else $('tick').hidden=true}}
- if(!mobs.some(e=>e.k==='bellhop'&&e.tgt===me()&&e.st===1))$('tick').hidden=true;
+  if(e.k==='bellhop'){if(e.st!==e.seen){e.seen=e.st;if(e.tgt===me()){if(e.st===5){say('Follow the music');tone(880,.2,.5);tone(1108,.16,.5,.16);tone(1318,.14,.7,.32)}if(e.st===3)say('He is coming for the card. Stay where you are');if(e.st===6){tone(660,.14,.4);tone(880,.12,.6,.2)}if(e.st===2){say('Time is up. Run');tone(70,.4,1.4,0,'sawtooth')}}}
+   if(e.tgt===me()&&(e.st===1||e.st===5)){const t=$('tick');t.hidden=false;t.textContent=e.st===5?'Follow the music':`Follow the music: ${Math.max(0,Math.ceil(e.left))}`;const D=Math.hypot(e.tx-pl.x,e.tz-pl.z);e.mt=(e.mt||0)-dt;if(e.mt<0&&ticket!==e.no){e.mt=.27;e.mn=(e.mn||0)+1;const N2=[659,587,494,587,659,784,659,0,587,523,440,523,587,659,494,0][e.mn%16];if(N2)tone(N2,.2*Math.max(.04,1-D/34)**1.4,.5,0,'triangle')}}else if(e.tgt===me())$('tick').hidden=true}}
+ if(!mobs.some(e=>e.k==='bellhop'&&e.tgt===me()&&(e.st===1||e.st===5)))$('tick').hidden=true;
  for(const s of shots){if(!s.snd){s.snd=1;const d=Math.hypot(s.x-pl.x,s.z-pl.z);if(d<25)burst(300,.7,.7*(1-d/26),.25,'lowpass')}}
  heart-=dt;if(fear>.15&&heart<0){heart=1.1-Math.min(1,fear)*.6;tone(52,.5*fear,.2);tone(46,.4*fear,.22,.16)}}
 
@@ -404,9 +416,11 @@ function figure(e,o){const ch=e.hot,s=Math.sin(e.walk)*.5,h=o.h,m=mul(T(e.x,e.y,
  part('cap',mul(b,mul(T(0,h*.18,0),S(.42*w,h*.2,.27*w))),o.c);const hd=mul(b,T(0,h*.36+.2,.03));if(!o.headless)part('sphere',mul(hd,S(.32,.38,.32)),o.skin||[.7,.66,.55]);return{m,b,hd,at:(f,g,x,y,z,a,c,d,q,mt)=>part(g,mul(f,mul(T(x,y,z),S(a,c,d))),q,mt)}}
 const pen=m=>(g,x,y,z,a,b,c,q,mt)=>part(g,mul(m,mul(T(x,y,z),S(a,b,c))),q,mt),at0=e=>mul(T(e.x,e.y,e.z),RY(e.yaw));
 const moved=e=>{const m=e.walk!==e.w0;e.w0=e.walk;if(m)e.wm=time;return time-(e.wm??-9)<.2};
+const cardAt=b=>{const c=(L.cards||[]).find(c=>Math.abs(c[0]-b.tx)<.06&&Math.abs(c[2]-b.tz)<.06);return c?c[1]:(L.f[L.i(b.tx,b.tz)]||0)+.05};
+function cardMesh(m){part('box',mul(m,S(.34,.012,.24)),[.86,.83,.74]);part('box',mul(m,mul(T(-.13,.004,0),S(.085,.014,.245))),[.6,.03,.03]);for(let q=0;q<4;q++)part('box',mul(m,mul(T(.03,.008,-.07+q*.045),S(q?.2:.12,.006,.012))),[.12,.1,.09])}
 function drawEnts(){if(!sv.calm)for(const e of[...mobs,...own])if(Math.hypot(e.x-cam.x,e.z-cam.z)<60)DRAW[e.k](e);
  for(const s of shots)part('sphere',mul(T(s.x,s.y,s.z),S(.2,.2,.2)),[.4,.2,.08]);
- for(const b of mobs)if(b.k==='bellhop'&&b.st===1&&b.tgt===me()&&ticket!==b.no){const m=mul(T(b.tx,L.f[L.i(b.tx,b.tz)]+1+Math.sin(time*3)*.08,b.tz),RY(time*2));part('box',mul(m,S(.42,.22,.02)),[1,.8,.35],M.glow);part('box',mul(m,S(.3,.12,.03)),[.6,.08,.06])}
+ for(const b of mobs)if(b.k==='bellhop'&&b.st===1&&b.tgt===me()&&ticket!==b.no){const c=cardAt(b),m=mul(T(b.tx,c+.02,b.tz),RY(.5));cardMesh(m);for(let q=0;q<4;q++){const a=time*1.3+q*1.57;part('sphere',mul(T(b.tx+Math.cos(a)*.24,c+.12+Math.sin(time*2+q)*.07,b.tz+Math.sin(a)*.24),S(.02,.02,.02)),[1,.85,.4],M.glow)}}
  if(L.dice){const r=rolling,m=mul(T(L.dice.x,L.f[L.i(L.dice.x,L.dice.z)]+.2+(r?Math.abs(Math.sin(r.t*7))*.5*(1.7-r.t):0),L.dice.z),r?mul(RX(r.t*13),RZ(r.t*9)):ID),p=pen(m);p('box',0,0,0,.36,.36,.36,[.85,.84,.8]);const n=r?r.n:diceTop,D=[[0,0],[-.1,-.1],[.1,.1],[-.1,.1],[.1,-.1],[-.1,0],[.1,0]];for(const i of[[],[0],[1,2],[0,1,2],[1,2,3,4],[0,1,2,3,4],[1,2,3,4,5,6]][n])p('sphere',D[i][0],.18,D[i][1],.065,.03,.065,[.02,.02,.02]);for(const s of[-1,1]){p('sphere',0,0,s*.18,.07,.07,.03,[.02,.02,.02]);for(const q of[-.09,.09])p('sphere',s*.18,q,q,.03,.07,.07,[.02,.02,.02])}}
  if(L.train)for(let q=0;q<5;q++){const a=time*.35-q*.135,t=L.train,m=mul(T(t.x+Math.cos(a)*t.r,.1,t.z+Math.sin(a)*t.r),RY(-a)),p=(g,x,y,z,w,h,d,c,mt)=>part(g,mul(m,mul(T(x,y,z),S(w,h,d))),c,mt),c=[[.6,.06,.05],[.08,.32,.15],[.72,.5,.12],[.12,.2,.48],[.6,.06,.05]][q];p('box',0,.2,0,.62,.12,1.05,[.05,.05,.05]);for(const s of[-.3,.3])for(const z of[-.32,.32])part('cyl',mul(m,mul(mul(T(s,.16,z),RZ(1.571)),S(.3,.06,.3))),[.7,.55,.2]);if(!q){part('cyl',mul(m,mul(mul(T(0,.52,.14),RX(1.571)),S(.5,.8,.5))),c);p('box',0,.68,-.36,.6,.86,.36,c);p('cyl',0,.92,.34,.15,.36,.15,[.05,.05,.05]);p('sphere',0,.52,.56,.16,.16,.08,[1,.85,.5],M.glow)}else{p('box',0,.48,0,.6,.46,1,c);p('box',0,.8,.15,.34,.3,.34,q%2?[.75,.1,.1]:[.1,.3,.6]);p('sphere',.05,.8,-.25,.3,.3,.3,[.8,.65,.2])}}
  for(const d of L.doors){if(Math.hypot(d.x-cam.x,d.z-cam.z)>45)continue;const m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65))));part('box',mul(m,mul(T(.48,1.1,0),S(.96,2.2,.07))),d.c);for(const y of[.62,1.6])for(const x of[.27,.69])part('box',mul(m,mul(T(x,y,0),S(.31,.74,.1))),d.c.map(v=>v*.84));for(const y of d.k?[.78,1.12,1.42]:[1.02])part('sphere',mul(m,mul(T(.87,y,0),S(.08,.08,.26))),[.7,.55,.2])}
@@ -442,7 +456,7 @@ let msgT;function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');
 // ---------- Interaction ----------
 // A door to another level. Dark, load, light.
 function portal(to,at){if(busy)return;busy=true;burst(220,2,.3,.4);dark(1,'');setTimeout(()=>{load(to,at);cam.d=0;say(zoneWas=placeName());hud();push();dark(0);busy=false},520)}
-function look(){const zn=placeName();if(zn!==zoneWas){zoneWas=zn;hud();say(zn)}let b=null,bd=2.1;for(const p of L.portals||[]){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<1.8&&(!b||d<bd)){bd=d;b={t:p.t,f:()=>portal(p.to,p.at)}}}for(const i of L.items)if(!sv.got[i.id]){const d=Math.hypot(i.x-pl.x,i.z-pl.z);if(d<bd&&Math.abs(i.y-pl.y)<1.6){bd=d;b={t:'Take '+DEF[i.id][1].toLowerCase(),f:()=>award(i.id)}}}
+function look(){const zn=placeName();if(zn!==zoneWas){zoneWas=zn;hud();say(zn)}let b=null,bd=2.1;for(const e of mobs)if(e.k==='bellhop'&&e.st===1&&e.tgt===me()&&ticket!==e.no&&Math.hypot(e.tx-pl.x,e.tz-pl.z)<2)b={t:'Take the card',f:()=>{ticket=e.no;push();chime();$('tick').hidden=true}};for(const p of L.portals||[]){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<1.8&&(!b||d<bd)){bd=d;b={t:p.t,f:()=>portal(p.to,p.at)}}}for(const i of L.items)if(!sv.got[i.id]){const d=Math.hypot(i.x-pl.x,i.z-pl.z);if(d<bd&&Math.abs(i.y-pl.y)<1.6){bd=d;b={t:'Take '+DEF[i.id][1].toLowerCase(),f:()=>award(i.id)}}}
  if(!b)for(const t of L.tvs){const dx=t.x-pl.x,dz=t.z-pl.z,d=Math.hypot(dx,dz);if(d<2.3&&(dx*cam.dx+dz*cam.dz)/d>.5&&-(dx*t.dx+dz*t.dz)/d>.1){b={t:'Watch television',f:watch};break}}
  if(!b&&L.rack&&!sv.spk&&Math.hypot(L.rack.x-pl.x,L.rack.z-pl.z)<2)b={t:'Search the coat rack',f:()=>{sv.spk=1;save();hud();chime();say('You found sparklers. They keep things away')}};
  if(!b){let q=1.7;for(const d of L.doors){const e=Math.hypot(d.x-pl.x,d.z-pl.z);if(e<q&&Math.abs(d.y-pl.y)<1){q=e;b={t:d.want?'Close door':'Open door',f:()=>{d.want=d.want?0:1;net.door=[++net.seq,L.key,L.doors.indexOf(d),d.want];push();burst(d.want?500:220,2,.25,.25);d.want||burst(120,1,.4,.15,'lowpass')}}}}}
