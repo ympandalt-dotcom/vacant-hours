@@ -1,9 +1,9 @@
 // ---------- Renderer ----------
 const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
-const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR;uniform float uMix;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
-void main(){vec4 w=uM*vec4(mix(aP,aQ,uMix),1.);vP=w.xyz;vN=mat3(uM)*mix(aN,aR,uMix);vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
+const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR,aJ;uniform float uMix,uSkin;uniform mat4 uB[15];uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
+void main(){vec3 p0=mix(aP,aQ,uMix),n0=mix(aN,aR,uMix);if(uSkin>.5){float k=aJ.z/255.;mat4 b=uB[int(aJ.x+.5)]*(1.-k)+uB[int(aJ.y+.5)]*k;p0=(b*vec4(p0,1.)).xyz;n0=mat3(b)*n0;}vec4 w=uM*vec4(p0,1.);vP=w.xyz;vN=mat3(uM)*n0;vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
 const FS=`precision highp float;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
-uniform sampler2D uL,uTV,uK;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
+uniform sampler2D uL,uTV,uK,uA;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){vec3 N=normalize(vN),V=vP-uE;float d=length(V);V/=d;float m=uMO>=0.?uMO:floor(vM+.5);vec3 c=vC*uTint;
@@ -27,7 +27,8 @@ void main(){vec3 N=normalize(vN),V=vP-uE;float d=length(V);V/=d;float m=uMO>=0.?
  else if(m<16.5){vec2 q=p*1.7;q.x+=.5*mod(floor(q.y),2.);vec2 g=fract(q)-.5;float a2=atan(g.y,g.x),e=length(g);c*=1.-.2*smoothstep(.03,.0,e-.16-.05*cos(a2*5.))*mix(.3,1.,k);c*=.93+.1*step(.5,fract(p.x*3.4));if(fract(vP.y/4.)<.24&&vP.y<1.&&abs(N.y)<.5)c*=.8;}
  else if(m<17.5)c*=.6+.5*n(p*.7)+.5*n(p*vec2(26.,19.))*mix(.4,1.,k);
  else if(m<18.5)gloss=.3;
- else{vec3 t=texture2D(uK,vU).rgb;c*=t*t*1.25;gloss=.08;}
+ else if(m<19.5){vec3 t=texture2D(uK,vU).rgb;c*=t*t*1.25;gloss=.08;}
+ else{vec4 t=texture2D(uA,vU);if(t.a<.45)discard;if(m>20.5)em=c*t.rgb*t.rgb*1.5+.002;c*=t.rgb*t.rgb*1.35;gloss=.1;}
  vec3 lm=texture2D(uL,(vP.xz+N.xz*.55)/uSz).rgb;lm=lm*lm*4.;
  float up=N.y>.6?1.:N.y<-.6?.45:.76+.16*N.y;vec3 L=(lm*up+uAmb)*uDim;
  vec3 q=vP-uFP;float fd=length(q);q/=fd;float sp=dot(q,uFD),fl=smoothstep(.86,.965,sp)*(.72+.28*smoothstep(.97,.995,sp));
@@ -52,6 +53,8 @@ const DG={};for(const k in G){const g=G[k],v=[];for(let i=0;i<g.length;i+=8)v.pu
 function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);const a=P1.a,A=(l,n,o)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,48,o*4)};A(a.aP,3,0);A(a.aN,3,3);A(a.aC,3,6);A(a.aM,1,9);A(a.aU,2,10)}
 function texture(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
 const tvTex=texture(),ID=T(0,0,0);
+// The pictures for the Headhunter, Still Life and Lamp Man, all on one sheet
+const modTex=texture();{gl.useProgram(P1.p);gl.uniform1i(P1.u.uA,3);const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,modTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.activeTexture(gl.TEXTURE0)};im.src=MODELS.tex}
 // The Caroler's skin lives on its own texture unit for the whole game.
 const carTex=texture();gl.useProgram(P1.p);gl.uniform1i(P1.u.uK,2);
 {const put=img=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,carTex);img?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([60,30,20]));gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=CAROLER.tex}
@@ -157,7 +160,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  headhunter:['Entities','Headhunter','Roams, listens, hunts. Hide until it gives up. Staring makes it faster'],
  caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
  bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
- lampman:['Entities','Lamp man','Friendly. Flickers when danger is near'],
+ lampman:['Entities','Lamp man','Friendly. Sits in the blue house, flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
  bellhop:['Entities','Bellhop','Wants your ticket in 35 seconds'],
  misprint:['Entities','Misprint','Very fast. The camera flash stuns it'],
@@ -230,7 +233,7 @@ const KIND={
  still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
  mannequin:{ai:'watched',sp:2.2,eye:1.6,kill:0,gap:2.2},chair:{ai:'watched',sp:2.6,eye:.7,kill:0,gap:1.8},lampman:{ai:'sit',eye:1.3,kill:0},
  mimic:{own:1,eye:1.3,kill:1},misremembered:{own:1,eye:1.3,kill:1},looker:{own:1,eye:1.5,kill:0}};
-function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:[e.x,e.z],hot:0,chase:0,walk:0,wp:0,st:0,t:0,stun:0,still:0,stare:0}));own=[];shots=[];spawnT=25+Math.random()*25;ticket=0;fieldT=0;flows.clear()}
+function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:[e.x,e.z],hot:0,chase:0,walk:0,wp:0,st:0,t:0,stun:0,still:0,stare:0}));for(const e of mobs)prepModel(e.k);own=[];shots=[];spawnT=25+Math.random()*25;ticket=0;fieldT=0;flows.clear()}
 function flow(tx,tz,max=1e5){const W=L.W,n=W*L.H,d=new Int16Array(n).fill(-1),q=[L.i(tx,tz)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h];if(d[i]>=max)break;for(const j of[i+1,i-1,i+W,i-W]){if(j<0||j>=n||d[j]>=0||!L.s[j]||L.s[j].opaque)continue;if(Math.abs(L.f[i]-L.f[j])>.6||L.c[j]-L.f[j]<1.9||L.s[j]===STY.lift)continue;d[j]=d[i]+1;q.push(j)}}return d}
 let gloom=0;
 // only the Caroler may set foot in the red rooms
