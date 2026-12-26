@@ -88,3 +88,32 @@ function hotelMore(L,H){const{C,down,sconce,panel,exit,vent,rug,cart,post,rope,h
  L.items.push({id:'gift19',x:191.4,y:.4,z:86},{id:'gift20',x:45,y:0,z:138.4});
  L.mobs[0].way.push([130,32],[135,46],[143,47],[143,54],[153,54],[157,58],[170,76],[170,92],[170,106],[196,106],[196,120],[170,120],[148,120],[148,146],[90,146],[40,146],[22,130],[22,106],[41,112],[77,112],[77,122],[117,112],[104,116],[126,98],[126,60]);
  return[[s.tan,[[0,.17,.05,[.62,.52,.36]]]],[s.ball,[[0,.42,.05,wine,M.plaster],[.42,.5,.08,grey]]],[s.sunk,[[0,.42,.05,wine,M.plaster],[.42,.5,.08,grey]]],[s.din,[[0,.95,.03,[.24,.12,.06],M.wood],[.95,1.04,.08,wood,M.wood]]],[s.lounge,[[0,.2,.06,dk],[.9,1,.07,wood,M.wood]]]]}
+
+// ---------- Rooms behind the doors, and the key cubbies ----------
+function hotelRooms(L,doors,down,R){const s=STY,empty=(x,z)=>x>0&&z>0&&x<L.W-1&&z<L.H-1&&!L.s[L.i(x,z)],DIR=[[0,1],[1,0],[0,-1],[-1,0]],used=[];let rooms=0;
+ for(const[x,z,ax]of doors){const zw=ax==='z',plane=Math.round(zw?z:x),c=Math.floor(zw?x:z),at=(u,v)=>zw?[u,v]:[v,u];let q=0;for(const d of[1,-1]){const inside=d>0?plane:plane-1,out=d>0?plane-1:plane;if(empty(...at(c,inside))&&!empty(...at(c,out)))q=d}
+  // stand the door on whatever floor is in front of it
+  const front=L.i(...at(c,q<0?plane:plane-1)),y=L.s[front]?L.f[front]:0;
+  let size=0;if(q){const cell=d=>q>0?plane+d:plane-1-d;for(const n of[6,5,4]){const u0=c-(n>>1),ok=[...Array(n+2)].every((_,i)=>[...Array(n+2)].every((_,d)=>empty(...at(u0-1+i,cell(d)))));if(ok){size=n;break}}}
+  if(!size){prop.door(L,x,y,z,ax,0,2.25);continue}
+  const n=size,u0=c-(n>>1),cell=d=>q>0?plane+d:plane-1-d,carve=(a,b,p,r,st,h)=>{const[x0,z0]=at(a,p),[x1,z1]=at(b,r);L.carve(Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),st,y,y+h)};
+  carve(u0,u0+n,Math.min(cell(1),cell(n)),Math.max(cell(1),cell(n))+1,s.room2,2.9);carve(c,c+1,cell(0),cell(0)+1,s.star,2.3);used.push([ax,plane,c+.5]);
+  const[dx,dz]=at(c+.5,cell(0)+.5);openDoor(L,dx,dz,ax,0,y);
+  // v: metres into the room from the wall behind the door. u: metres across
+  const P=(u,v)=>at(u0+u,q>0?plane+1+v:plane-1-v),face=(du,dv)=>{const[a,b]=at(du,dv*q);return DIR.findIndex(d=>d[0]===a&&d[1]===b)},back=face(0,-1),left=face(1,0),right=face(-1,0),e=R();
+  {const[a,b]=P(n-1.1,n-1.15);prop.bed(L,a,y,b,back,[[.35,.06,.06],[.1,.2,.16],[.3,.2,.1],[.12,.14,.3]][rooms%4])}
+  {const[a,b]=P(.55,n-.55);prop.lamp(L,a,y,b)}
+  {const[a,b]=P(.55,n/2-.1);prop.table(L,a,y,b,zw?.7:1.2,zw?1.2:.7,[.3,.15,.06]);L.box(a,y+.8,b+(zw?.34:0),.14,.04,.14,[.6,.5,.2],M.metal);const[e0,f]=P(1.35,n/2-.1);prop.chair(L,e0,y,f,right);L.cards.push([a,y+.8,b])}
+  {const[a,b]=P(n-.4,1);L.sbox(a,y,b,zw?.6:1.3,.66,zw?1.3:.6,[.24,.12,.06],M.wood);if(e<.6&&n>4)prop.tv(L,a,y+.66,b,left,1);else L.cards.push([a,y+.7,b])}
+  {const[a,b]=P(n/2,n/2);prop.rug(L,a,y,b,1.8,1.8,[.2,.05,.05]);down(a,b,.65,7)}
+  {const[a,b]=P(n/2,n-.03);prop.pic(L,a,y+1.75,b,zw?'z':'x',[.3,.24,.14])}
+  rooms++}
+ // wooden cubbies on a wall, like the key shelves: somewhere else for the card to be
+ const oak=[.5,.29,.11],dark=oak.map(v=>v*.6);let shelves=0;
+ for(const[ax,plane,q,t0]of[['x',88,1,24],['x',93,-1,73],['z',18,-1,49],['z',18,-1,73],['z',64,-1,108],['z',28,1,104],['z',66,1,76],['z',74,-1,30],['x',132,1,32],['x',138,-1,88],['x',34,-1,31],['z',30,1,10],['z',84,1,20],['x',8,1,44]]){
+  const zw=ax==='z',ok=[0,1,2,3].every(k=>{const t=Math.floor(t0+k),a=q>0?plane:plane-1,b=q>0?plane-1:plane;return zw?L.open(t,a)&&!L.open(t,b):L.open(a,t)&&!L.open(b,t)})&&!used.some(d=>d[0]===ax&&d[1]===plane&&d[2]>t0-1&&d[2]<t0+4);if(!ok)continue;
+  const i=zw?L.i(t0|0,q>0?plane:plane-1):L.i(q>0?plane:plane-1,t0|0),y=L.f[i],B=(t,h,d,w,hh,dd,c)=>zw?L.box(t,y+h,plane+q*d,w,hh,dd,c,M.wood):L.box(plane+q*d,y+h,t,dd,hh,w,c,M.wood);
+  B(t0+2,.94,.25,4,.07,.5,oak);B(t0+2,1.95,.2,4,.07,.4,oak);B(t0+2,1.45,.035,4,1,.05,dark);for(let k=0;k<=4;k++){B(t0+k,1.45,.22,.07,1.06,.44,oak);B(t0+k,.74,.12,.07,.34,.2,dark)}
+  for(const k of[0.5,2.5])L.cards.push(zw?[t0+k+(shelves%2),.98+y,plane+q*.27]:[plane+q*.27,.98+y,t0+k+(shelves%2)]);
+  zw?L.solid(t0,plane+Math.min(0,q*.5),t0+4,plane+Math.max(0,q*.5),y+.6,y+2):L.solid(plane+Math.min(0,q*.5),t0,plane+Math.max(0,q*.5),t0+4,y+.6,y+2);shelves++}
+ L.roomCount=rooms;L.shelfCount=shelves}

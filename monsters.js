@@ -157,21 +157,42 @@ const DRAW={
 // When something catches you its face fills the screen for about a second and a half.
 let scare=null;
 const SCARE={still:{d:.56,s:'still'},headhunter:{d:1.6,s:'deep',y:.1},caroler:{d:.62,s:'wood'},bacterium:{d:.66,s:'deep',y:.05},bellhop:{d:.62,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
-// The Bellhop does not jump at the screen: he puts you on the floor. Front: on your back, looking up at him. Behind: face first, then he turns you over.
+// The Bellhop does not jump at the screen. You watch him from outside: he grabs you, throws you down and slams your head into the floor.
 let smash=null;
-const HIT=[.58,1.01,1.88,2.42],SMASH_END=2.62; // the four hits in the recording
-function startSmash(e){const px=pl.x,pz=pl.z;let fx=px-e.x,fz=pz-e.z,l=Math.hypot(fx,fz);if(l<.05){fx=-Math.sin(pl.yaw);fz=-Math.cos(pl.yaw);l=1}fx/=l;fz/=l;const y=L.f[L.i(px,pz)],free=d=>{const x=px+fx*d,z=pz+fz*d;return L.open(x,z)&&Math.abs(L.f[L.i(x,z)]-y)<.35&&!L.boxes.some(b=>x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&b.y1>y+.1&&b.y0<y+1.2)};let d=0;while(d<.55&&free(d+.3))d+=.05;
- smash={t0:time,n:0,fx,fz,back:-Math.sin(pl.yaw)*-fx+-Math.cos(pl.yaw)*-fz<.1,y,yaw:Math.atan2(fx,fz),eye:[px,y+1.6,pz],g:[px+fx*d,pz+fz*d],from:[e.x,e.z],look:[-Math.sin(pl.yaw)*Math.cos(pl.pitch),Math.sin(pl.pitch),-Math.cos(pl.yaw)*Math.cos(pl.pitch)],roll:0,e:{k:'bellhop',x:e.x,z:e.z,y,st:2,yaw:0},bits:[...Array(44)].map((_,i)=>({h:i%4,a:Math.random()*6.28,v:.5+Math.random()*1.7,u:1.1+Math.random()*1.9,s:Math.random()*6,r:Math.random()*8-4,c:i%5?[[.4,.02,.03],[.3,.015,.02]][i%2]:[.8,.72,.64],z:.55+Math.random()*.5}))};const own1=bellPlay('kill',1.15);if(!own1)scareSound('scream');for(const h of HIT)setTimeout(()=>{if(!smash)return;tone(44,own1?.6:1.1,.35);if(own1)return;tone(71,.7,.12,0,'square');burst(210,.8,1.2,.16,'lowpass');burst(1500,1.5,.3,.07)},h*1000)}
-function smashCam(){const s=smash,t=time-s.t0,ez=v=>v*v*(3-2*v),sg=(a,b)=>clamp((t-a)/(b-a),0,1),F=[s.fx,0,s.fz],R=[s.fz,0,-s.fx];
- // head height above the floor: up while he pulls, straight down on each hit
- const up=[.62,.7,1.02],lo=s.back?.17:.2;let h;if(t<HIT[0]){const k=sg(.24,HIT[0]);h=lerp(1.6,lo,k*k)}else{let i=0;while(i<2&&t>=HIT[i+1])i++;const a=HIT[i],b=HIT[i+1],dn=b-.13;h=t>=HIT[3]?lo:t<dn?lerp(lo,up[i],ez(clamp((t-a-.05)/(i===2?.42:dn-a-.1),0,1))):lerp(up[i],lo,((t-dn)/.13)**2)}
- const last=HIT.filter(a=>t>=a).pop(),since=last===undefined?9:t-last,kick=Math.exp(-since*11),k0=ez(sg(.1,HIT[0])),gx=lerp(s.eye[0],s.g[0],k0),gz=lerp(s.eye[2],s.g[1],k0),pull=clamp((h-lo)/.6,0,1),C=[gx-F[0]*pull*.12*k0+Math.sin(time*90)*.02*kick,s.y+h+Math.sin(time*77)*.02*kick,gz-F[2]*pull*.12*k0+Math.cos(time*83)*.02*kick];
- const e=s.e,kn=ez(sg(.2,HIT[0])),bk=lerp(.62,.86,kn),near2=ez(sg(0,.2));e.x=lerp(s.from[0],gx-F[0]*bk,near2);e.z=lerp(s.from[1],gz-F[2]*bk,near2);e.yaw=s.yaw;const hx=(q,o,f)=>[C[0]+R[0]*q*o+F[0]*f,C[1]-.04,C[2]+R[2]*q*o+F[2]*f];
- e.sm={kn,lean:lerp(.1,.62+(1-pull)*.34,kn),nod:lerp(.1,-.12,kn),tilt:.16*Math.sin(t*2.1),hands:[hx(1,.15,-.05),hx(-1,.15,-.05)]};part.dry=1;DRAW.bellhop(e);part.dry=0;
- let d=[faceM[12]-C[0],faceM[13]-C[1],faceM[14]-C[2]],l=Math.hypot(...d);d=d.map(v=>v/l);
- if(s.back){const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},down=n([F[0]*(.12+pull*.75),-1+pull*.25,F[2]*(.12+pull*.75)]),jerk=n([F[0],.75,F[2]]),tr=ez(sg(HIT[2]+.12,HIT[2]+.5)),a=ez(sg(0,.2)),b=ez(sg(.24,HIT[0]-.08));let q=s.look.map((v,i)=>lerp(v,jerk[i],a));q=n(q.map((v,i)=>lerp(v,down[i],b)));if(tr>0){const side=[R[0],.1,R[2]];q=n(tr<.5?q.map((v,i)=>lerp(v,side[i],tr*2)):side.map((v,i)=>lerp(v,d[i],tr*2-1)))}d=q}else{const a=ez(sg(0,.16));d=s.look.map((v,i)=>lerp(v,d[i],a));l=Math.hypot(...d)||1;d=d.map(v=>v/l)}
- [cam.x,cam.y,cam.z]=C;[cam.dx,cam.dy,cam.dz]=d;cam.first=true;s.roll=Math.sin(t*3.3)*.09*(1-kick)+kick*.16*(s.n++%2?1:-1);s.hurt=since<.05?.12:1-kick*.45;s.t=t}
-function drawSmash(){const s=smash;DRAW.bellhop(s.e);for(const b of s.bits){const t=s.t-HIT[b.h];if(t<0)continue;const T1=(b.u+Math.sqrt(b.u*b.u+2*6*.1))/6,k=Math.min(t,T1),x=s.g[0]+Math.cos(b.a)*(.12+b.v*k),z=s.g[1]+Math.sin(b.a)*(.12+b.v*k),y=s.y+(t<T1?.1+b.u*k-3*k*k:.012+b.s*.002);if(!L.open(x,z))continue;part('box',mul(mul(T(x,y,z),mul(RY(b.s+b.r*k),RX(t<T1?b.r*2*k:0))),S(.3*b.z,.014,.22*b.z)),b.c)}}
+const HIT=[.58,1.01,1.88,2.42],SMASH_END=3.1,LEN=.877; // the four hits in the recording; hip to head of the block figure
+function startSmash(e){const px=pl.x,pz=pl.z,y=L.f[L.i(px,pz)];let fx=px-e.x,fz=pz-e.z,l=Math.hypot(fx,fz);if(l<.05){fx=-Math.sin(pl.yaw);fz=-Math.cos(pl.yaw);l=1}fx/=l;fz/=l;
+ const free=(x,z)=>L.open(x,z)&&Math.abs(L.f[L.i(x,z)]-y)<.35&&!L.boxes.some(b=>x>b.x0-.18&&x<b.x1+.18&&z>b.z0-.18&&z<b.z1+.18&&b.y1>y+.1&&b.y0<y+1.2)&&!L.doors.some(d=>d.o<.6&&Math.hypot(x-d.x,z-d.z)<.55);
+ // room for the whole scene: him, your head, your body and legs, in a straight line. Turn the line until it fits.
+ let F=[fx,fz],best=-1,at=null;for(const a of[0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4,3.14]){const c=Math.cos(a),s=Math.sin(a),x=fx*c-fz*s,z=fx*s+fz*c,gx=px-x*.45,gz=pz-z*.45;let n=0;for(const d of[-.7,-.35,0,.45,.9,1.25,1.5])if(free(gx+x*d,gz+z*d))n++;if(n>best){best=n;F=[x,z];at=[gx,gz]}if(n===7)break}
+ [fx,fz]=F;const g=free(at[0],at[1])?at:[px,pz];
+ // the camera: off to one side and a little behind, somewhere with a clear view
+ const mid=[g[0]+fx*.25,y+.6,g[1]+fz*.25],top=Math.min(y+2.15,L.c[L.i(g[0],g[1])]-.15),open=(x,h,z)=>L.open(x,z)&&h>L.f[L.i(x,z)]+.6&&h<L.c[L.i(x,z)]-.08&&!L.boxes.some(b=>x>b.x0-.15&&x<b.x1+.15&&z>b.z0-.15&&z<b.z1+.15&&h>b.y0-.1&&h<b.y1+.1);
+ let eye=null;const base=Math.atan2(fz,fx);for(const d of[3,2.6,2.2,1.8,1.4]){for(const a of[1.35,-1.35,1,-1,1.75,-1.75,.65,-.65,2.3,-2.3,0]){const x=mid[0]+Math.cos(base+a)*d,z=mid[2]+Math.sin(base+a)*d;if(open(x,top,z)&&sight(x,top,z,...mid,.3)&&sight(x,top,z,g[0],y+1.5,g[1],.3)){eye=[x,top,z];break}}if(eye)break}
+ eye=eye||[mid[0]+fx*.5,top,mid[2]+fz*.5];
+ smash={t0:time,n:0,fx,fz,y,eye,mid,g,yaw:Math.atan2(fx,fz),from:[e.x,e.z],start:[px,pz],face0:pl.face,roll:0,t:0,e:{k:'bellhop',x:e.x,z:e.z,y,st:2,yaw:0},you:{x:px,y,z:pz,face:pl.face,walk:0,sp:0,h:1.75,sm:{}},bits:[...Array(44)].map((_,i)=>({h:i%4,a:Math.random()*6.28,v:.5+Math.random()*1.7,u:1.1+Math.random()*1.9,s:Math.random()*6,r:Math.random()*8-4,c:i%5?[[.4,.02,.03],[.3,.015,.02]][i%2]:[.8,.72,.64],z:.55+Math.random()*.5}))};
+ const own1=bellPlay('kill',1.15);if(!own1)scareSound('scream');for(const h of HIT)setTimeout(()=>{if(!smash)return;tone(44,own1?.6:1.1,.35);if(own1)return;tone(71,.7,.12,0,'square');burst(210,.8,1.2,.16,'lowpass');burst(1500,1.5,.3,.07)},h*1000)}
+function smashCam(){const s=smash,t=time-s.t0,ez=v=>v*v*(3-2*v),sg=(a,b)=>clamp((t-a)/(b-a),0,1),F=[s.fx,s.fz],R=[s.fz,-s.fx];
+ // how high your head is: standing, then down on every hit and hauled back up in between
+ const up=[.5,1.5,.75],lo=.17;let h;if(t<HIT[0]){const k=sg(.2,HIT[0]);h=lerp(1.55,lo,k*k)}else{let i=0;while(i<2&&t>=HIT[i+1])i++;const a=HIT[i],b=HIT[i+1],dn=b-.15;h=t>=HIT[3]?lo:t<dn?lerp(lo,up[i],ez(clamp((t-a-.05)/(dn-a-.1),0,1))):lerp(up[i],lo,((t-dn)/.15)**2)}
+ const last=HIT.filter(a=>t>=a).pop(),since=last===undefined?9:t-last,kick=Math.exp(-since*11);
+ // you: hips and lean follow the head, so the head lands on the same spot every time
+ const k=clamp((h-lo)/1.33,0,1),fall=ez(sg(.2,HIT[0])),tilt=t<HIT[0]?lerp(-.1,1.571,fall*fall):lerp(1.571,.2,k),hip=t<HIT[0]?lerp(.67,.17,fall*fall):lerp(.17,.62,k),grab=ez(sg(0,.2)),
+  hx=s.g[0]+F[0]*LEN*Math.sin(tilt),hz=s.g[1]+F[1]*LEN*Math.sin(tilt),o=s.you,wig=Math.sin(time*23),down=t<HIT[0]?fall:1-k;
+ o.x=lerp(s.start[0],t<HIT[0]?s.g[0]+F[0]*LEN*fall:hx,grab);o.z=lerp(s.start[1],t<HIT[0]?s.g[1]+F[1]*LEN*fall:hz,grab);o.face=s.face0+wrap(s.yaw-s.face0)*grab;
+ const limp=sg(HIT[3],HIT[3]+.3),shake=(1-limp)*wig;
+ o.sm={tilt,dy:hip-.67,ll:lerp(.05,1.57,t<HIT[0]?fall*fall:1-k*.35)+shake*.16*down,rl:lerp(-.05,1.57,t<HIT[0]?fall*fall:1-k*.55)-shake*.2*down,
+  la:lerp(-.9-shake*.6,-2.75,down)+shake*.3*down,ra:lerp(-.9+shake*.6,-2.75,down)-shake*.35*down,ls:.45+shake*.12,rs:-.45+shake*.1,head:lerp(shake*.3,-.45,limp)+kick*.5,roll:kick*.14*(s.n++%2?1:-1)};
+ // him: stands to grab, drops to his knees at your head, rises as he hauls you up
+ const e=s.e,kneel=t<HIT[0]?fall:1-k*.75,bk=lerp(.62,.72,kneel),near2=ez(sg(0,.2));
+ e.x=lerp(s.from[0],s.g[0]-F[0]*bk,near2);e.z=lerp(s.from[1],s.g[1]-F[1]*bk,near2);e.yaw=s.yaw;
+ const headY=s.y+(t<HIT[0]?lerp(1.55,lo,sg(.2,HIT[0])**2):h),hand=q=>[s.g[0]+R[0]*q*.19-F[0]*.04,headY+.02,s.g[1]+R[1]*q*.19-F[1]*.04];
+ e.sm={kn:kneel,lean:lerp(.2,.95,kneel),nod:lerp(.1,-.15,kneel),tilt:.16*Math.sin(t*2.1),hands:[hand(1),hand(-1)]};
+ // the camera holds back, so the room stays in view; it jolts on each hit
+ const j=kick*.045,C=[s.eye[0]+Math.sin(time*90)*j,s.eye[1]+Math.sin(time*77)*j,s.eye[2]+Math.cos(time*83)*j],drift=ez(sg(0,SMASH_END))*.1;
+ for(const i of[0,1,2])C[i]=lerp(C[i],s.mid[i],drift);
+ let l,d=[s.mid[0]-C[0],s.mid[1]+(h-lo)*.28-C[1],s.mid[2]-C[2]];l=Math.hypot(...d);d=d.map(v=>v/l);
+ [cam.x,cam.y,cam.z]=C;[cam.dx,cam.dy,cam.dz]=d;cam.first=false;s.roll=kick*.035*(s.n%2?1:-1);s.hurt=since<.05?.5:1-kick*.2;s.t=t}
+function drawSmash(){const s=smash;DRAW.bellhop(s.e);gl.uniform1f(P1.u.uSelf,1);blocky(s.you,skinOf(sv.coat),false);gl.uniform1f(P1.u.uSelf,0);for(const b of s.bits){const t=s.t-HIT[b.h];if(t<0)continue;const T1=(b.u+Math.sqrt(b.u*b.u+2*6*.1))/6,k=Math.min(t,T1),x=s.g[0]+Math.cos(b.a)*(.12+b.v*k),z=s.g[1]+Math.sin(b.a)*(.12+b.v*k),y=s.y+(t<T1?.1+b.u*k-3*k*k:.012+b.s*.002);if(!L.open(x,z))continue;part('box',mul(mul(T(x,y,z),mul(RY(b.s+b.r*k),RX(t<T1?b.r*2*k:0))),S(.3*b.z,.014,.22*b.z)),b.c)}}
 function lose(k,by){if(busy)return;if(k==='bellhop'&&by&&sv.scares!==false){busy=true;document.body.classList.add('scared');startSmash(by);setTimeout(()=>{smash=null;$('nosig').hidden=false;burst(3000,.5,.12,.5);dark(1,'')},SMASH_END*1000);setTimeout(()=>{$('nosig').hidden=true;document.body.classList.remove('scared');load(L.key);cam.d=0;dark(0);busy=false},SMASH_END*1000+1300);return}
  busy=true;const q=SCARE[k]||SCARE.mimic,on=sv.scares!==false,end=on?1450:250;if(on){scare={k:SCARE[k]?k:'mimic',q,t0:time};document.body.classList.add('scared');scareSound(q.s)}else burst(90,1,.8,1.2,'lowpass');
  setTimeout(()=>{scare=null;dark(1,'')},end);setTimeout(()=>{document.body.classList.remove('scared');load(inFestive()?'festive':L.key);cam.d=0;dark(0);busy=false},end+900)}
