@@ -139,8 +139,8 @@ function buildLobby(){
  L.carve(24,40,34,50,s.garage,.14,4);prop.sentry(L,23,39.2,.14,-1.57);prop.sentry(L,23,50.8,.14,-1.57);prop.string(L,23.9,4.15,37,23.9,4.15,53,true);prop.wreath(L,23.85,5,41,'x');prop.wreath(L,23.85,5,49,'x');
  L.light(28,45,W,.95,12,'panel');L.sbox(26,.14,49.3,1.6,.9,.7,[.35,.25,.16],M.wood);prop.gift(L,32.8,.14,41,.6,[.13,.2,.34],[.75,.7,.55]);prop.gift(L,33.1,.14,42,.4,[.5,.1,.1],[.8,.7,.4]);
  // tree hall
- L.carve(34,38,50,54,s.hall,0,5);L.light(38,46,Y,1.05,13,'panel');L.light(46,50,Y,.95,12,'panel');prop.tree(L,46,41.8,0,4.5,1);L.lights.push({x:44.5,z:43.5,col:[1,.5,.25],I:.4,r:6});
- prop.gift(L,44,0,42.4,.6,[.55,.09,.09],[.85,.75,.4]);prop.gift(L,45,0,44.2,.42,[.1,.32,.16],[.8,.12,.1]);prop.gift(L,47.6,0,44,.5,[.13,.2,.36],[.8,.78,.7]);
+ L.carve(34,38,50,54,s.hall,0,5);L.light(38,46,Y,1.05,13,'panel');L.light(46,50,Y,.95,12,'panel');prop.tree(L,46.6,51.6,0,4.5,1);L.lights.push({x:45,z:50,col:[1,.5,.25],I:.4,r:6});
+ prop.gift(L,44.4,0,52,.6,[.55,.09,.09],[.85,.75,.4]);prop.gift(L,45.2,0,49.6,.42,[.1,.32,.16],[.8,.12,.1]);prop.gift(L,47.8,0,49.6,.5,[.13,.2,.36],[.8,.78,.7]);
  prop.string(L,34.1,4.6,38.1,49.9,4.6,38.1);prop.string(L,34.1,4.6,53.9,49.9,4.6,53.9);
  for(let k=0;k<4;k++)L.add(G.cone,mul(mul(T(36.5+k*1.7,4.2,40+(k%2)),RX(3.14+k*.3)),S(1,1.7,1)),[.05,.13,.06]);
  // corridor north to the pillar hall
@@ -225,7 +225,7 @@ function buildPools(){
  prop.string(L,26.1,7,53.1,61.9,7,53.1);prop.string(L,26.1,7.6,12.1,59.9,7.6,12.1,true);
  L.items.push({id:'lights4',x:34.5,y:0,z:10.8},{id:'lights5',x:77.5,y:3.2,z:44.8},{id:'candy4',x:46.4,y:.1,z:60.6},{id:'candy5',x:12.5,y:0,z:21.2});
  L.subject('columns',45,4,22,22);L.subject('island',45,2.2,62,20);L.subject('stairs',64,2.5,30,18);L.subject('tv2',77,4.4,30);
- L.spot('spot4',58,14);L.spot('spot5',70,30);
+ wayPoolrooms(L);L.spot('spot4',58,14);L.spot('spot5',70,30);
  return L}
 // ---------- Extra materials, props and the bigger maps ----------
 Object.assign(M,{star:22,wave:23,sky:11,hotel:14,snow:15,floral:16,grass:17});
@@ -279,6 +279,32 @@ function tube(L,x,y,z,ry,path,r,cols,turns){const n=cols.length,c=Math.cos(ry),s
 const caneP=(h,r)=>{const o=[];for(let k=0;k<=12;k++)o.push([0,h*k/12]);for(let k=1;k<=10;k++){const a=k/10*3.3;o.push([r-Math.cos(a)*r,h+Math.sin(a)*r])}return o},archP=(w,h)=>{const o=[];for(let k=0;k<=9;k++)o.push([-w,h*k/9]);for(let k=1;k<16;k++){const a=k/16*3.1416;o.push([-Math.cos(a)*w,h+Math.sin(a)*w])}for(let k=9;k>=0;k--)o.push([w,h*k/9]);return o};
 // The Caroler's rooms, from the recording: a dark room with one lit tree, and through the arch a red hall of candy canes.
 const redZone=(x,z)=>z>132.9&&x>62&&x<104;
+// ---------- The way down: Backrooms, Poolrooms, Pipedreams, Liminal Hotel ----------
+// A doorway you walk up to. Each one is dressed like the place on the other side, and there is one leading back.
+const way=(L,x,z,to,name,at)=>(L.portals=L.portals||[]).push({x,z,t:name,to,at});
+function wayPools(L){const s=STY,C=[.45,.95,1],X=48;let z=42;while(L.s[L.i(45,z-1)])z--;L.carve(44,z-1,47,z,s.pool,0,3);arch(L,'z',z-.5,44,47,3,s.pool.w,M.tile);L.carve(44,z-10,52,z-1,s.pool,0,4.2);L.carve(46,z-8,50,z-3,s.wet,-.4,4.2);L.carve(46,z-12,50,z-10,s.pool,0,2.8);arch(L,'z',z-10.5,46,50,2.8,s.pool.w,M.tile);
+ L.box(X,1.35,z-11.94,3.4,2.7,.08,[.35,.85,.95],M.glow);for(let k=0;k<5;k++)L.box(X-1.4+k*.7,1.35,z-11.88,.05,2.7,.05,s.pool.w,M.tile);L.lights.push({x:X,z:z-10.8,col:C,I:1.3,r:11},{x:X,z:z-4,col:C,I:.8,r:9},{x:45,z:z+1.4,col:C,I:.9,r:8});L.glow(X,1.5,z-11.4,[.2,.6,.7],4,-1);
+ for(const[a,b]of[[42,.3],[43.6,1.1],[45.2,.5],[46.4,1.8],[44.6,2.4],[47.6,.6]])L.box(a,.012,z+b,.9,.02,.8,s.pool.f||[.6,.75,.72],M.tile);
+ way(L,X,z-11,'pools','Go down to the Poolrooms',[12.5,19.4,Math.PI])}
+// inside the Poolrooms: a yellow doorway back up, and a rusty tunnel further on
+function wayPoolrooms(L){const s=STY,Y=[1,.88,.5],A=[1,.45,.15];L.carve(11,16,14,20,s.hall,0,2.8);L.box(12.5,1.3,16.06,2.4,2.5,.06,[1,.86,.45],M.glow);L.box(12.5,1.3,16.1,.1,2.5,.06,[.5,.42,.2]);L.lights.push({x:12.5,z:17.6,col:Y,I:1,r:7});way(L,12.5,17,'lobby','Go up to the Backrooms',[45.5,36.6,Math.PI]);
+ const P=[[.42,.24,.13],[.3,.14,.08],[.24,.25,.24]];L.carve(25,93,26,96,s.pipe,0,2.7);L.carve(18,92,25,97,s.pipe,0,3);L.box(18.06,1.25,94.5,.08,2.5,2.2,[.9,.3,.07],M.glow);for(const q of[-1,0,1])L.box(18.12,1.25,94.5+q*.7,.08,2.5,.08,[.06,.05,.05]);L.lights.push({x:19.4,z:94.5,col:A,I:1.2,r:9},{x:27.4,z:94.5,col:A,I:1.1,r:11});L.glow(18.7,1.4,94.5,A,3,-1);
+ for(let k=0;k<3;k++){const y=2.75-k*.05,z=[92.4,92.8,96.6][k];prop.pipe(L,18,y,z,25,y,z,.2,P[k])}
+ // rusty pipes run along the wall from the tunnel towards the light
+ for(let k=0;k<3;k++){const y=2.95+k*.34;prop.pipe(L,26.2+k*.02,y,77,26.2+k*.02,y,112,.24,P[k]);for(let z=80;z<112;z+=8)L.box(26.12,y,z,.26,.32,.16,[.1,.09,.08],M.metal)}
+ way(L,19.3,94.5,'pipes','Crawl into Pipedreams',[9,63.5,-Math.PI/2])}
+function letters(L,x,y,z,w,h,c){const g=.16*w,H={H:[[-.5,0,g,h],[.5,0,g,h],[0,0,w,g]],O:[[-.5,0,g,h],[.5,0,g,h],[0,.5,w,g],[0,-.5,w,g]],T:[[0,0,g,h],[0,.5,w,g]],E:[[-.5,0,g,h],[0,.5,w,g],[0,0,w,g],[0,-.5,w,g]],L:[[-.5,0,g,h],[0,-.5,w,g]]};
+ // read from the west side: left to right is north to south
+ [...'HOTEL'].forEach((k,i)=>{for(const[a,b,p,q]of H[k])L.box(x,y+b*(h-g),z+(i-2)*w*1.5+a*(w-g),.06,q,p,c,M.glow)})}
+function wayPipes(L){const s=STY,W=[1,.8,.52];L.carve(4,62,8,65,s.pool,0,2.7);L.box(4.06,1.3,63.5,.08,2.5,2.4,[.35,.85,.95],M.glow);L.lights.push({x:5.4,z:63.5,col:[.45,.95,1],I:1,r:7});way(L,5.3,63.5,'pools','Go back to the Poolrooms',[20.8,94.5,-Math.PI/2]);
+ // the hotel entrance, straight down the main tunnel from the elevator
+ const cr=[.66,.57,.43],wood=[.24,.1,.05],hs=sty(cr,M.plaster,[.3,.055,.055],M.star,[.52,.47,.39],M.plain);L.carve(106,41,107,44,hs,0,2.15);L.carve(107,40,111,45,hs,0,3);
+ for(const q of[-1,1]){L.box(105.94,1.08,42.5+q*1.6,.2,2.16,.24,wood,M.wood);prop.plant(L,107.6,0,42.5+q*2,1.5);L.box(110.9,1.9,42.5+q*1.7,.12,.3,.14,[.62,.58,.5]);L.add(G.sphere,mul(T(110.88,2.1,42.5+q*1.7),S(.12,.08,.12)),[1,.8,.5],M.glow);L.glow(110.8,2.3,42.5+q*1.7,W,1.5,-1);prop.door(L,110.93,0,42.5+q*.5,'x',[.2,.08,.04],2.2);L.box(110.82,1.05,42.5+q*.12,.06,.4,.05,[.7,.55,.2],M.metal)}
+ L.box(105.9,2.2,42.5,.24,.12,3.6,wood,M.wood);L.box(105.93,2.53,42.5,.08,.54,3.2,[.05,.02,.02]);letters(L,105.86,2.53,42.5,.36,.4,[1,.3,.16]);L.glow(105.6,2.5,42.5,[1,.2,.1],3.4,-1);L.box(103.6,.014,42.5,4.6,.02,1.7,[.34,.03,.04],M.carpet);
+ L.lights.push({x:109,z:42.5,col:W,I:1.2,r:9},{x:104.4,z:42.5,col:[1,.4,.22],I:1,r:9});way(L,110,42.5,'hotel','Enter Liminal Hotel',[7,52.5,-Math.PI/2])}
+// the hotel's own front door, back out to the pipes
+function wayHotel(L,st){const wood=[.24,.1,.05];L.carve(4,51,8,54,st,0,2.8);for(const q of[-1,1])prop.door(L,4.07,0,52.5+q*.5,'x',[.2,.08,.04],2.2);L.box(5.6,.014,52.5,2.6,.02,1.8,[.16,.12,.1],M.carpet);L.box(4.1,2.45,52.5,.1,.28,.7,[1,.05,.03],M.glow);L.lights.push({x:6,z:52.5,col:[1,.82,.58],I:.9,r:7});way(L,5,52.5,'pipes','Leave to Pipedreams',[108.4,42.5,Math.PI/2])}
+
 function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.03,.04],wh=[.92,.88,.84],gn=[.03,.05,.03],yl=[.9,.62,.1],sp=[1,.5,.16],
   bigCane=(x,z,h,ry,r=.17)=>{tube(L,x,0,z,ry,caneP(h,r*2.7),r,[rd,rd,rd,wh,rd,wh,wh,rd,wh,wh],.045);L.solid(x-r,z-r,x+r,z+r,0,h);L.lights.push({x,z,col:[1,.3,.25],I:.28,r:4})},
   stripes=(x,z,w,h,ry)=>{tube(L,x,0,z,ry,archP(w,h),.13,[rd,rd,rd,yl,gn,gn,gn,yl],.05);for(const q of[-w,w]){const a=x+Math.cos(ry)*q,b=z-Math.sin(ry)*q;L.solid(a-.13,b-.13,a+.13,b+.13,0,2)}},
@@ -389,7 +415,7 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  // coat rack that holds the sparklers
  L.add(G.cyl,mul(T(60.8,.95,22.6),S(.06,1.9,.06)),[.07,.05,.04]);for(let k=0;k<6;k++){const a=k*1.047;L.box(60.8+Math.cos(a)*.16,1.8,22.6+Math.sin(a)*.16,.34,.04,.04,[.07,.05,.04],0,-a,.5);L.box(60.8+Math.cos(a)*.16,.1,22.6+Math.sin(a)*.16,.36,.04,.04,[.07,.05,.04],0,-a,-.4)}L.solid(60.6,22.4,61,22.8,0,2);L.rack={x:60.8,z:22.6};
  L.items.push({id:'gift1',x:53.5,y:0,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('square',32,6,120,30);L.subject('train',41,.6,120,12);L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
- redRooms(L);blueHouse(L);
+ redRooms(L);blueHouse(L);wayPools(L);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
  L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
@@ -549,6 +575,7 @@ function buildHotel(){const L=newLevel(132,100,{name:'Liminal Hotel',fog:[.026,.
  for(let k=0;k<9;k++){const z=79.2+k*1.15;L.box(53.6,1.95,z,.8,1.2,.06,[.5,.32,.15],M.wood);}L.box(53.96,1.95,83.8,.08,1.2,9.3,[.46,.29,.14],M.wood);for(const y of[1.36,2.56])L.box(53.6,y,83.8,.86,.07,9.4,[.5,.32,.15],M.wood);L.box(53.5,1.1,83.8,1,.07,9.4,[.52,.34,.16],M.wood);for(const z of[80,83.8,87.6])L.box(53.7,.8,z,.6,.5,.09,[.4,.24,.11],M.wood,0,0,.6);L.solid(53,79,54,88.6,.7,2.7);
  L.sbox(41,0,89.2,2.6,.8,.8,[.2,.1,.05],M.wood);for(const q of[-1,1])L.box(41+q*1.1,.4,88.8,.08,.9,.08,[.2,.1,.05],M.wood,0,q*.6);prop.pic(L,38.06,1.8,82,'x',[.6,.56,.45],.5,.6);bench(48,89.2,2);prop.plant(L,38.8,0,78.9,1.8);hdoor(38.07,86,'x');
  for(const x of[88.05,92.95])for(let z=8;z<95;z+=4.2){if(!L.s[L.i(x<90?87:93,z|0)]&&!L.s[L.i(x<90?87:93,(z+1.4)|0)]&&!L.s[L.i(x<90?87:93,Math.max(0,(z-1.4)|0))])panel(x,2,z,'x',2.5,1.5)}
+ wayHotel(L,s.greenw);
  // green or teal panelling, dark skirting and rails along every wall
  const band=new Map([[s.greenw,[[0,.16,.07,dk],[.16,.98,.03,green],[.98,1.08,.09,wood,M.wood]]],[s.star,[[0,.24,.07,dk]]],[s.wave,[[0,.95,.03,[.2,.12,.07],M.wood],[.95,1.03,.07,[.3,.2,.12],M.wood]]],[s.conf,[[0,.14,.07,wood,M.wood],[.14,.95,.03,teal],[.95,1.06,.08,wood,M.wood]]],[s.atr,[[0,.2,.07,dk]]],[s.room2,[[0,.16,.06,dk]]]]);
  for(const ax of[0,1])for(const q of[-1,1])for(let a=0;a<(ax?L.W:L.H);a++){let st=-1,y=0,ss=null;const N=ax?L.H:L.W;for(let k=0;k<=N;k++){const x=ax?a:k,z=ax?k:a,i=z*L.W+x,j=ax?i+q:i+q*L.W,on=k<N&&band.has(L.s[i])&&!L.s[j];if(on&&st>=0&&L.f[i]===y&&L.s[i]===ss)continue;if(st>=0){const m=(st+k)/2,l=k-st;for(const[y0,y1,t,c,mt]of band.get(ss)){const p=a+(q>0?1-t/2:t/2);ax?L.box(p,y+(y0+y1)/2,m,t,y1-y0,l,c,mt):L.box(m,y+(y0+y1)/2,p,l,y1-y0,t,c,mt)}const c=L.c[ax?st*L.W+a:a*L.W+st];if(ss!==s.atr)ax?L.box(a+(q>0?.93:.07),c-.1,m,.14,.2,l,trim):L.box(m,c-.1,a+(q>0?.93:.07),l,.2,.14,trim);st=-1}if(on){st=k;y=L.f[i];ss=L.s[i]}}}
@@ -559,7 +586,7 @@ function buildHotel(){const L=newLevel(132,100,{name:'Liminal Hotel',fog:[.026,.
 
 // ---------- Pipedreams ----------
 function buildPipes(){const L=newLevel(112,92,{name:'Pipedreams',fog:[.009,.007,.008],dens:.036,amb:[.014,.012,.014]}),s=STY,A=[1,.5,.22],R=[1,.12,.07],P=[[.34,.2,.12],[.22,.24,.24],[.3,.12,.08],[.2,.26,.2]];lift(L,2,40,1);
- const run=(x0,z0,x1,z1)=>{L.carve(x0,z0,x1,z1,s.pipe,0,3.4);const h=x1-x0>z1-z0;for(let k=0;k<5;k++){const o=.3+k*.52,y=k<3?3.05-k*.05:[.5,1.1][k-3],r=[.2,.13,.17,.14,.1][k];if(k<3)h?prop.pipe(L,x0,y,z0+o+.4,x1,y,z0+o+.4,r,P[k]):prop.pipe(L,x0+o+.4,y,z0,x0+o+.4,y,z1,r,P[k]);else h?prop.pipe(L,x0,y,z0+.14,x1,y,z0+.14,r,P[k%4]):prop.pipe(L,x1-.14,y,z0,x1-.14,y,z1,r,P[k%4])}
+ const run=(x0,z0,x1,z1)=>{L.carve(x0,z0,x1,z1,s.pipe,0,3.4);const h=x1-x0>z1-z0;for(let k=0;k<5;k++){const o=.3+k*.52,y=k<3?3.05-k*.05:[.5,1.1][k-3],r=[.2,.13,.17,.14,.1][k];if(k<3)h?prop.pipe(L,x0,y,z0+o+.4,x1,y,z0+o+.4,r,P[k]):prop.pipe(L,x0+o+.4,y,z0,x0+o+.4,y,z1,r,P[k]);else if(h)prop.pipe(L,x0,y,z0+.14,x1,y,z0+.14,r,P[k%4]);else for(const[a,b]of x0===103?[[z0,40.4],[44.6,z1]]:[[z0,z1]])prop.pipe(L,x1-.14,y,a,x1-.14,y,b,r,P[k%4])}
   const n=(h?x1-x0:z1-z0)/11|0;for(let k=0;k<n;k++){const t=6+k*11,x=h?x0+t:x0+1.5,z=h?z0+1.5:z0+t,c=(k+x0+z0)%3===0?R:A;L.light(x+(h?0:.9),z+(h?.9:0),c,.75,9,'bulb',2.6)}};
  for(const z of[8,28,41,62,82])run(8,z,106,z+3);for(const x of[12,34,60,84,103])run(x,8,x+3,85);
  // boiler room, tanks and the catwalk
@@ -568,6 +595,7 @@ function buildPipes(){const L=newLevel(112,92,{name:'Pipedreams',fog:[.009,.007,
  L.carve(15,45,33,61,s.pipe,0,5);L.carve(22,44,25,45,s.pipe,0,3);for(let k=0;k<7;k++)prop.pipe(L,16+k*2.6,0,60.4,16+k*2.6,5,60.4,.25,P[k%4]);L.light(24,53,[.9,.95,1],.5,10,'bulb',3.6);for(let k=0;k<4;k++)L.sbox(18+k*3.6,0,50,1.6,1.9,.8,[.18,.2,.22],M.metal);prop.tv(L,30.5,0,58,2,1);
  for(let k=0;k<60;k++)L.glow(14+((k*37)%90),1+(k%5)*.4,9+((k*53)%74),[.05,.045,.05],3,-1);
  L.items.push({id:'gift9',x:104.5,y:0,z:10},{id:'gift10',x:31.6,y:0,z:59});L.subject('boilers',74,2,53,16);L.subject('catwalk',48,.5,53,16);L.spot('spot12',74.5,53);
+ wayPipes(L);
  L.mobs=[];L.menu=[60,1.7,42.4,80,1.6,42.6];return L}
 
 // ---------- Dead Mall ----------
