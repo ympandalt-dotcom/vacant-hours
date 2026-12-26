@@ -50,7 +50,7 @@ function meshGrid(L){
    else quad(wv,[x,WATER,z],[e,WATER,z],[e,WATER,z+1],[x,WATER,z+1],[0,1,0],[.05,.42,.34],M.water);
    x=e}}
  const face=(i,j)=>{const o=[];if(i<0)return o;const st=s[i];
-   if(j<0)o.push([f[i],c[i],st]);else{if(f[j]>f[i])o.push([f[i],Math.min(f[j],c[i]),s[j].opaque?s[j]:st.bank||st]);if(c[j]<c[i])o.push([Math.max(c[j],f[i]),c[i],st])}return o};
+   if(j<0)o.push([f[i],c[i],st]);else{if(f[j]>f[i])o.push([f[i],Math.min(f[j],c[i]),s[j].opaque&&!st.own?s[j]:st.bank||st]);if(c[j]<c[i]&&(!s[j].roofed||st.own))o.push([Math.max(c[j],f[i]),c[i],st])}return o};
  const key=q=>q.map(e=>e[0]+','+e[1]+','+e[2].w).join('|');
  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=dx?W:H,B=dx?H:W;
   for(let a=0;a<A;a++){let b=0;while(b<B){const g=k=>dx?face(at(a,k),at(a+dx,k)):face(at(k,a),at(k,a+dz)),q=g(b);if(!q.length){b++;continue}
@@ -312,7 +312,7 @@ function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.
  for(const x of[67,76,95])prop.door(L,x,0,187.93,'z',[.36,.17,.12]);prop.sentry(L,79.4,186.9,0,3.14);prop.sentry(L,87,186.9,0,3.14);
  // back to the yellow halls: a black door and a window onto the canes
  L.carve(105,132,109,188,s.hall,0,3.3);for(const z of[137,147,157,167,180])L.light(107,z,[1,.9,.55],z===167?.45:.75,9,'panel');L.carve(104,168,105,174,s.hall,1.15,2.45);for(const z of[168.05,170,172,173.95])L.box(104.5,1.8,z,.3,1.3,.09,[.42,.36,.2],M.wood);
- L.carve(104,182,105,183,s.hall,0,2.3);openDoor(L,104.5,182.5,'x',[.07,.05,.045]);frame(104.5,182.5,'x',[.12,.08,.05]);L.box(108.96,1,160,.05,.14,55,[.3,.19,.08],M.wood);
+ L.carve(104,182,105,183,s.hall,0,2.3);openDoor(L,104.5,182.5,'x',[.07,.05,.045]);frame(104.5,182.5,'x',[.12,.08,.05]);for(const[a,b]of[[132.5,158],[161,187.5]])L.box(108.96,1,(a+b)/2,.05,.14,b-a,[.3,.19,.08],M.wood);
  // much darker than the rest of the Lobby: only the bulbs and a little red get through
  for(const l of L.lights.slice(n0))if(redZone(l.x,l.z))l.I*=l.r>12?.12:l.z>164?.27:.4;
  // the blue house built into the end wall. Its front door is the way to Liminal Home
@@ -321,6 +321,41 @@ function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.
  prop.string(L,63.9,2.9,170.3,63.9,2.9,181.7);L.add(G.sphere,mul(T(63.3,2.45,176),S(.16,.2,.16)),[1,.7,.35],M.glow);L.glow(63.4,2.45,176,[1,.6,.25],1);L.lights.push({x:64.6,z:176,col:[1,.62,.3],I:.42,r:5});
  (L.portals=L.portals||[]).push({x:64.2,z:176,t:'Enter Liminal Home',to:'home',at:[31.5,32.6,0]});
  L.subject('redroom',tx,1.7,tz,16);L.subject('canes',82,2,173.4,16);L.spot('spot19',86.5,186)}
+
+// A blue house standing in a dark painted room, with somebody's clothes all over the floor. You can walk in: it is a real home.
+function blueHouse(L){const s=STY,bl=[.2,.32,.38],wh=[.72,.76,.7],W=[1,.8,.5],y=.3,top=3.3,R=rng(63);
+ s.night=sty([.03,.075,.08],M.sky,[.5,.5,.41],M.concrete,[.012,.022,.026],M.plain);s.bluew=sty(bl,M.siding,bl,M.plain,[.012,.022,.026],M.plain,{opaque:1,roofed:1});s.night.bank={w:[.2,.19,.16],wm:M.wood};s.deck=sty([.03,.075,.08],M.sky,[.2,.19,.17],M.wood,[.012,.022,.026],M.plain);
+ const I=(w,wm,f,fm)=>sty(w,wm,f,fm,[.62,.6,.52],M.plain,{own:1,roofed:1});s.hlive=I([.56,.5,.38],M.floral,[.3,.19,.1],M.wood);s.hkit=I([.6,.6,.44],M.plaster,[.5,.5,.42],M.tile);s.hbed=I([.36,.42,.5],M.plaster,[.36,.33,.3],M.carpet);s.hbath=I([.5,.6,.58],M.tile,[.55,.58,.55],M.tile);s.hhall=I([.56,.5,.38],M.plaster,[.3,.19,.1],M.wood);
+ const C=(a,b,c,d,st)=>L.carve(a,b,c,d,st,y,3);
+ L.carve(109,158,112,161,s.hall,0,2.6);L.carve(112,139,155,181,s.night,0,10);
+ L.carve(130,153,150,167,s.bluew,top,10);L.carve(128,154,130,166,s.deck,y,10);L.carve(127,159,128,162,s.deck,.15,10);
+ C(131,154,139,166,s.hlive);C(140,154,149,158,s.hkit);C(140,159,149,161,s.hhall);C(139,159,140,161,s.hhall);C(140,162,144,166,s.hbed);C(145,162,149,166,s.hbath);C(139,155,140,157,s.hkit);
+ for(const[x,z,st]of[[142,158,s.hkit],[142,161,s.hbed],[146,161,s.hbath]]){L.carve(x,z,x+1,z+1,st,y,2.45);if(z===161)openDoor(L,x+.5,z+.5,'z',[.66,.62,.5],y)}
+ L.carve(130,160,131,161,s.hlive,y,2.45);openDoor(L,130.5,160.5,'x',[.74,.78,.74],y);
+ // outside: gable, roof, door frame, windows
+ const pk=7.05;for(const x of[129.99,150.01]){const a=[x,top,153],b=[x,top,167],c=[x,pk,160];quad(L.v,a,b,c,c,[x<140?-1:1,0,0],bl,M.siding)}const an=Math.atan2(pk-top,7),len=Math.hypot(pk-top,7)+1.1;
+ for(const q of[-1,1])L.box(140,(top+pk)/2-.16,160+q*3.85,22,.16,len,[.035,.045,.05],M.siding,0,0,q*an);for(const q of[-1,1])L.box(129,(top+pk)/2-.18,160+q*3.85,.1,.26,len,[.09,.12,.13],0,0,0,q*an);
+ L.box(130.48,2.88,160.5,.98,.86,1,bl,M.siding);for(const q of[-.56,.56])L.box(129.95,1.4,160.5+q,.14,2.2,.12,wh);L.box(129.95,2.52,160.5,.14,.14,1.24,wh);
+ for(const[z,lit]of[[156.4,0],[164.2,1]]){prop.win(L,129.95,1.95,z,'x',1.05,1.7);if(lit)L.box(129.93,1.95,z,.06,1.6,.98,[.75,.55,.2],M.glow)}for(const z of[156.4,164.2])prop.win(L,131.06,1.95,z,'x',1.05,1.5);
+ L.box(140,9.99,160,22,.03,16,[.004,.007,.008]);L.box(140,3.36,160,20,.03,14,[.01,.01,.01]);
+ // porch: stone boxes full of weeds, white rails on top, steps in the middle
+ for(const[a,b]of[[153.6,158.8],[162.2,166.4]]){const m=(a+b)/2,l=b-a;L.sbox(127.5,0,m,1,.95,l,[.24,.25,.17],M.concrete);for(let k=0;k<l*9;k++)L.add(G.sphere,mul(T(127+R()*.95,.25+R()*.7,a+R()*l),S(.3,.24,.3)),[.1+R()*.08,.16+R()*.09,.06]);prop.fence(L,127.5,a+.1,127.5,b-.1,wh,.95,.75)}
+ // the room around it
+ L.lights.push({x:119,z:160,col:[.95,1,.82],I:1.7,r:15},{x:126.5,z:160.5,col:[.95,1,.85],I:.8,r:9},{x:126,z:155,col:[.9,1,.88],I:.55,r:8},{x:126,z:165.5,col:[.9,1,.88],I:.55,r:8},{x:123,z:151,col:[.8,1,.85],I:.6,r:12},{x:123,z:170,col:[.8,1,.85],I:.6,r:12},{x:146,z:173,col:[.35,.6,.6],I:.4,r:12},{x:146,z:146,col:[.35,.6,.6],I:.35,r:12});
+ for(let k=0;k<7;k++)L.box(133,1,168.2+k*1.8,.12,2,1.7,[.22,.13,.05],M.wood);L.solid(132.9,167.2,133.1,181,0,2);prop.string(L,132.8,2.2,167.4,132.8,2.2,180.6,true);for(const z of[141.5,145,148.5])L.sbox(133,0,z,1.2,1.7,2.6,[.02,.03,.03]);L.solid(132.5,139,133.5,153,0,1.7);
+ const cl=[[.6,.6,.56],[.12,.2,.3],[.5,.1,.08],[.35,.3,.24],[.08,.1,.1],[.55,.45,.2]],pile=(x,z,n,c,r)=>{for(let k=0;k<n;k++)L.add(G.sphere,mul(mul(T(x+(R()-.5)*r,.05+R()*.08,z+(R()-.5)*r),RY(R()*6)),S(.5+R()*.4,.1+R()*.12,.28+R()*.25)),k%3?c:cl[R()*6|0])};
+ pile(116,153.4,9,cl[0],1.1);pile(119.6,157,8,cl[1],1);pile(121.5,166,7,cl[2],.8);pile(118.5,167.5,2,cl[2],.5);pile(117.2,168.8,2,cl[2],.5);pile(116,163.5,2,cl[4],.4);pile(114.5,167,2,cl[3],.4);pile(122,161.4,1,cl[4],.2);pile(121.8,154.5,1,cl[0],.2);pile(124,158.7,1,cl[5],.2);pile(115,148,5,cl[3],1);pile(120,174,5,cl[1],1);
+ // inside: living room
+ prop.rug(L,134.6,y,158,4,3,[.2,.07,.05]);prop.sofa(L,134.6,y,155,0,[.2,.26,.2],2.4);prop.sofa(L,131.9,y,158,1,[.2,.26,.2],1.2);prop.table(L,134.6,y,157.6,1.4,.7);L.sbox(134.6,y,160.6,1.7,.5,.5,[.3,.17,.08],M.wood);prop.tv(L,134.6,y+.5,160.6,2,1);prop.lamp(L,131.8,155,y);prop.plant(L,138.3,y,154.8,1.3);prop.pic(L,134.6,2,154.06,'z',[.2,.3,.4],1.2,.8);prop.pic(L,137.4,2,154.06,'z',[.4,.2,.15],.6,.7);
+ // dining corner
+ prop.table(L,135,y,164,2,1.1);for(const x of[134.4,135.6]){prop.chair(L,x,y,163.1,0);prop.chair(L,x,y,164.9,2)}for(const x of[134.5,135.5])L.add(G.cyl,mul(T(x,y+.79,164),S(.32,.02,.32)),[.75,.74,.68]);L.sbox(138.4,y,164.4,.7,1.9,2,[.28,.16,.08],M.wood);prop.pic(L,133.5,2,165.94,'z',[.45,.38,.2],1,.7);L.light(135,164,W,.9,8,'bulb',2.75);L.light(135,157.5,W,.95,9,'bulb',2.95);
+ // kitchen
+ prop.counter(L,144.4,y,154.35,0,5.4);prop.fridge(L,148.4,y,154.5,0);L.sbox(141.1,y,154.4,.72,.92,.66,[.72,.72,.68]);for(const a of[-.16,.16])for(const b of[-.14,.14])L.add(G.cyl,mul(T(141.1+a,y+.94,154.4+b),S(.2,.03,.2)),[.05,.05,.05]);prop.table(L,146.4,y,156.9,1.1,.8,[.6,.58,.5]);prop.chair(L,145.4,y,156.9,1);prop.chair(L,147.4,y,156.9,3);L.light(144,156.2,[1,.95,.78],.95,8,'bulb',2.95);
+ // hall, bedroom, bathroom
+ L.light(144.5,160,W,.55,6,'bulb',2.95);prop.pic(L,144.6,1.9,159.06,'z',[.2,.3,.15],.8,.6);prop.pic(L,148.94,1.9,160,'x',[.3,.25,.2],.7,.9);prop.rug(L,144.6,y,160,6,1,[.14,.06,.05]);
+ prop.bed(L,141.2,y,164.7,2,[.15,.22,.4]);L.sbox(142.6,y,165.6,.5,.5,.5,[.3,.17,.08],M.wood);L.sbox(143.6,y,162.9,.6,1.9,1.2,[.32,.19,.1],M.wood);L.add(G.cyl,mul(T(142.6,y+.7,165.6),S(.24,.26,.24)),[1,.75,.45],M.glow);L.glow(142.6,y+.7,165.6,W,1,-1);L.lights.push({x:142.3,z:164.6,col:W,I:.75,r:6});prop.rug(L,142.6,y,163.6,1.3,1.6,[.12,.16,.24]);
+ prop.bath(L,146,y,165.5,0);prop.loo(L,148.5,y,164,3);L.sbox(148.5,y,162.7,.6,.8,.6,[.75,.75,.7]);L.box(148.93,1.95,162.7,.04,.8,.6,[.3,.38,.4]);L.light(147,163.8,[.9,1,.95],.8,6,'bulb',2.95);
+ L.subject('bluehouse',130,2,160,20);L.spot('spot20',116.5,160.2)}
 
 const lobby0=buildLobby,pools0=buildPools;
 buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
@@ -349,7 +384,7 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  // coat rack that holds the sparklers
  L.add(G.cyl,mul(T(60.8,.95,22.6),S(.06,1.9,.06)),[.07,.05,.04]);for(let k=0;k<6;k++){const a=k*1.047;L.box(60.8+Math.cos(a)*.16,1.8,22.6+Math.sin(a)*.16,.34,.04,.04,[.07,.05,.04],0,-a,.5);L.box(60.8+Math.cos(a)*.16,.1,22.6+Math.sin(a)*.16,.36,.04,.04,[.07,.05,.04],0,-a,-.4)}L.solid(60.6,22.4,61,22.8,0,2);L.rack={x:60.8,z:22.6};
  L.items.push({id:'gift1',x:53.5,y:0,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('square',32,6,120,30);L.subject('train',41,.6,120,12);L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
- redRooms(L);
+ redRooms(L);blueHouse(L);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
  L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:84.5,z:84.5,yaw:.6}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];

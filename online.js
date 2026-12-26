@@ -45,7 +45,7 @@ const byPeers=(()=>{
   link.ch.onmessage=e=>{const m=hear(e);if(!m)return;at=Date.now();if(m.bye){s.end(true);return}let ch=false;for(const q of Array.isArray(m.p)?m.p.slice(0,20):[]){if(!Array.isArray(q)||!good(...q)||q[0]===s.id)continue;const p=peers.get(q[0])||{n:0};if(q[1]<=p.n)continue;p.n=q[1];p.d=q[2];peers.set(q[0],p);ch=true}
    if(Array.isArray(m.l))for(const k of peers.keys())if(!m.l.includes(k)){peers.delete(k);ch=true}if(ch)s.tell()};
   link.ch.onclose=()=>s.end(true);
-  const iv=setInterval(()=>{const now=Date.now();if(now-at>9000){s.end(true);return}if(s.latest&&(sent!==s.n&&now-sentAt>=(peers.size>5?90:40)||now-sentAt>1000)){sent=s.n;sentAt=now;say(link.ch,{n:s.n,d:s.latest})}},20);return s.api}
+  const iv=setInterval(()=>{const now=Date.now();if(now-at>9000){s.end(true);return}if(s.latest&&(sent!==s.n&&now-sentAt>=(peers.size>5?70:25)||now-sentAt>1000)){sent=s.n;sentAt=now;say(link.ch,{n:s.n,d:s.latest})}},10);return s.api}
  function host(sec,sig,name,token,slot){const id='nul4'+rnd(12),peers=new Map(),links=new Map();let again=0,busy=false;
   const drop=k=>{const l=links.get(k);if(!l)return;links.delete(k);l.pc.close();if(peers.delete(k))s.tell()};
   const s=face(id,peers,{stop(){clearInterval(iv);clearInterval(probe);clearTimeout(again);document.removeEventListener('visibilitychange',hide);removeEventListener('pagehide',bye);for(const l of links.values())for(let k=0;k<3;k++)say(l.ch,{bye:1});sig&&sig.close();const L=[...links.values()];setTimeout(()=>L.forEach(l=>l.pc.close()),250)}});
@@ -60,9 +60,9 @@ const byPeers=(()=>{
   // a host that had to use a spare name moves back when the first one is free or answers again
   const probe=setInterval(async()=>{if(!slot||busy||s.gone)return;busy=true;try{for(let j=0;j<slot;j++){const q=await signal(sec.base+j);if(q){q.close();s.end(true);return}const c=await call(sec,sec.base+j);if(c&&c.ch){say(c.ch,{bye:1});c.pc.close();s.end(true);return}}}catch(e){}busy=false},30000);
   const iv=setInterval(()=>{const now=Date.now();for(const[k,l]of links)if(now-l.at>9000)drop(k);const ids=[id,...peers.keys()];
-   for(const[k,l]of links){if(l.ch.readyState!=='open'||now-l.t<(links.size>5?90:40))continue;const all=now-l.full>1200;let out=[],size=0;const flush=()=>{say(l.ch,{l:ids,p:out});out=[];size=0};
+   for(const[k,l]of links){if(l.ch.readyState!=='open'||now-l.t<(links.size>5?70:25))continue;const all=now-l.full>1200;let out=[],size=0;const flush=()=>{say(l.ch,{l:ids,p:out});out=[];size=0};
     for(const[q,p]of[[id,{n:s.n,d:s.latest}],...peers]){if(q===k||!p.d||!all&&l.seen.get(q)===p.n)continue;l.seen.set(q,p.n);const z=JSON.stringify(p.d).length;if(size+z>14000&&out.length)flush();out.push([q,p.n,p.d]);size+=z}
-    if(out.length||all){flush();l.t=now}if(all)l.full=now}},16);return s.api}
+    if(out.length||all){flush();l.t=now}if(all)l.full=now}},10);return s.api}
  async function enter(room){const sec=await secrets(room);for(let slot=0;slot<4;slot++)for(let go=0;go<2;go++){const name=sec.base+slot,token=rnd(12),sig=await signal(name,token);if(sig)return host(sec,sig,name,token,slot);
    const c=await call(sec,name);if(c==='full')throw fail('full','limit_reached');if(c!=='gone'){return guest(c)}if(go===0)await wait(250)}throw fail('nobody answered','no_path')}
  return async room=>{if(!window.RTCPeerConnection)throw fail('This browser has no WebRTC','no_server');for(let k=1;;k++)try{return await enter(room+(k>1?'-'+k:''))}catch(e){if(e.code!=='limit_reached'||!room.startsWith('public')||k>=5)throw e}}})();
@@ -99,10 +99,13 @@ const byServer=(()=>{
 // Runs all the ways side by side and shows the game one list of players
 const online={async join(room){
  const uid='u'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>(v%36).toString(36)).join(''),ways=[{name:'PeerJS',go:()=>byPeers(room)},...ONLINE_SERVERS.map(u=>({name:new URL(u).hostname,go:()=>byServer(u,room)}))];
- const best=new Map();let cb=null,lost=null,latest=null,n=0,gone=false,down=0,soon=0;for(const w of ways)w.seen=new Map();
+ const best=new Map(),clockIn=new Map();let cb=null,lost=null,latest=null,n=0,gone=false,down=0,soon=0;for(const w of ways)w.seen=new Map();
  const tell=()=>{if(cb&&!soon)soon=setTimeout(()=>{soon=0;cb&&cb({peers:[{kind:'viewer',peer:uid,sameTab:true},...[...best].map(([k,p])=>({kind:'viewer',peer:k,presence:p.d}))]})},15)};
- const tidy=()=>{let ch=false;for(const k of best.keys())if(!ways.some(w=>w.seen.has(k))){best.delete(k);ch=true}if(ch)tell()};
- const hear=(w,peers)=>{const now=Date.now(),live=new Set();for(const q of peers){if(q.sameTab)continue;const d=q.presence,k=d&&d._u;if(typeof k!=='string'||!/^u[a-z0-9]{12}$/.test(k)||k===uid||!(d._i>0))continue;live.add(k);const o=w.seen.get(k);if(!o||o.i!==d._i)w.seen.set(k,{i:d._i,at:now});const b=best.get(k);if(!b||d._i>b.i){best.set(k,{i:d._i,d});tell()}}
+ const tidy=()=>{let ch=false;for(const k of best.keys())if(!ways.some(w=>w.seen.has(k))){best.delete(k);clockIn.delete(k);ch=true}if(ch)tell()};
+ const hear=(w,peers)=>{const now=Date.now(),live=new Set();for(const q of peers){if(q.sameTab)continue;const d=q.presence,k=d&&d._u;if(typeof k!=='string'||!/^u[a-z0-9]{12}$/.test(k)||k===uid||!(d._i>0))continue;live.add(k);const o=w.seen.get(k);if(!o||o.i!==d._i)w.seen.set(k,{i:d._i,at:now});const b=best.get(k);if(!b||d._i>b.i){
+    // Line up the two clocks. d._t: when they sent this, on their clock. d._e[uid]: our last time stamp they had, and how long they held it.
+    // The quickest round trip gives the best match. d._sent: the moment they sent this, on our clock
+    const c=clockIn.get(k)||{rt:1e9},pn=performance.now(),e=d._e&&d._e[uid],t=+d._t;if(t>0){c.rt+=.05;if(Array.isArray(e)){const rt=pn-e[0]-e[1];if(rt>=0&&rt<3000&&rt<=c.rt){c.rt=rt;const o=t+rt/2-pn;c.off=c.off===undefined||Math.abs(o-c.off)>40?o:c.off+(o-c.off)*.5}}c.t=t;c.at=pn}clockIn.set(k,c);if(c.off!==undefined)d._sent=t-c.off;else delete d._sent;best.set(k,{i:d._i,d});tell()}}
   for(const k of w.seen.keys())if(!live.has(k))w.seen.delete(k);tidy()};
  // a slow way only idles, unless somebody can be reached by nothing better
  const clock=setInterval(()=>{const now=Date.now();ways.forEach((w,i)=>{if(w.g&&w.g.slow)w.g.slow(![...w.seen].some(([k,s])=>now-s.at<5000&&!ways.slice(0,i).some(v=>v.seen.has(k)&&now-v.seen.get(k).at<4000)))});
@@ -113,4 +116,4 @@ const online={async join(room){
    try{const g=await w.go();if(gone){g.leave();return}w.g=g;if(latest)g.presence(latest);first.ok();told=true;rest=600;await new Promise(r=>g.onPeers(c=>hear(w,c.peers),r));w.g=null;w.seen.clear();tidy()}
    catch(e){w.err=e;if(!told){told=true;if(++tried===ways.length)first.no(ways.map(v=>v.err).find(e=>e&&e.code==='limit_reached')||e)}}if(!gone)await new Promise(r=>setTimeout(r,rest+Math.random()*400))}})();
  try{await ready}catch(e){stop();throw e}
- return{presence:async d=>{latest={...d,_u:uid,_i:++n};for(const w of ways)if(w.g)w.g.presence(latest)},onPeers(f,l){cb=f;lost=l;tell()},async leave(){stop()},paths:()=>ways.map(w=>[w.name,!!w.g,w.seen.size,w.err&&w.err.message||''])}}};
+ return{presence:async d=>{const pn=performance.now(),_e={};for(const[k,c]of clockIn)if(c.t&&pn-c.at<3000)_e[k]=[c.t,Math.round(pn-c.at)];latest={...d,_u:uid,_i:++n,_t:Math.round(pn),_e};for(const w of ways)if(w.g)w.g.presence(latest)},onPeers(f,l){cb=f;lost=l;tell()},async leave(){stop()},paths:()=>ways.map(w=>[w.name,!!w.g,w.seen.size,w.err&&w.err.message||''])}}};
