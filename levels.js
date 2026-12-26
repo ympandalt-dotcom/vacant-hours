@@ -319,7 +319,7 @@ function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.
  L.fill(62,170,63,182);const bl=[.13,.27,.5],tr=[.75,.74,.68];L.box(63.06,2.15,176,.12,4.3,12,bl,M.siding);for(const z of[170.1,181.9])L.box(63.14,2.15,z,.16,4.3,.22,tr);L.box(63.55,3.25,176,1.3,.12,12.4,[.09,.09,.12],M.siding,0,-.42);
  prop.door(L,63.16,0,176,'x',[.42,.06,.05]);prop.wreath(L,63.3,1.62,176,'x');for(const z of[172.6,179.4]){prop.win(L,63.15,1.6,z,'x',1.9,1.3);L.box(63.2,.85,z,.2,.1,2.1,tr)}L.box(63.9,.05,176,1.5,.1,2.4,[.3,.29,.28],M.concrete);
  prop.string(L,63.9,2.9,170.3,63.9,2.9,181.7);L.add(G.sphere,mul(T(63.3,2.45,176),S(.16,.2,.16)),[1,.7,.35],M.glow);L.glow(63.4,2.45,176,[1,.6,.25],1);L.lights.push({x:64.6,z:176,col:[1,.62,.3],I:.42,r:5});
- (L.portals=L.portals||[]).push({x:64.2,z:176,t:'Enter Liminal Home',to:'home',at:[22.5,31.6,Math.PI]});
+ (L.portals=L.portals||[]).push({x:64.2,z:176,t:'Enter Liminal Home',to:'home',at:[31.5,32.6,0]});
  L.subject('redroom',tx,1.7,tz,16);L.subject('canes',82,2,173.4,16);L.spot('spot19',86.5,186)}
 
 const lobby0=buildLobby,pools0=buildPools;
@@ -369,32 +369,75 @@ buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.6
  L.items.push({id:'gift3',x:113,y:0,z:28.2},{id:'gift4',x:78,y:0,z:112});L.subject('slides',124,6,20,34);L.subject('flood',110,1.8,84,22);L.spot('spot8',90,30);
  L.dice={x:90.5,z:42.5};L.mobs=[];L.menu=[44,2.6,31.5,46,2.2,18];return L};
 
-// ---------- Liminal Home: the same house, over and over ----------
-function buildHome(){const L=newLevel(104,96,{name:'Liminal Home',fog:[.03,.024,.016],dens:.024,amb:[.05,.043,.033]}),s=STY,W=[1,.82,.55];lift(L,2,38,1);
- L.carve(8,40,12,43,s.home,0,2.8);
- const house=(o,p,v)=>{const X=x=>o+x,Z=z=>p+z,car=(a,b,c,d,st,f=0,h=2.9)=>L.carve(X(a),Z(b),X(c),Z(d),st,f,h),dark=v===4||v===7;
-  car(1,1,13,10,s.home);car(0,11,26,14,s.homew);car(14,1,25,10,s.kit);car(1,15,9,19,s.home);car(10,15,15,19,s.bath);
-  car(13,4,14,6,s.homew,0,2.4);car(6,10,8,11,s.homew,0,2.4);for(const[x,z]of[[19,10],[4,14],[12,14],[20,14]]){car(x,z,x+1,z+1,s.homew,0,2.25);openDoor(L,X(x)+.5,Z(z)+.5,'z')}
-  if(v===4){car(16,15,25,19,s.homew,0,6);for(let k=0;k<7;k++)car(17+k,15,18+k,19,s.homew,.36*(k+1),6);car(24,15,25,19,s.homew,2.6,6);prop.door(L,X(24.95),2.6,Z(17),'x');prop.rail(L,X(17),Z(15.1),X(24),Z(15.1),1)}else{car(16,15,25,19,s.home);prop.bed(L,X(18),0,Z(17.6),0,[.45,.16,.14])}
-  if(p<60)car(22,19,23,21,s.homew,v===4?2.6:0,v===4?6:2.25);
-  L.light(X(7),Z(5.5),W,dark?.25:.8,9,'bulb',2.6);L.light(X(19.5),Z(5.5),[1,.94,.78],dark?.2:.85,9,'panel');L.light(X(5),Z(12.5),W,.55,8,'bulb',2.6);L.light(X(20),Z(12.5),W,dark?.2:.5,8,'bulb',2.6);L.light(X(12.5),Z(17),[.85,1,1],dark?.3:.7,6,'bulb',2.6);if(v%2)L.light(X(5),Z(17),W,.5,6,'bulb',2.6);if(v!==4)L.light(X(20.5),Z(17),W,.5,7,'bulb',2.6);
-  const up=v===2;if(v===7){for(let k=0;k<9;k++)prop.chair(L,X(2.5+(k%5)*2),0,Z(2+(k/5|0)*3),(k*3)%4)}
-  else if(v!==6){prop.rug(L,X(7),0,Z(6),4.6,3.2,[[.26,.08,.07],[.1,.16,.22],[.2,.17,.08]][v%3]);prop.sofa(L,X(7),0,Z(8.4),2,[[.33,.21,.15],[.18,.24,.2],[.3,.12,.12]][v%3]);prop.table(L,X(7),0,Z(6),1.5,.7);L.sbox(X(7),0,Z(1.6),2,.55,.6,[.3,.17,.08],M.wood);prop.tv(L,X(7),.55,Z(1.65),0,1.1);prop.lamp(L,X(12.2),Z(1.8),0);prop.plant(L,X(1.7),0,Z(1.7));prop.chair(L,X(2.6),0,Z(6),1)}
-  if(v===5){for(let k=0;k<4;k++)prop.tv(L,X(2+k*1.3),0,Z(9.3),2,.9);prop.tree(L,X(11),Z(8),0,2.6,1)}if(v===0||v===8)prop.tree(L,X(2.2),Z(8.7),0,2.5,1);if(v===0)prop.string(L,X(1.1),2.7,Z(1.1),X(12.9),2.7,Z(1.1));
-  prop.counter(L,X(17.5),0,Z(1.35),0,5);prop.fridge(L,X(21),0,Z(1.45),0);prop.table(L,X(19.5),0,Z(6),2,1.1);prop.chair(L,X(18),0,Z(6),1);prop.chair(L,X(21),0,Z(6),3);prop.chair(L,X(19.5),0,Z(7.2),2);
-  if(up){const m=[X(19.5),2.9,Z(8)];L.box(m[0],m[1]-.74,m[2],1.8,.06,1,[.32,.19,.09],M.wood);for(const q of[-.8,.8])for(const e of[-.4,.4])L.box(m[0]+q,2.55,m[2]+e,.07,.7,.07,[.32,.19,.09])}
-  prop.bed(L,X(2.4),0,Z(17.3),0,[[.18,.28,.45],[.2,.4,.25],[.5,.35,.1]][v%3]);L.sbox(X(4.1),0,Z(18.6),.5,.5,.5,[.3,.17,.08],M.wood);L.sbox(X(8.4),0,Z(16.5),.8,1.8,1.4,[.34,.2,.1],M.wood);
-  prop.bath(L,X(11.4),0,Z(18.4),0);prop.loo(L,X(14.4),0,Z(16),3);L.sbox(X(14.4),0,Z(18.3),.7,.8,.6,[.75,.75,.7]);
-  prop.win(L,X(1.06),1.6,Z(5),'x');prop.win(L,X(24.94),1.6,Z(5),'x');for(const[x,q]of[[3,0],[9.5,1],[15,2],[23,3]])prop.pic(L,X(x),1.6,Z(11.04),'z',[[.2,.3,.4],[.4,.2,.15],[.2,.3,.15],[.45,.38,.2]][(q+v)%4])};
- let v=0;for(let j=0;j<3;j++)for(let i=0;i<3;i++)house(12+i*26,30+j*20-0,v++);
- // front garden under an indoor night sky
- L.carve(12,6,90,29,s.lawn,0,14);L.carve(21,24,24,29,s.path,0,14);for(const x of[31,57,83]){L.carve(x-9,29,x-8,31,s.homew,0,2.25);openDoor(L,x-8.5,29.5,'z',[.4,.1,.08]);L.light(x-7,28.3,W,.9,9,'bulb',2.6);for(const q of[-4,4])prop.win(L,x-8.5+q,1.6,28.94,'z',2,1.4)}
- prop.fence(L,12.4,7,89,7,[.78,.76,.68],0);for(const[x,z]of[[18,14],[44,12],[70,16],[84,11]])prop.tree(L,x,z,0,5,x===44);for(let k=0;k<4;k++)L.light(22+k*18,18,[.5,.62,1],.45,14,'bulb',11);prop.snowman(L,36,18,0,1.1);L.sbox(56,0,19,1.9,1.2,4,[.12,.16,.2],M.metal);L.box(56,1.5,19.2,1.7,.6,2.1,[.03,.04,.05]);for(const q of[-.95,.95])for(const e of[-1.3,1.3])L.add(G.cyl,mul(mul(T(56+q,.32,19+e),RZ(1.571)),S(.64,.24,.64)),[.03,.03,.03]);
- // the way back, at the end of the garden path
- for(const q of[-1,1])L.box(22.5+q*.75,1.25,24.2,.16,2.5,.16,[.5,.05,.05],M.wood);L.box(22.5,2.5,24.2,1.9,.16,.2,[.5,.05,.05],M.wood);prop.string(L,21.6,2.75,24.2,23.4,2.75,24.2);prop.wreath(L,22.5,2.1,24.1,'z');L.lights.push({x:22.5,z:24.6,col:[1,.15,.08],I:.9,r:5});
- L.portals=[{x:22.5,z:24.4,t:'Go to Festive Rooms',to:'lobby',at:[65.4,176,-Math.PI/2]}];
- L.items.push({id:'gift5',x:88.3,y:0,z:88},{id:'gift6',x:24,y:0,z:9});L.subject('living',19,1,32);L.subject('stairs2',58,2,67,14);L.subject('porch',48.5,1.6,29,20);L.spot('spot9',50.5,42.5);L.spot('spot10',44,20);
- L.mobs=[{k:'chair',x:20.5,z:38.5},{k:'chair',x:70.5,z:78.5}];L.menu=[23,1.6,38.5,18.5,1.1,32];return L}
+// ---------- Liminal Home, rebuilt from the recording: one big beige house that keeps going ----------
+// Round trip: elevator, blue couch room, lamp room, sunken living room, landing, basement, attic, narrow halls, long room, back.
+function buildHome(){const L=newLevel(96,90,{name:'Liminal Home',fog:[.02,.018,.014],dens:.017,amb:[.034,.03,.024]}),s=STY,W=[1,.88,.66],O=[1,.56,.26],wood=[.32,.18,.09],trim=[.78,.75,.66],lea=[.13,.062,.038];lift(L,2,38,1);
+ s.beige=sty([.7,.64,.5],M.plaster,[.5,.41,.29],M.carpet,[.6,.55,.44],M.plain);s.teal=sty([.17,.3,.32],M.plaster,[.42,.34,.24],M.carpet,[.5,.45,.36],M.plain);s.greyh=sty([.46,.42,.36],M.plaster,[.4,.33,.25],M.carpet,[.42,.38,.32],M.plain);s.yard=sty([.09,.16,.18],M.sky,[.07,.13,.07],M.grass,[.03,.07,.09],M.plain);
+ const b=s.beige,g=s.greyh,C=(x0,z0,x1,z1,st,f,h)=>L.carve(x0,z0,x1,z1,st,f,f+h),
+  down=(x,z,c,I=.8,r=9,col=W)=>{L.lights.push({x,z,col,I,r});L.add(G.cyl,mul(T(x,c-.02,z),S(.34,.04,.34)),[1,.93,.78],M.glow);L.glow(x,c-.12,z,col,.9,-1)},
+  lamp=(x,z,y,I=1.1,r=8)=>{L.add(G.cyl,mul(T(x,y+.03,z),S(.36,.06,.36)),[.05,.04,.04]);L.add(G.cyl,mul(T(x,y+.75,z),S(.04,1.5,.04)),[.05,.04,.04]);L.add(G.cyl,mul(T(x,y+1.62,z),S(.4,.38,.4)),[1,.62,.3],M.glow);L.glow(x,y+1.62,z,O,2.2,-1);L.lights.push({x,z,col:O,I,r});L.solid(x-.15,z-.15,x+.15,z+.15,y,y+1.7)},
+  fan=(x,y,z,a=.4)=>{const k=[.11,.08,.06];L.add(G.cyl,mul(T(x,y-.2,z),S(.06,.4,.06)),k);L.add(G.cyl,mul(T(x,y-.45,z),S(.3,.16,.3)),k);for(let q=0;q<5;q++)L.add(G.box,mul(mul(T(x,y-.42,z),RY(a+q*1.2566)),mul(T(.72,0,0),mul(RX(.15),S(1.05,.02,.2)))),k)},
+  // couch, thrown at any angle
+  couch=(x,y,z,ry,rx,rz,w=2.1,c=lea)=>{const m=mul(mul(T(x,y,z),mul(RY(ry),RX(rx))),RZ(rz)),B=(a,h,d,p,q,t,k)=>L.add(G.box,mul(m,mul(T(a,h,d),S(p,q,t))),k);B(0,.25,0,w,.34,.92,c);B(0,.62,-.36,w,.6,.24,c);for(const q of[-1,1]){B(q*(w/2-.12),.42,0,.26,.5,.94,c.map(v=>v*.8));B(q*w*.2,.47,.06,w*.37,.14,.72,c.map(v=>v*1.35));B(q*w*.2,.72,-.24,w*.37,.42,.14,c.map(v=>v*1.25))}},
+  chairy=(x,y,z,d,c=[.23,.115,.055])=>{prop.sofa(L,x,y,z,d,c,1.25);const q=prop.grp(L,x,y,z,d);q(0,.86,-.3,.95,.22,.3,c.map(v=>v*1.1))},
+  // white-topped half wall with a wooden cap
+  half=(x0,z0,x1,z1,y,h=.95)=>{const ax=Math.abs(x1-x0)>Math.abs(z1-z0),l=ax?x1-x0:z1-z0,x=(x0+x1)/2,z=(z0+z1)/2;L.box(x,y+h/2,z,ax?l:.2,h,ax?.2:l,b.w,M.plaster);L.box(x,y+h+.035,z,ax?l+.08:.34,.07,ax?.34:l+.08,wood,M.wood);L.solid(ax?x0:x-.14,ax?z-.14:z0,ax?x1:x+.14,ax?z+.14:z1,y,y+h+.07)},
+  post=(x,z,y,h)=>{L.box(x,y+h/2,z,.16,h,.16,trim);L.solid(x-.09,z-.09,x+.09,z+.09,y,y+h)},
+  vent=(x,y,z,ax)=>{for(const q of[-.11,.11])ax==='x'?L.box(x,y,z+q,.03,.26,.19,[.07,.06,.05]):L.box(x+q,y,z,.19,.26,.03,[.07,.06,.05])},
+  // smooth sloped ceiling under the flat one: low at the two sides, high along the middle. Runs along x
+  gable=(x0,z0,x1,z1,lo,hi,col,end=1)=>{const zm=(z0+z1)/2,d=zm-z0,a=Math.atan2(hi-lo,d),l=Math.hypot(d,hi-lo)+.1;for(const q of[-1,1])L.box((x0+x1)/2,(lo+hi)/2+.05,zm+q*d/2,x1-x0,.1,l,col,M.plaster,0,0,q*a)};
+ // ----- the blue couch room -----
+ C(8,34,10,48,b,0,3.4);C(10,34,24,48,s.teal,-.35,3.75);const R=rng(41);
+ for(const[x,y,z,a,p,q]of[[13,-.35,38,.4,0,0],[15.4,-.35,37.2,2.2,0,0],[17.8,-.35,38.6,-.6,0,0],[14,-.35,40.6,1.5,0,0],[16.6,-.35,41.2,.2,0,0],[19,-.35,41,2.8,0,0],[13.6,-.35,43.6,-.4,0,0],[16.2,-.35,44.2,1.1,0,0],[14.6,.45,39.2,.9,.35,.2],[17,.5,39.8,-1,.3,-.3],[15.4,.5,42.4,2.6,-.4,.25],[18,.45,42.4,.5,.2,.45],[15.9,1.25,40.8,.3,.5,.35],[17.2,1.2,41.6,2,-.6,.2],[14.2,1.1,41.4,-.8,.2,.7],[18.6,1.35,40.2,-.4,.7,-.5],[13.2,.5,42.2,.6,-.5,-.3],[16.4,1.95,40.6,1.7,.3,.4],[19.4,.4,39.6,2.2,.5,.1],[13.4,.45,38,-1.9,.4,.3],[19.6,-.2,38.4,1.2,1.35,0],[12.2,-.2,41.8,.1,-1.3,.2]])couch(x,y,z,a,p,q,1.7+R()*.6,q?lea:lea.map(v=>v*(.7+R()*.5)));
+ L.solid(12,36.6,20.4,45.2,-.35,1.6);lamp(12.2,46.6,-.35,.75,6);lamp(22.6,41.4,-.35,1.15,8);for(const x of[12.5,15.5,18.5])prop.win(L,x,1.95,34.06,'z',1.7,1.1);L.lights.push({x:15.5,z:35.4,col:[.4,.75,.85],I:.32,r:7});
+ for(const x of[10.1,23.9])L.box(x,1.5,34.1,.24,3.8,.24,trim);
+ // ----- the lamp room -----
+ C(24,42,25,45,b,-.35,3);arch(L,'x',24,42,45,2.65,b.w,M.plaster);C(25,36,38,50,b,-.35,3.5);C(34,36,38,50,b,0,3.15);C(25,36,34,38,b,0,3.15);for(const[x,z,w,d]of[[33.94,44,.1,12.1],[29.5,38.06,9,.1]])L.box(x,-.15,z,w,.4,d,trim);
+ lamp(26.2,46.8,-.35,.7,7);couch(31.6,-.35,47.8,2.7,0,0,1.8,[.12,.15,.24]);
+ // ----- the sunken living room -----
+ C(30,34,33,36,b,0,2.9);arch(L,'z',35,30,33,2.9,b.w,M.plaster);C(26,14,54,34,b,0,4.5);C(26,14,30,34,b,.35,4.15);C(26,30,36,34,b,0,4.5);C(38,21,46,29,b,-.7,5.2);
+ for(const[x,z,w,d]of[[42,20.95,8.3,.12],[42,29.05,8.3,.12],[37.95,25,.12,8.3],[46.05,25,.12,8.3]])L.box(x,.025,z,w,.07,d,[.86,.83,.74]);L.box(30.04,.17,22,.1,.38,16,trim);L.carve(41,29,43,30,b,-.35,4.5);
+ couch(44.4,-.7,24,-1.571,0,0,2.7,[.27,.1,.05]);L.solid(43.8,22.6,45,25.4,-.7,.1);couch(40.6,-.7,22,0,0,0,2.3,[.25,.09,.045]);L.solid(39.4,21.4,41.8,22.6,-.7,.1);
+ // corner fireplace, turned 45 degrees
+ {const m=mul(T(51.4,0,16.4),RY(-.785)),st=[.5,.44,.35],B=(x,y,z,w,h,d,c,mt)=>L.add(G.box,mul(m,mul(T(x,y,z),S(w,h,d))),c,mt);for(let k=0;k<5;k++)for(const q of[-1,1])B(q*1.12,.42+k*.31,0,.52,.295,.62+(k%2)*.03,st.map(v=>v*(.92+.1*((k+q)%2))),M.concrete);for(let k=0;k<3;k++)B((k-1)*.93,2,0,.92,.4,.68,st.map(v=>v*(.94+.05*k)),M.concrete);B(0,2.27,.04,3.05,.12,.86,st.map(v=>v*1.1),M.concrete);B(0,3.4,-.12,1.5,2.2,.56,[.27,.23,.18],M.concrete);B(0,.13,.42,3.4,.26,1.3,st,M.concrete);B(0,1.05,-.2,1.75,1.6,.2,[.012,.014,.011]);for(let k=0;k<7;k++)B(-.82+k*.1,1.05,.28,.022,1.55,.022,[.03,.03,.03],M.metal);
+  for(let k=0;k<26;k++)L.add(G.sphere,mul(m,mul(T((R()-.5)*1.6,.32+R()*.5,-.08),S(.24,.2,.16))),[.02,.045+R()*.03,.018]);B(-2.6,2.2,-1.1,2.3,4.6,.3,b.w,M.plaster);B(2.6,2.2,-1.1,2.3,4.6,.3,b.w,M.plaster)}L.solid(49.7,14,54,17.6,0,4);L.solid(52,17,54,18.4,0,4);
+ down(48,20.5,4.5,.85,10);down(36,18,4.5,.95,12);down(47,31,4.5,.85,11);down(33,27,4.5,.75,10);L.lights.push({x:31,z:16.5,col:[.5,.75,.8],I:.3,r:6});L.box(28.4,1.95,14,.1,.1,.1,trim);
+ // glass door to the back yard
+ C(28,12,33,14,b,.35,2.6);for(const x of[28.06,30.4,32.94])L.box(x,1.65,12.6,.1,2.6,.12,[.74,.68,.54],M.wood);L.box(30.5,2.92,12.6,5,.1,.12,[.74,.68,.54],M.wood);{const x=31.7;L.box(x,1.65,12.75,2.4,2.5,.03,[.2,.36,.38]);L.solid(30.4,12.55,33,12.9,.3,3)}
+ L.carve(12,2,90,12,s.yard,.3,14);for(const x of[20,36,54,72,86])L.lights.push({x,z:7,col:[.32,.62,.7],I:.5,r:13});prop.fence(L,12.4,2.7,89.6,2.7,[.6,.62,.56],.3);for(const[x,z]of[[16,5],[46,4.6],[66,6],[82,4.8]])prop.tree(L,x,z,.3,4+x%3,0);prop.chair(L,35.5,.3,8.6,1,[.1,.09,.08]);prop.chair(L,37.4,.3,8.8,3,[.1,.09,.08]);prop.table(L,36.4,.3,7.4,.8,.8,[.12,.1,.09]);
+ for(const q of[-1,1])L.box(24+q*.75,1.55,6,.16,2.5,.16,[.5,.05,.05],M.wood);L.box(24,2.8,6,1.9,.16,.2,[.5,.05,.05],M.wood);prop.string(L,23.1,3.05,6,24.9,3.05,6);prop.wreath(L,24,2.4,5.9,'z');L.lights.push({x:24,z:6.4,col:[1,.15,.08],I:.9,r:5});
+ L.portals=[{x:24,z:6.2,t:'Go to Festive Rooms',to:'lobby',at:[65.4,176,-Math.PI/2]}];
+ // ----- up the steps to the landing -----
+ C(54,20,55,24,b,.3,3.4);arch(L,'x',54,20,24,3.7,b.w,M.plaster);for(let k=0;k<4;k++)C(55+k,20,56+k,24,b,.6+k*.3,4.6-k*.3);C(59,20,64,24,b,1.8,3.2);for(const q of[-1,1])L.box(57,2,22+q*1.88,4.4,.07,.07,[.2,.13,.08],M.wood,0,.29);
+ down(57.5,22,5,.7,7);down(61.5,22,5,.7,7);C(64,14,86,32,b,1.8,3.4);C(64,26,86,32,b,1.5,3.7);C(80,14,86,26,b,2.1,3.1);arch(L,'x',63,20,24,5,b.w,M.plaster);
+ half(66,25.9,70,25.9,1.5,1.25);half(73,25.9,79.9,25.9,1.5,1.25);half(80,14,80,18.4,1.8,1.25);half(80,21,80,25.9,1.8,1.25);for(const[x,z,y]of[[70.2,25.9,1.5],[72.8,25.9,1.5],[80,18.6,1.8],[80,20.8,1.8]])post(x,z,y,3.7);
+ couch(67.4,1.8,18,.7,1.2,.1,1.2,[.17,.08,.045]);L.solid(66.8,17.3,68.1,18.7,1.8,2.7);couch(77.6,1.5,30.6,-2.4,0,0,1.3,[.17,.08,.045]);L.solid(77,30,78.3,31.3,1.5,2.3);fan(73,5.2,19.5);down(68,29,5.2,.75,10);down(76.5,20,5.2,.55,10);down(83,20,5.2,.8,9);prop.door(L,70,1.8,14.07,'z',trim);prop.win(L,85.94,3.4,20,'x',1.2,1.7);
+ // ----- corridor down to the basement -----
+ C(71,32,74,34,b,1.5,2.7);for(let k=0;k<5;k++)C(71,34+k,74,35+k,b,1.2-k*.3,2.8+k*.1);C(71,39,74,45,b,0,2.7);down(72.5,33,4.2,.7,8);down(72.5,42,2.7,.6,7);L.box(71.07,2.2,36,.06,.07,5.6,wood,M.wood,0,0,.29);
+ C(56,45,90,62,b,0,3);C(62,45,70,48,b,0,2.6);L.fill(66,53,71,54);L.fill(81,45,82,51);L.fill(81,55,82,62);L.fill(66,54,67,57);for(const z of[49.5,57])L.box(73,2.84,z,34,.32,.5,b.w,M.plaster);
+ L.lights.push({x:60.4,z:54,col:[.3,.42,1],I:1.05,r:8},{x:64,z:51,col:[.3,.42,1],I:.4,r:6});L.box(57.5,3.02,54,1.4,.05,.3,[.35,.45,1],M.glow);for(const[x,z,I]of[[75.5,59.5,.9],[75.5,48,.75],[85.5,53,1.05],[86,59,.8],[68,60,.55]])down(x,z,3,I,9,x>80?[1,.93,.74]:W);
+ vent(89.94,2.4,50,'x');vent(89.94,.45,51,'x');vent(84,2.4,61.94,'z');vent(83.4,.45,61.94,'z');couch(88.6,0,56,-1.571,0,0,2,[.13,.08,.05]);L.solid(88,55,89.6,57,0,.8);
+ // cupboards along the north wall
+ for(let k=0;k<4;k++){L.box(57.2+k*1.02,1.25,45.05,.98,2.4,.08,[.74,.7,.58]);L.box(57.55+k*1.02+(k%2?-.62:0)+.05,1.2,45.13,.03,.5,.04,[.5,.4,.2],M.metal)}
+ // ----- stairs up between two white doors -----
+ for(let k=0;k<9;k++)C(74,62+k,77,63+k,g,.32*(k+1),k<8?3.4:3);prop.door(L,72.4,0,61.93,'z',trim);prop.door(L,78.8,0,61.93,'z',trim);const oak=[.42,.2,.08];
+ for(const x of[74.08,76.92]){L.box(x,.6,61.7,.16,1.2,.16,oak,M.wood);L.box(x,1.24,61.7,.2,.08,.2,oak,M.wood);L.box(x,1.02,61,.09,.09,1.4,oak,M.wood);for(let k=0;k<4;k++)L.box(x,.5,60.5+k*.32,.05,1,.05,trim);L.box(x,.5,60.35,.14,1.05,.14,oak,M.wood);L.solid(x-.08,60.3,x+.08,61.8,0,1.1);L.box(x+(x<75.5?.04:-.04),2.45,66.3,.07,.08,9.4,oak,M.wood,0,0,-.31)}
+ // ----- the attic -----
+ C(68,71,83,83,b,2.88,3.7);L.carve(74,70,77,71,b,2.88,6.3);gable(68,71,83,83,4.75,6.55,b.w);half(73.6,71.3,73.6,73.4,2.88,.95);half(77.4,71.3,77.4,73.4,2.88,.95);fan(75.5,6.4,78.4);down(79.5,77,6.25,.75,9);L.lights.push({x:71,z:75,col:W,I:.4,r:7});prop.win(L,82.94,4.2,77,'x',1.3,1.2);prop.gift(L,81.9,2.88,81.6,.5,[.3,.2,.1],[.5,.4,.25]);prop.gift(L,81.2,2.88,82.2,.36,[.32,.22,.12],[.5,.4,.25]);
+ // ----- narrow halls behind the attic -----
+ C(67,76,68,78,g,2.88,2.15);C(42,76,67,78,g,2.88,2.5);for(const x of[64,52,44])down(x,77,5.38,.42,6,[1,.86,.7]);C(54,71,60,76,s.teal,2.88,2.6);prop.win(L,57,4.5,71.06,'z',1.8,1.3);L.lights.push({x:57,z:72.2,col:[.4,.75,.8],I:.5,r:6});C(48,78,50,86,g,2.88,2.5);down(49,84,5.38,.5,6);prop.door(L,49,2.88,85.93,'z',trim);for(const x of[62,46.5])prop.door(L,x,2.88,77.93,'z',[.5,.47,.4]);
+ // ----- the long room -----
+ C(40,76,42,78,b,2.88,2.4);arch(L,'x',41,76,78,5.28,g.w,M.plaster);C(8,72,40,82,b,2.55,3.4);for(const z of[72.12,81.88])L.box(24,5.8,z,32,.18,.24,b.w.map(v=>v*1.08),M.plaster);for(const z of[74.6,79.4])L.box(24,5.86,z,32,.14,.22,b.w,M.plaster);
+ chairy(28,2.55,80.4,2);chairy(18.5,2.55,80.6,2);chairy(33.6,2.55,73.4,0);prop.table(L,22.6,2.55,74,.8,.6,wood);fan(31,5.95,77);fan(20,5.95,77,.9);for(const[x,I]of[[35,.65],[25.5,.95],[15,.8]])down(x,77,5.95,I,10,[1,.88,.58]);prop.door(L,30,2.55,81.93,'z',trim);prop.door(L,8.07,2.55,77,'x',trim);C(39,73,40,74,b,3.4,1.2);
+ // ----- and down again to the couches -----
+ C(20,71,23,72,b,2.55,2.6);C(20,59,23,71,g,2.55,2.5);for(let k=0;k<8;k++)C(20,51+k,23,52+k,g,2.4-(7-k)*.3,2.8);C(20,49,23,51,g,0,2.7);C(20,48,23,49,g,-.35,2.8);arch(L,'z',48,20,23,2.45,b.w,M.plaster);down(21.5,66,5.05,.5,7);down(21.5,55,4.3,.5,7);
+ // ----- vaulted room west of the basement -----
+ C(55,52,56,55,b,0,2.6);arch(L,'x',55,52,55,2.6,b.w,M.plaster);for(const z of[49.4,57])L.carve(55,z|0,56,(z|0)+1,b,.9,2.3);C(40,46,55,61,b,0,5.9);gable(40,46,55,61,3.1,5.8,b.w);fan(48,5.75,53.5);lamp(42.4,57.6,0,1.25,10);chairy(42.6,0,55.9,1,[.16,.08,.05]);down(51,48.5,3.55,.55,9);prop.door(L,48,0,46.07,'z',trim);
+ C(39,51,40,54,b,0,2.8);arch(L,'x',39,51,54,2.8,b.w,M.plaster);C(30,51,39,54,b,0,2.9);C(35,50,38,51,b,0,2.7);down(34.5,52.5,2.9,.5,7);prop.pic(L,31,1.6,53.94,'z',[.24,.18,.1]);
+ // white skirting boards along every wall, and a white edge on every step up
+ const inner=new Set([b,s.teal,g]);for(const ax of[0,1])for(const q of[-1,1])for(let a=0;a<(ax?L.W:L.H);a++){let st=-1,y=0;for(let k=0;k<=(ax?L.H:L.W);k++){const x=ax?a:k,z=ax?k:a,i=z*L.W+x,j=ax?i+q:i+q*L.W,on=k<(ax?L.H:L.W)&&inner.has(L.s[i])&&!L.s[j];if(on&&st>=0&&L.f[i]===y)continue;if(st>=0){const m=(st+k)/2,l=k-st,p=a+(q>0?.97:.03);ax?L.box(p,y+.08,m,.05,.16,l,trim):L.box(m,y+.08,p,l,.16,.05,trim);st=-1}if(on){st=k;y=L.f[i]}}}
+ L.items.push({id:'gift5',x:81.6,y:2.88,z:80},{id:'gift6',x:78,y:.3,z:8});L.subject('living',42,.6,25,18);L.subject('stairs2',75.5,2,65,15);L.subject('porch',16,1,41,14);L.spot('spot9',48.4,19.4);L.spot('spot10',13,77);
+ L.mobs=[{k:'chair',x:84.5,z:47.5},{k:'chair',x:36.5,z:73.5}];L.menu=[34,1.75,31.5,48,1.3,18];return L}
 
 // ---------- Liminal Hotel ----------
 function buildHotel(){const L=newLevel(124,92,{name:'Liminal Hotel',fog:[.035,.014,.009],dens:.027,amb:[.032,.019,.012]}),s=STY,W=[1,.68,.36];lift(L,2,40,1);

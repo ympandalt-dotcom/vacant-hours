@@ -89,8 +89,8 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  gift2:['Festive','Golden gift','Lobby, far north east'],
  gift3:['Festive','Golden gift','Poolrooms, on the slide deck'],
  gift4:['Festive','Golden gift','Poolrooms, end of the tiled maze'],
- gift5:['Festive','Golden gift','Liminal Home, the last house'],
- gift6:['Festive','Golden gift','Liminal Home, front garden'],
+ gift5:['Festive','Golden gift','Liminal Home, the attic'],
+ gift6:['Festive','Golden gift','Liminal Home, back yard'],
  gift7:['Festive','Golden gift','Liminal Hotel, by a red sign'],
  gift8:['Festive','Golden gift','Liminal Hotel, the ballroom'],
  gift9:['Festive','Golden gift','Pipedreams, far corner'],
@@ -116,9 +116,9 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  chairs:['Places','Circle of chairs','Lobby, wood hall'],
  slides:['Places','Tangle of slides','Poolrooms, slide hall'],
  flood:['Places','Tree in the flood','Poolrooms, flooded pillars'],
- living:['Places','Somebody\'s living room','Liminal Home'],
- stairs2:['Places','Stairs to a shut door','Liminal Home, middle house'],
- porch:['Places','The porch','Liminal Home, front garden'],
+ living:['Places','Sunken living room','Liminal Home'],
+ stairs2:['Places','Stairs between two doors','Liminal Home, basement'],
+ porch:['Places','Pile of couches','Liminal Home, blue room'],
  desk:['Places','Front desk','Liminal Hotel'],
  corridor:['Places','The long corridor','Liminal Hotel'],
  ballroom:['Places','Ballroom','Liminal Hotel'],
@@ -144,8 +144,8 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot6:['Photo spots','Under the arch lights','Christmas Square'],
  spot7:['Photo spots','Facing the window','Lobby, far east'],
  spot8:['Photo spots','Slide deck','Poolrooms'],
- spot9:['Photo spots','Middle hallway','Liminal Home'],
- spot10:['Photo spots','Garden path','Liminal Home'],
+ spot9:['Photo spots','By the fireplace','Liminal Home'],
+ spot10:['Photo spots','The long room','Liminal Home'],
  spot11:['Photo spots','Corridor crossing','Liminal Hotel'],
  spot12:['Photo spots','Between the boilers','Pipedreams'],
  spot13:['Photo spots','Food court','Dead Mall'],
@@ -317,7 +317,7 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
 const net={on:false,room:null,rs:null,code:'',status:'',peers:new Map(),t:0,seq:0,joined:Date.now(),chat:null,door:null,err:false};
 // Inside Claude the game uses Claude's own rooms. On the website it uses online.js
 const WEB=!window.claude,INVITED=WEB&&(/^#([A-Z2-9]{5})$/.exec(location.hash.toUpperCase())||[])[1]||'';
-let invite=INVITED;if(invite)setTimeout(()=>{$('m-play').textContent='Join your friends'});
+let invite=INVITED;if(WEB)setTimeout(()=>{if(!net.code&&!solo&&!document.hidden)connect(invite||'public')},900);if(invite)setTimeout(()=>{$('m-play').textContent='Join your friends'});
 const roomReady=(async()=>{if(WEB)return window.isSecureContext&&crypto.subtle?online:null;try{return window.claude.use?await window.claude.use('room'):null}catch(e){return null}})();
 // Strangers on the website's public server can only send these. Typing is for private rooms
 const QUICK=['Hi!','Follow me','Over here','Wait for me','Run!','Monster!','Don\'t look away','Hide','Which way?','Good game'],quick=()=>WEB&&net.code==='public';
@@ -333,7 +333,7 @@ function drop(t){if(!net.on)return;const back=WEB&&net.code;if(back)retry(back,7
 function leaveRoom(){net.try=(net.try||0)+1;const g=net.rs;net.on=false;net.rs=null;net.peers.clear();net.code='';net.status='';if(g)g.leave().catch(()=>{});badge()}
 function onPeers(c){const live=new Set();for(const q of c.peers){if(q.kind!=='viewer')continue;if(q.sameTab){net.id=q.peer;continue}live.add(q.peer);const d=q.presence||{};let p=net.peers.get(q.peer);if(d.v!==3)continue;
   if(!p){p={id:q.peer,ok:false,x:+d.x||0,y:+d.y||0,z:+d.z||0,face:0,walk:0};net.peers.set(q.peer,p)}if(p.raw===d)continue;const first=!p.ok;p.raw=d;p.at=time;p.ok=true;p.n=clean(d.n,16)||'Player';p.s=Object.hasOwn(COATS,d.s)?d.s:'green';p.l=typeof d.l==='string'&&Object.hasOwn(build,d.l)?d.l:'';p.j=+d.j||0;p.z=d.z?1:0;p.calm=d.q?1:0;p.safe=d.f?1:0;
-  p.X=N(d.x,-5,400);p.Y=N(d.y,-12,40);p.Z=N(d.zz,-5,400);p.a=N(d.a,-1e5,1e5);p.p=N(d.p,-1.6,1.6);p.F=N(d.fc,-1e5,1e5);p.sp=N(d.sp,0,9);p.h=N(d.h,.9,1.8)||1.7;p.t=N(d.t,0,3);p.o=d.o?1:0;p.wet=d.w?1:0;p.ground=!d.g;p.tk=+d.tk||0;p.wh=+d.wh||0;p.stun=Array.isArray(d.st)?[+d.st[0]||0,d.st[1]|0]:null;
+  {const X=N(d.x,-5,400),Z=N(d.zz,-5,400),g=clamp(time-(p.mt2??time),.03,.4),far=Math.hypot(X-p.X,Z-p.Z)>5,k=.6;p.vx=first||far?0:lerp(p.vx||0,clamp((X-p.X)/g,-8,8),k);p.vz=first||far?0:lerp(p.vz||0,clamp((Z-p.Z)/g,-8,8),k);p.X=X;p.Z=Z;p.mt2=time}p.Y=N(d.y,-12,40);if(!d.sp)p.vx=p.vz=0;p.a=N(d.a,-1e5,1e5);p.p=N(d.p,-1.6,1.6);p.F=N(d.fc,-1e5,1e5);p.sp=N(d.sp,0,9);p.h=N(d.h,.9,1.8)||1.7;p.t=N(d.t,0,3);p.o=d.o?1:0;p.wet=d.w?1:0;p.ground=!d.g;p.tk=+d.tk||0;p.wh=+d.wh||0;p.stun=Array.isArray(d.st)?[+d.st[0]||0,d.st[1]|0]:null;
   const em=EMOTES.includes(d.e)?d.e:null;if(em!==p.emote){p.emote=em;p.et=time}
   if(first||Math.hypot(p.X-p.x,p.Z-p.z)>6||p.lv!==p.l){p.x=p.X;p.y=p.Y;p.z3=p.Z;p.z0=p.Z;p.zz=p.Z;p.face=p.F}p.lv=p.l;if(first)feed(`${p.n} joined`);
   if(Array.isArray(d.c)&&+d.c[0]!==p.cs){if(!first&&(!quick()||QUICK.includes(d.c[1])))feed(clean(d.c[1],80),p.n);p.cs=+d.c[0]}
@@ -348,7 +348,7 @@ function push(force){if(!net.on)return;const host=isHost();const d={v:3,n:sv.nam
 function pull(dt){const h=others().filter(p=>p.l===L.key&&!p.z&&!p.calm).sort((a,b)=>a.j-b.j||(a.id<b.id?-1:1))[0];if(!h||!h.m)return;h.m.slice(0,mobs.length).forEach((a,i)=>{if(!Array.isArray(a))return;const e=mobs[i],k=Math.min(1,dt*11),x=N(a[0],0,L.W-1),z=N(a[2],0,L.H-1),far=Math.hypot(x-e.x,z-e.z)>5;e.x=far?x:lerp(e.x,x,k);e.z=far?z:lerp(e.z,z,k);e.y=lerp(e.y,N(a[1],-10,40),k);e.yaw+=wrap(N(a[3],-1e5,1e5)-e.yaw)*k;e.hot=a[4]?1:0;const w=N(a[5],0,1000);e.walk=Math.abs(w-e.walk)>20?w:lerp(e.walk,w,k);e.st=a[6]|0;e.stun=N(a[7],0,20);e.tgt=a[8]||null;e.left=N(a[9],0,60);e.tx=N(a[10],0,L.W-1);e.tz=N(a[11],0,L.H-1);e.no=+a[12]||0;e.chase=a[13]?1:0});
  const have=new Map(shots.map(s=>[s.n,s]));for(const s of h.shots){if(!Array.isArray(s)||have.has(+s[6])||shotOld.has(+s[6]))continue;shotOld.add(+s[6]);shots.push({x:N(s[0],0,200),y:N(s[1],-5,40),z:N(s[2],0,200),vx:N(s[3],-15,15),vy:N(s[4],-15,15),vz:N(s[5],-15,15),t:0,n:+s[6]})}for(const s of shots){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt}shots=shots.filter(s=>{const c=cell(s.x,s.z);return s.t<3&&c>=0&&s.y>L.f[c]&&s.y<L.c[c]})}
 const shotOld=new Set();
-function netTick(dt){if(!net.on)return;net.t-=dt;if(net.t<0){net.t=.085;push()}for(const p of net.peers.values()){if(!p.ok)continue;const k=Math.min(1,dt*12),ox=p.x,oz=p.zz;p.x=lerp(p.x,p.X,k);p.y=lerp(p.y,p.Y,k);p.zz=lerp(p.zz,p.Z,k);p.face+=wrap(p.F-p.face)*k;p.walk+=Math.min(9,Math.hypot(p.x-ox,p.zz-oz)/Math.max(dt,.001))*dt*2;p.pitch=p.p}}
+function netTick(dt){if(!net.on)return;net.t-=dt;if(net.t<0){net.t=WEB?(mode==='menu'?.5:.045):.085;push()}for(const p of net.peers.values()){if(!p.ok)continue;const k=Math.min(1,dt*15),ox=p.x,oz=p.zz,a=Math.min(.3,time-(p.mt2??time)+.06);let tx=p.X+(p.vx||0)*a,tz=p.Z+(p.vz||0)*a;if(p.l===L.key&&!L.open(tx,tz)){tx=p.X;tz=p.Z}p.x=lerp(p.x,tx,k);p.y=lerp(p.y,p.Y,k);p.zz=lerp(p.zz,tz,k);p.face+=wrap(p.F-p.face)*k;p.walk+=Math.min(9,Math.hypot(p.x-ox,p.zz-oz)/Math.max(dt,.001))*dt*2;p.pitch=p.p}}
 const LINES=[];function feed(t,who){LINES.push({t,who,at:Date.now()});if(LINES.length>40)LINES.shift();const f=$('feed'),e=document.createElement('p');if(who){const b=document.createElement('b');b.textContent=who+': ';e.append(b)}e.append(t);f.append(e);while(f.children.length>5)f.firstChild.remove();setTimeout(()=>e.remove(),who?12000:6000)}
 function badge(){const n=others().length+1,b=$('srv');b.textContent=net.on?`${net.code==='public'?'Public server':'Room '+net.code}, ${n} ${n===1?'player':'players'}`:net.status||'Playing alone';const sig=b.textContent+net.code+others().map(p=>p.id+p.n+p.l).join();if(sig!==net.sig){net.sig=sig;if(mode==='panel'&&draw.v==='mp'&&!/INPUT/.test(document.activeElement.tagName))draw('mp')}}
 function sendChat(t){t=clean(t,80).trim();if(!t||quick()&&!QUICK.includes(t))return;net.chat=[++net.seq,t];feed(t,sv.name);push()}
