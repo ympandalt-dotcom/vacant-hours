@@ -1,0 +1,455 @@
+// ---------- World data. Each cell has a floor height, a ceiling height and a style, so steps, pits,
+// pools, crawl holes and window gaps all come from the same grid. ----------
+const M={plain:0,plaster:1,carpet:2,ceil:3,asphalt:4,wood:5,tile:6,water:7,glow:8,tv:9,siding:10,concrete:12,metal:13};
+const STY={
+ hall:{w:[.80,.73,.38],wm:M.plaster,f:[.50,.41,.25],fm:M.carpet,c:[.62,.57,.38],cm:M.ceil},
+ wood:{w:[.78,.71,.47],wm:M.plaster,f:[.42,.25,.12],fm:M.wood,c:[.62,.57,.4],cm:M.ceil},
+ road:{w:[.30,.21,.17],wm:M.siding,f:[.36,.27,.21],fm:M.asphalt,c:[.012,.012,.014],cm:M.plain},
+ walk:{w:[.34,.24,.19],wm:M.siding,f:[.50,.40,.29],fm:M.concrete,c:[.012,.012,.014],cm:M.plain},
+ yard:{w:[.2,.15,.11],wm:M.siding,f:[.10,.13,.06],fm:M.carpet,c:[.012,.012,.014],cm:M.plain},
+ house:{w:[.55,.30,.26],wm:M.siding,f:[.14,.11,.1],fm:M.concrete,c:[.012,.012,.014],cm:M.plain,opaque:1},
+ house2:{w:[.62,.58,.48],wm:M.siding,f:[.14,.11,.1],fm:M.concrete,c:[.012,.012,.014],cm:M.plain,opaque:1},
+ garage:{w:[.62,.56,.42],wm:M.siding,f:[.42,.37,.3],fm:M.concrete,c:[.4,.36,.28],cm:M.plain},
+ park:{w:[.42,.34,.25],wm:M.concrete,f:[.33,.27,.21],fm:M.concrete,c:[.26,.21,.16],cm:M.concrete},
+ pit:{w:[.34,.31,.2],wm:M.plaster,f:[.02,.02,.02],fm:M.plain,c:[.4,.37,.25],cm:M.ceil},
+ lift:{w:[.17,.15,.16],wm:M.metal,f:[.72,.71,.64],fm:M.concrete,c:[.14,.13,.13],cm:M.plain},
+ pool:{w:[.60,.72,.60],wm:M.tile,f:[.62,.72,.62],fm:M.tile,c:[.36,.44,.38],cm:M.concrete},
+ warm:{w:[.74,.62,.46],wm:M.tile,f:[.72,.57,.42],fm:M.tile,c:[.4,.34,.26],cm:M.concrete},
+ wet:{w:[.42,.70,.60],wm:M.tile,f:[.34,.66,.58],fm:M.tile,c:[.36,.44,.38],cm:M.concrete,water:1}
+};
+function newLevel(W,H,o){
+ const n=W*H,L={W,H,f:new Float32Array(n),c:new Float32Array(n),s:new Array(n).fill(null),lights:[],boxes:[],glows:[],v:[],wv:[],subjects:[],items:[],spots:[],tvs:[],doors:[],mobs:[],...o};
+ L.i=(x,z)=>(z|0)*W+(x|0);
+ L.open=(x,z)=>x>=0&&z>=0&&x<W&&z<H&&L.s[L.i(x,z)]!==null;
+ L.carve=(x0,z0,x1,z1,s,f,c)=>{for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){const i=z*W+x;L.f[i]=f;L.c[i]=c;L.s[i]=s}};
+ L.fill=(x0,z0,x1,z1)=>{for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++)L.s[z*W+x]=null};
+ L.light=(x,z,col,I,r,kind,y)=>{
+  L.lights.push({x,z,col,I,r});const c=y??L.c[L.i(x,z)];
+  if(kind==='panel'){L.box(x,c-.04,z,1.5,.07,1.5,col.map(v=>v*1.1),M.glow);L.glow(x,c-.3,z,col,1.8,-1)}
+  if(kind==='tube'){L.box(x,c-.3,z,3.2,.1,.22,col.map(v=>v*1.15),M.glow);L.glow(x,c-.4,z,col,1.8,-1)}
+  if(kind==='bulb'){L.add(G.sphere,mul(T(x,c,z),S(.24,.24,.24)),col,M.glow);L.glow(x,c,z,col,1.7,-1)}};
+ L.glow=(x,y,z,col,size,ph)=>L.glows.push(x,y,z,ph??Math.random()*6.3,col[0],col[1],col[2],size);
+ L.add=(g,m,col,mat)=>{const v=L.v;for(let i=0;i<g.length;i+=8){const a=g[i],b=g[i+1],c=g[i+2],p=g[i+3],q=g[i+4],r=g[i+5];
+   let nx=m[0]*p+m[4]*q+m[8]*r,ny=m[1]*p+m[5]*q+m[9]*r,nz=m[2]*p+m[6]*q+m[10]*r;const l=Math.hypot(nx,ny,nz)||1;
+   v.push(m[0]*a+m[4]*b+m[8]*c+m[12],m[1]*a+m[5]*b+m[9]*c+m[13],m[2]*a+m[6]*b+m[10]*c+m[14],nx/l,ny/l,nz/l,col[0],col[1],col[2],mat||0,g[i+6],g[i+7])}};
+ // centred box; ry/rz tilt it
+ L.box=(x,y,z,w,h,d,col,mat,ry,rz,rx)=>L.add(G.box,mul(mul(mul(mul(T(x,y,z),RY(ry||0)),RZ(rz||0)),RX(rx||0)),S(w,h,d)),col,mat);
+ L.solid=(x0,z0,x1,z1,y0,y1)=>L.boxes.push({x0,z0,x1,z1,y0,y1});
+ L.sbox=(x,y,z,w,h,d,col,mat)=>{L.box(x,y+h/2,z,w,h,d,col,mat);L.solid(x-w/2,z-d/2,x+w/2,z+d/2,y,y+h)};
+ L.subject=(id,x,y,z,r)=>L.subjects.push({id,x,y,z,r:r||16});
+ L.spot=(id,x,z)=>{const y=L.f[L.i(x,z)];L.spots.push({id,x,z,y});for(let k=0;k<20;k++){const a=k/20*6.283;L.box(x+Math.cos(a)*.7,y+.02,z+Math.sin(a)*.7,.16,.03,.07,[.95,.95,.9],M.glow,-a+1.57)}};
+ return L}
+
+function quad(v,a,b,c,d,n,col,mat){for(const p of[a,b,c,a,c,d])v.push(p[0],p[1],p[2],n[0],n[1],n[2],col[0],col[1],col[2],mat,0,0)}
+function meshGrid(L){
+ const{W,H,f,c,s,v,wv}=L,at=(x,z)=>x<0||z<0||x>=W||z>=H?-1:(s[z*W+x]?z*W+x:-1);
+ for(let z=0;z<H;z++)for(let pass=0;pass<3;pass++){let x=0;while(x<W){const i=at(x,z);if(i<0||(pass===2&&!s[i].water)){x++;continue}
+   const h=pass===1?c[i]:pass===0?f[i]:0,st=s[i];let e=x+1;while(e<W){const j=at(e,z);if(j<0||s[j]!==st||(pass===1?c[j]:pass===0?f[j]:0)!==h)break;e++}
+   if(pass===0)quad(v,[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1],[0,1,0],st.f,st.fm);
+   else if(pass===1)quad(v,[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1],[0,-1,0],st.c,st.cm);
+   else quad(wv,[x,WATER,z],[e,WATER,z],[e,WATER,z+1],[x,WATER,z+1],[0,1,0],[.05,.42,.34],M.water);
+   x=e}}
+ const face=(i,j)=>{const o=[];if(i<0)return o;const st=s[i];
+   if(j<0)o.push([f[i],c[i],st]);else{if(f[j]>f[i])o.push([f[i],Math.min(f[j],c[i]),s[j].opaque?s[j]:st.bank||st]);if(c[j]<c[i])o.push([Math.max(c[j],f[i]),c[i],st])}return o};
+ const key=q=>q.map(e=>e[0]+','+e[1]+','+e[2].w).join('|');
+ for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=dx?W:H,B=dx?H:W;
+  for(let a=0;a<A;a++){let b=0;while(b<B){const g=k=>dx?face(at(a,k),at(a+dx,k)):face(at(k,a),at(k,a+dz)),q=g(b);if(!q.length){b++;continue}
+   const kk=key(q);let e=b+1;while(e<B&&key(g(e))===kk)e++;
+   const p=a+(dx+dz>0?1:0);for(const[y0,y1,st]of q){if(dx)quad(v,[p,y0,b],[p,y0,e],[p,y1,e],[p,y1,b],[-dx,0,0],st.w,st.wm);else quad(v,[b,y0,p],[e,y0,p],[e,y1,p],[b,y1,p],[0,0,-dz],st.w,st.wm)}
+   b=e}}}
+}
+const WATER=-.28;
+// Rounded tops for openings already carved in a wall. ax='x': wall runs along z and is crossed along x.
+function arch(L,ax,p,a0,a1,top,col,mat){const r=(a1-a0)/2,m=(a0+a1)/2,N=12,y=t=>top-r+Math.sqrt(Math.max(0,r*r-(t-m)**2)),P=(d,h,t)=>ax==='x'?[d,h,t]:[t,h,d],n=ax==='x'?[1,0,0]:[0,0,1];
+ for(let k=0;k<N;k++){const t0=a0+(a1-a0)*k/N,t1=a0+(a1-a0)*(k+1)/N,y0=y(t0),y1=y(t1);
+  for(const q of[0,1])quad(L.v,P(p+q,y0,t0),P(p+q,y1,t1),P(p+q,top,t1),P(p+q,top,t0),n.map(e=>q?e:-e),col,mat);
+  const u=(m-(t0+t1)/2)/r;quad(L.v,P(p,y0,t0),P(p,y1,t1),P(p+1,y1,t1),P(p+1,y0,t0),ax==='x'?[0,-.6,u]:[u,-.6,0],col,mat)}}
+
+// ---------- Props ----------
+const BULB=[[1,.1,.06],[.08,.9,.2],[1,.6,.12],[.15,.4,1]];
+const prop={
+ string(L,x0,y0,z0,x1,y1,z1,warm){const n=Math.max(4,Math.round(Math.hypot(x1-x0,z1-z0)*1.7));for(let k=0;k<=n;k++){const t=k/n,y=y0+(y1-y0)*t-Math.sin((t*Math.max(1,Math.round(n/9))%1)*Math.PI)*.28,c=warm?[1,.5,.14]:BULB[k%4];
+   L.box(x0+(x1-x0)*t,y,z0+(z1-z0)*t,.06,.09,.06,c,M.glow);L.glow(x0+(x1-x0)*t,y,z0+(z1-z0)*t,c,.34)}},
+ fence(L,x0,z0,x1,z1,col,y=0,h=1.1){const len=Math.hypot(x1-x0,z1-z0),n=Math.round(len/.3),ry=Math.atan2(-(z1-z0),x1-x0),mx=(x0+x1)/2,mz=(z0+z1)/2;
+   for(let k=0;k<=n;k++){const t=k/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;L.box(x,y+h*.45,z,.15,h*.9,.05,col,0,ry);L.box(x,y+h*.9,z,.106,.106,.05,col,0,ry,.785)}
+   for(const q of[.25,.7])L.box(mx,y+h*q,mz,len,.09,.09,col,0,ry);
+   L.solid(Math.min(x0,x1)-.08,Math.min(z0,z1)-.08,Math.max(x0,x1)+.08,Math.max(z0,z1)+.08,y,y+h+.5)},
+ tree(L,x,z,y,h,lit){L.add(G.cyl,mul(T(x,y+.25,z),S(.3,.5,.3)),[.2,.12,.06]);const n=9;
+   for(let k=0;k<n;k++){const t=k/n,r=(1-t)*h*.3+.12,yy=y+.4+t*(h-.6);L.add(G.cone,mul(mul(T(x,yy+h*.09,z),RY(k*.7)),S(r*2,h*.2,r*2)),[.05+.02*(k%2),.15+.03*(k%3),.07]);
+    for(let q=0;q<11;q++){const a=q/11*6.283+k,rr=r*(.96+.05*(q%3));L.box(x+Math.cos(a)*rr,yy+.03,z+Math.sin(a)*rr,.3,.07,.12,[.05,.17+.03*(q%2),.07],0,-a,-.3);
+     if(lit&&q%2===0){const c=BULB[[1,0,1,2,0,1][(q/2+k)%6]];L.glow(x+Math.cos(a)*rr*1.03,yy+.12,z+Math.sin(a)*rr*1.03,c,.4);L.box(x+Math.cos(a)*rr*1.02,yy+.12,z+Math.sin(a)*rr*1.02,.06,.06,.06,c,M.glow)}}}
+   if(lit){L.add(G.sphere,mul(T(x,y+h,z),S(.26,.26,.26)),[1,.85,.45],M.glow);L.glow(x,y+h,z,[1,.7,.3],1,-1)}
+   L.solid(x-h*.17,z-h*.17,x+h*.17,z+h*.17,y,y+h)},
+ cane(L,x,y,z,h,rz){const m0=mul(T(x,y,z),RZ(rz||0));for(let k=0;k<8;k++)L.add(G.cyl,mul(m0,mul(T(0,h*(k+.5)/8*.8,0),S(.12,h/9.6,.12))),k%2?[.75,.08,.08]:[.9,.88,.82]);
+   for(let k=0;k<6;k++){const a=(k+.5)/6*3.14,r=h*.14;L.add(G.sphere,mul(m0,mul(T(r-Math.cos(a)*r,h*.8+Math.sin(a)*r,0),S(.14,.14,.14))),k%2?[.75,.08,.08]:[.9,.88,.82])}},
+ sentry(L,x,z,y,ry){for(const p of SENTRY)L.add(G[p[0]],mul(mul(T(x,y,z),RY(ry)),p[1]),p[2],0);L.solid(x-.35,z-.35,x+.35,z+.35,y,y+2)},
+ wreath(L,x,y,z,ax){for(let k=0;k<14;k++){const a=k/14*6.283,u=Math.cos(a)*.42,w=Math.sin(a)*.42;L.add(G.sphere,mul(T(ax==='x'?x:x+u,y+w,ax==='x'?z+u:z),S(.24,.24,.24)),[.06,.2,.08]);if(k%3===0)L.glow(ax==='x'?x+.12:x+u,y+w,ax==='x'?z+u:z,[1,.25,.2],.25)}L.add(G.sphere,mul(T(x,y-.42,z),S(.24,.16,.24)),[.7,.08,.08])},
+ lamp(L,x,z,y){L.add(G.cyl,mul(T(x,y+.03,z),S(.4,.06,.4)),[.06,.05,.05]);L.add(G.cyl,mul(T(x,y+.85,z),S(.05,1.7,.05)),[.06,.05,.05]);L.add(G.cyl,mul(T(x,y+1.75,z),S(.42,.36,.42)),[1,.86,.62],M.glow);L.glow(x,y+1.75,z,[1,.8,.5],1.9,-1);L.lights.push({x,z,col:[1,.78,.48],I:1.15,r:9});L.solid(x-.2,z-.2,x+.2,z+.2,y,y+1.9)},
+ // CRT set. d: 0 faces +z, 1 +x, 2 -z, 3 -x
+ tv(L,x,y,z,d,sz=1){const m=mul(mul(T(x,y,z),RY(d*Math.PI/2)),S(sz,sz,sz)),b=(px,py,pz,w,h,dd,c)=>L.add(G.box,mul(m,mul(T(px,py,pz),S(w,h,dd))),c,0);
+   b(0,.42,0,1.12,.84,.5,[.09,.085,.08]);b(0,.42,-.36,.8,.6,.3,[.07,.065,.06]);b(0,.06,.26,1.0,.06,.02,[.15,.14,.13]);
+   for(const q of[-1,1])L.add(G.cyl,mul(m,mul(mul(T(q*.16,1.06,-.1),RZ(-q*.5)),S(.02,.5,.02))),[.4,.4,.4]);
+   L.add(G.screen,mul(m,mul(T(0,.46,.257),S(.96,.66,1))),[1,1,1],M.tv);
+   const dx=[0,1,0,-1][d],dz=[1,0,-1,0][d],w=.56*sz;L.solid(x-w,z-w,x+w,z+w,y,y+.85*sz);
+   L.tvs.push({x:x+dx*.3,y:y+.46*sz,z:z+dz*.3,dx,dz});L.lights.push({x:x+dx*.8,z:z+dz*.8,col:[.08,.14,1],I:sz>1.25?1.4:sz>1?.65:.24,r:7});L.glow(x+dx*.45,y+.46*sz,z+dz*.45,[.03,.06,.7],2.3,-1)},
+ shelf(L,x,z0,z1,y0,y1){const n=Math.round((y1-y0)/1.35),d=1.1,wood=[.58,.52,.36];
+   for(let k=0;k<=n;k++)L.box(x,y0+k*1.35,(z0+z1)/2,d,.09,z1-z0,wood,M.wood);
+   for(let z=z0;z<=z1;z+=2)L.box(x,(y0+y1)/2,z,d,y1-y0,.1,wood,M.wood);
+   let q=7;const R=()=>(q=(q*16807)%2147483647)/2147483647;
+   for(let k=0;k<n;k++)for(let z=z0+.35;z<z1-.2;z+=.34+R()*.35){if(R()<.25)continue;const h=.35+R()*.7,c=[[.5,.12,.1],[.15,.28,.4],[.45,.4,.28],[.2,.3,.16],[.62,.55,.4]][R()*5|0];L.box(x-.1,y0+k*1.35+h/2+.05,z,.6,h,.12+R()*.16,c,0,0,0,(R()-.5)*.2)}
+   for(let k=1;k<=n;k+=2)prop.string(L,x-.6,y0+k*1.35-.05,z0,x-.6,y0+k*1.35-.05,z1,true)},
+ win(L,x,y,z,ax,w=1.7,h=1.5){const wh=[.78,.74,.58],o=.04,B=(u,vv,a,b,t,c,m)=>ax==='x'?L.box(x,y+vv,z+u,t,b,a,c,m):L.box(x+u,y+vv,z,a,b,t,c,m);
+   B(0,0,w,h,o,[.02,.025,.03]);for(const s of[-1,1]){B(s*w/2,0,.12,h+.24,.14,wh);B(0,s*h/2,w+.12,.12,.16,wh)}B(0,0,.05,h,.09,wh);for(const s of[-.17,.17])B(0,s*h,w,.05,.09,wh)},
+ garageDoor(L,x,z,y,w,h,dir,col){L.box(x+dir*.03,y+h/2,z,.08,h,w,col);for(let k=0;k<4;k++)for(let q=0;q<4;q++)L.box(x+dir*.08,y+h*(k+.5)/4,z-w/2+w*(q+.5)/4,.04,h/4-.14,w/4-.16,col.map(v=>v*.82))},
+ street(L,x,z,arm){L.add(G.cyl,mul(T(x,2.8,z),S(.14,5.6,.14)),[.08,.07,.06]);L.box(x+arm*.6,5.5,z,1.2,.08,.08,[.08,.07,.06]);L.light(x+arm*1.2,z,[1,.56,.2],1.55,17,'bulb',5.35);L.solid(x-.12,z-.12,x+.12,z+.12,0,6)},
+ rail(L,x0,z0,x1,z1,y){const len=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(-(z1-z0),x1-x0),n=Math.max(1,Math.round(len/1.8)),c=[.07,.09,.09];for(const h of[.55,1.05])L.box((x0+x1)/2,y+h,(z0+z1)/2,len,.06,.06,c,0,ry);for(let k=0;k<=n;k++)L.box(x0+(x1-x0)*k/n,y+.52,z0+(z1-z0)*k/n,.06,1.05,.06,c);L.solid(Math.min(x0,x1)-.06,Math.min(z0,z1)-.06,Math.max(x0,x1)+.06,Math.max(z0,z1)+.06,y,y+1.6)},
+ gift(L,x,y,z,s,c,r){L.box(x,y+s/2,z,s,s,s,c,0,0);L.box(x,y+s/2,z,s*1.02,s*1.02,s*.16,r);L.box(x,y+s/2,z,s*.16,s*1.02,s*1.02,r);L.add(G.sphere,mul(T(x-s*.14,y+s*1.08,z),S(s*.32,s*.2,s*.2)),r);L.add(G.sphere,mul(T(x+s*.14,y+s*1.08,z),S(s*.32,s*.2,s*.2)),r);L.solid(x-s/2,z-s/2,x+s/2,z+s/2,y,y+s)},
+ branch(L,x,z,y,h){const c=[.66,.76,.66];L.add(G.cyl,mul(T(x,y+h*.35,z),S(1.1,h*.7,1.1)),c,M.tile);L.solid(x-.5,z-.5,x+.5,z+.5,y,y+h);
+   for(let a=0;a<4;a++)for(let k=0;k<6;k++){const t=(k+.5)/6*1.57,R=1.9,o=R-Math.cos(t)*R,yy=y+h*.62+Math.sin(t)*h*.36,ang=a*1.571;L.add(G.sphere,mul(T(x+Math.cos(ang)*o,yy,z+Math.sin(ang)*o),S(.95-.05*k,1.1,.95-.05*k)),c,0)}}
+};
+// The wooden guard: static statues and the one that moves share these parts.
+const SENTRY=(()=>{const r=[.62,.07,.07],k=[.04,.035,.035],g=[.8,.6,.2],s=[.78,.52,.36],w=[.86,.84,.78];return[
+ ['box',mul(T(0,.05,0),S(.6,.1,.5)),r],['cyl',mul(T(-.13,.42,0),S(.19,.66,.19)),k],['cyl',mul(T(.13,.42,0),S(.19,.66,.19)),k],
+ ['cyl',mul(T(0,1.02,0),S(.5,.62,.42)),r],['box',mul(T(0,.8,0),S(.52,.07,.44)),k],['box',mul(T(0,.8,.22),S(.12,.1,.03)),g],
+ ['cyl',mul(T(-.31,1.02,.02),S(.14,.58,.14)),r],['cyl',mul(T(.31,1.02,.02),S(.14,.58,.14)),r],['sphere',mul(T(-.31,1.3,0),S(.24,.12,.24)),g],['sphere',mul(T(.31,1.3,0),S(.24,.12,.24)),g],
+ ['cyl',mul(T(0,1.52,0),S(.34,.36,.34)),s],['box',mul(T(0,1.44,.155),S(.18,.09,.06)),w],['box',mul(T(0,1.36,.15),S(.24,.12,.08)),w],['box',mul(T(0,1.52,.18),S(.05,.09,.06)),s],
+ ['sphere',mul(T(-.075,1.6,.155),S(.075,.085,.04)),w],['sphere',mul(T(.075,1.6,.155),S(.075,.085,.04)),w],['sphere',mul(T(-.075,1.6,.175),S(.035,.04,.03)),k],['sphere',mul(T(.075,1.6,.175),S(.035,.04,.03)),k],
+ ['cyl',mul(T(0,1.72,0),S(.4,.06,.4)),g],['cyl',mul(T(0,1.88,0),S(.34,.34,.34)),r],['cyl',mul(T(0,2.06,0),S(.37,.05,.37)),g]]})();
+
+// ---------- Level 1: the lobby and the street inside it ----------
+function buildLobby(){
+ const L=newLevel(160,150,{name:'Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
+ // street
+ L.carve(8,3,24,87,s.walk,.14,16);L.carve(11,3,21,87,s.road,0,16);L.carve(2,3,8,87,s.yard,.14,16);
+ [[6,16,s.house2],[24,36,s.house],[52,64,s.house2],[72,83,s.house]].forEach(([a,b,h])=>{L.carve(2,a,8,b,h,4.6,16);
+  for(const q of[-1,1])L.box(5,5.7,(a+b)/2+q*(b-a)/4,6.6,.25,(b-a)/2*1.16,[.12,.09,.08],M.siding,0,0,q*.42);
+  const m=(a+b)/2;prop.garageDoor(L,8,m,.14,5,3,1,h===s.house?[.62,.58,.47]:[.36,.12,.09]);prop.string(L,8.15,4.4,a,8.15,4.4,b,true);prop.wreath(L,8.15,3.8,m,'x');
+  for(const q of[-1,1]){L.light(8.35,m+q*3.4,[1,.72,.42],.9,7,'bulb',2.4)}});
+ [[3,6],[16,24],[36,45.5],[49,52],[64,72],[83,87]].forEach(([a,b])=>prop.fence(L,8,a+.1,8,b-.1,[.72,.68,.56],.14));
+ [[5,20],[4.5,42],[5,47],[5,68]].forEach(p=>prop.tree(L,p[0],p[1],.14,5,p[1]===42));
+ for(let z=4;z<86;z+=.98)for(const q of[-.17,.17])L.box(16+q,.012,z+.49,.13,.02,.98,[.62,.44,.1]);
+ for(let k=0;k<9;k++)L.box(11.6+k*1.1,.012,34.5,.6,.02,2.6,[.62,.58,.48]);
+ for(const x of[11,21])L.box(x,.08,45,.22,.2,84,[.6,.47,.3],M.concrete);
+ [[10,14,1],[22,27,-1],[10,49,1],[22,58,-1],[10,68,1],[22,80,-1]].forEach(a=>prop.street(L,...a));
+ for(let z=8;z<86;z+=11)L.box(13+(z%3)*2,15.9,z,1.4,.05,1.4,[.8,.75,.6],M.glow);
+ prop.fence(L,23.6,4,23.6,38,[.72,.68,.56],.14);prop.fence(L,23.6,53,23.6,77,[.72,.68,.56],.14);
+ for(let z=5;z<84;z+=6)if((z<36||z>54)&&(z<76||z>82))prop.cane(L,21.6,.1,z,1);
+ prop.sentry(L,9.2,25,.14,1.57);prop.sentry(L,9.2,35,.14,1.57);
+ // open garage into the building
+ L.carve(24,40,34,50,s.garage,.14,4);prop.sentry(L,23,39.2,.14,-1.57);prop.sentry(L,23,50.8,.14,-1.57);prop.string(L,23.9,4.15,37,23.9,4.15,53,true);prop.wreath(L,23.85,5,41,'x');prop.wreath(L,23.85,5,49,'x');
+ L.light(28,45,W,.95,12,'panel');L.sbox(26,.14,49.3,1.6,.9,.7,[.35,.25,.16],M.wood);prop.gift(L,32.8,.14,41,.6,[.13,.2,.34],[.75,.7,.55]);prop.gift(L,33.1,.14,42,.4,[.5,.1,.1],[.8,.7,.4]);
+ // tree hall
+ L.carve(34,38,50,54,s.hall,0,5);L.light(38,46,Y,1.05,13,'panel');L.light(46,50,Y,.95,12,'panel');prop.tree(L,46,41.8,0,4.5,1);L.lights.push({x:44.5,z:43.5,col:[1,.5,.25],I:.4,r:6});
+ prop.gift(L,44,0,42.4,.6,[.55,.09,.09],[.85,.75,.4]);prop.gift(L,45,0,44.2,.42,[.1,.32,.16],[.8,.12,.1]);prop.gift(L,47.6,0,44,.5,[.13,.2,.36],[.8,.78,.7]);
+ prop.string(L,34.1,4.6,38.1,49.9,4.6,38.1);prop.string(L,34.1,4.6,53.9,49.9,4.6,53.9);
+ for(let k=0;k<4;k++)L.add(G.cone,mul(mul(T(36.5+k*1.7,4.2,40+(k%2)),RX(3.14+k*.3)),S(1,1.7,1)),[.05,.13,.06]);
+ // corridor north to the pillar hall
+ L.carve(40,24,43,38,s.hall,0,3.2);L.light(41.5,31,Y,.75,9,'panel');prop.win(L,40.06,1.7,34,'x');prop.win(L,42.94,1.7,28,'x');
+ L.carve(34,8,62,24,s.hall,0,5.5);
+ for(let x=38;x<60;x+=6)for(let z=11;z<22;z+=7){if((x+z)%4===1){L.box(x+1,2.7,z+1,1.5,6.4,1.5,STY.hall.w,M.plaster,.3,.14);L.solid(x+.2,z+.2,x+1.8,z+1.8,0,5.5)}else L.fill(x,z,x+2,z+2)}
+ for(const[x,z]of[[36,16],[47,9.5],[47,16],[53,21],[59,16]])L.light(x,z,Y,.85,11,'panel');
+ prop.string(L,34.2,5.1,8.1,61.8,5.1,8.1);prop.tree(L,36,10,0,3.2,1);
+ L.carve(50,8,56,10,s.hall,.45,5.5);L.carve(56,8,62,10,s.hall,.9,5.5);
+ // arches and gallery
+ for(const z of[9,13,17]){L.carve(62,z===9?10:z,63,z+3,s.hall,0,3.8);}
+ L.fill(62,8,63,10);L.fill(62,12,63,13);L.fill(62,16,63,17);L.carve(62,13,63,16,s.hall,0,3.8);L.carve(62,17,63,20,s.hall,0,3.8);L.fill(62,10,63,12);
+ arch(L,'x',62,13,16,3.8,s.hall.w,M.plaster);arch(L,'x',62,17,20,3.8,s.hall.w,M.plaster);
+ L.carve(63,8,74,24,s.hall,0,5);L.light(68,12,Y,.9,11,'panel');L.light(68,20,Y,.9,11,'panel');
+ const stat=(x,z,c)=>{L.sbox(x,0,z,1,1.1,1,[.66,.6,.42],M.plaster);L.add(G.cyl,mul(T(x,1.4,z),S(.44,.55,.34)),c);L.add(G.sphere,mul(T(x,1.95,z),S(.34,.44,.38)),c);L.add(G.sphere,mul(T(x,2.12,z-.03),S(.4,.24,.42)),c)};
+ stat(66,9.4,[.6,.57,.46]);stat(71,9.4,[.52,.5,.42]);
+ [[72.6,20,.4,[.72,.5,.18]],[64.6,22.6,2.4,[.2,.3,.45]]].forEach(([x,z,r,c])=>{const m=mul(T(x,0,z),RY(r)),b=(a,y,d,w,h,t,cc,rz)=>L.add(G.box,mul(m,mul(mul(T(a,y,d),RZ(rz||0)),S(w,h,t))),cc);b(-.35,.8,0,.06,1.7,.06,[.3,.18,.09],-.14);b(.35,.8,0,.06,1.7,.06,[.3,.18,.09],.14);b(0,1.35,.08,.9,1.05,.04,[.82,.77,.6]);b(0,1.45,.11,.42,.42,.02,c,.785);b(0,1.07,.11,.6,.1,.02,[.3,.14,.1]);L.solid(x-.4,z-.4,x+.4,z+.4,0,2)});
+ L.carve(74,16,78,19,s.hall,0,3);
+ // shelf chasm
+ L.carve(78,12,83,42,s.hall,0,7);L.carve(83,12,95,42,s.pit,-9,7);prop.shelf(L,91,12.6,41.4,-6,6.4);
+ for(const z of[17,27,37])L.light(86,z,Y,.75,13,'panel');prop.cane(L,89,-.2,22,1.9,.5);prop.cane(L,89.4,-.6,33,2.2,-.4);L.box(82.93,.05,27,.14,.12,30,[.75,.7,.5]);
+ L.box(86.4,-.1,31,7,.12,.7,[.4,.28,.15],M.wood);L.solid(83,30.6,90,31.4,-.3,-.03);
+ L.carve(78,42,82,44,s.hall,0,3);
+ // fence corridor
+ L.carve(76,44,94,49,s.hall,0,3.4);prop.fence(L,82.5,46.6,94,46.6,[.32,.06,.05]);L.light(80,46,Y,.7,9,'panel');L.light(90,48,Y,.6,9,'panel');prop.win(L,88,1.8,48.94,'z');
+ // step room with a framed pit
+ L.carve(62,38,76,52,s.hall,0,4.4);L.carve(66,38,76,42,s.hall,.45,4.4);L.carve(69,38,76,41,s.hall,.9,4.4);L.carve(71,46,74,49,s.pit,-9,4.4);
+ for(const a of[[72.5,45.95,3.2,.14],[72.5,49.05,3.2,.14],[70.95,47.5,.14,3.2],[74.05,47.5,.14,3.2]])L.box(a[0],.05,a[1],a[2],.12,a[3],[.82,.76,.55]);
+ L.light(66,46,Y,.9,12,'panel');L.light(72,40,Y,.6,8,'panel');L.sbox(74.6,.9,39.4,.5,.5,.5,[.3,.12,.07]);L.box(74.6,1.75,39.17,.5,.75,.06,[.3,.12,.07]);
+ // corridor from the tree hall, wood room off it
+ L.carve(50,43,62,46,s.hall,0,3.2);L.light(56,44.5,Y,.7,9,'panel');prop.win(L,53,1.7,43.06,'z');
+ L.carve(56,46,58,47,s.hall,0,2.5);L.carve(51,47,62,58,s.wood,0,4);L.box(55.95,1.25,46.5,.1,2.5,1.1,[.8,.74,.55]);L.box(58.05,1.25,46.5,.1,2.5,1.1,[.8,.74,.55]);L.box(57,2.5,46.5,2.1,.1,1.1,[.8,.74,.55]);
+ L.light(59,55,W,.5,8,'panel');prop.lamp(L,60.6,48.3,0);
+ L.sbox(52.2,0,53,.9,.62,1.9,[.3,.17,.08],M.wood);prop.tv(L,52.2,.62,53,1,1.35);
+ L.sbox(56.6,0,53,1,.45,2.3,[.2,.24,.2]);L.sbox(57.1,.45,53,.25,.5,2.3,[.2,.24,.2]);
+ for(const[x,z,r,l]of[[54,55.6,.35,1.3],[56.4,56.6,-.25,1.7],[59.4,51.4,.5,1.1]]){const m=mul(mul(T(x,4,z),RZ(r)),T(0,-l,0));L.add(G.cyl,mul(m,mul(T(0,l/2,0),S(.06,l,.06))),[.35,.35,.33]);const o=mul(m,mul(RX(1.571),S(.95,.06,.95)));L.add(G.oct,o,[.8,.78,.7]);L.add(G.oct,mul(m,mul(RX(1.571),S(.86,.09,.86))),[.55,.04,.04]);L.add(G.box,mul(m,S(.5,.1,.12)),[.85,.82,.75])}
+ // crawl holes to the room of televisions
+ L.carve(64,52,66,56,s.hall,0,1.25);L.carve(70,52,72,56,s.hall,0,1.25);L.carve(61,56,76,67,s.hall,0,3.6);L.light(75,57,Y,.3,6,'panel');
+ [[64,65.8,0],[65.3,65.9,0],[66.6,65.7,0],[67.9,65.9,0],[69.2,65.8,0]].forEach((p,k)=>prop.tv(L,p[0],0,p[1],2,1));[[64.6,.85],[65.9,.85],[67.3,.85],[68.6,.85],[65.3,1.7],[66.6,1.7],[67.9,1.7],[66.6,2.55]].forEach(p=>{if(p[1]<2.5)prop.tv(L,p[0],p[1],65.8,2,1)});
+ prop.lamp(L,62,57,0);
+ // corridor south to the car park, elevator
+ L.carve(40,54,43,66,s.hall,0,3);L.light(41.5,60,Y,.6,8,'panel');
+ L.carve(28,66,58,85,s.park,0,4.2);for(let x=33;x<56;x+=8)for(const z of[71,79]){L.fill(x,z,x+1,z+1)}
+ for(let x=30;x<58;x+=4)L.box(x,4,75.5,.4,.5,19,[.2,.16,.12],M.concrete);
+ for(const[x,z]of[[37,69],[37,77],[49,74],[53,82],[30.5,82]])L.light(x,z,[1,.74,.42],.8,11,'tube');
+ for(let x=34;x<54;x+=3.2)L.box(x,.012,82.5,.12,.02,4,[.6,.55,.42]);prop.rail(L,44,68.5,50,68.5,0);
+ L.carve(24,78,28,81,s.park,.0,3);L.carve(23,78,24,81,s.walk,.14,16);
+ L.carve(58,74,59,77,s.lift,0,2.7);L.carve(59,72,64,79,s.lift,0,3.2);L.light(61.5,75.5,[1,.98,.9],1.25,8,'panel');for(const z of[72.12,78.88])L.box(61.5,1,z,4.6,.12,.12,[.8,.8,.74]);
+ L.lift={x:58.5,z0:74,z1:77,cx:61.5,cz:75.5,face:-1,h:2.7};
+ // collectables: [id,x,y,z]
+ L.items.push({id:'lights1',x:48.6,y:0,z:52.6},{id:'lights2',x:60.6,y:.9,z:8.9},{id:'lights3',x:92.6,y:0,z:45.3},{id:'candy1',x:4.5,y:.14,z:45},{id:'candy2',x:75,y:0,z:65.6},{id:'candy3',x:88.9,y:-.03,z:31});
+ L.subject('tree',46,2.4,41.8);L.subject('guards',9.2,1.2,30,14);L.subject('signs',56,2.6,55);L.subject('tv',52.5,1.2,53);L.subject('busts',68.5,1.7,9.4);L.subject('shelves',91,1,27,20);L.subject('wall',66.6,1.4,65.6);
+ L.spot('spot1',16,34.5);L.spot('spot2',80.5,15);L.spot('spot3',44,51);
+ return L}
+
+// ---------- Level 2: the pools ----------
+function buildPools(){
+ const L=newLevel(140,120,{name:'Poolrooms',fog:[.012,.034,.028],dens:.021,amb:[.018,.036,.03],start:[7,32.5,0],step:'tile',wet:1}),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
+ L.carve(9,31,10,34,s.lift,0,2.7);L.carve(4,29,9,36,s.lift,0,3.2);L.light(6.5,32.5,[1,.98,.9],1.25,8,'panel');for(const z of[29.12,35.88])L.box(6.5,1,z,4.6,.12,.12,[.8,.8,.74]);
+ L.lift={x:9.5,z0:31,z1:34,cx:6.5,cz:32.5,face:1,h:2.7};
+ L.carve(10,20,25,46,s.pool,0,7);L.carve(14,21,24,29,s.wet,-1.7,7);prop.rail(L,14,29.1,24,29.1,0);prop.rail(L,13.9,21,13.9,29,0);
+ L.light(17,38,B,.95,14,'panel');L.light(19,25,C,.9,12,'panel');
+ for(const z of[37,41]){L.fill(20,z,22,z+2)}
+ // openings to the great hall
+ L.carve(25,32,26,38,s.warm,0,4.4);arch(L,'x',25,32,38,4.4,s.warm.w,M.tile);
+ L.carve(25,22,26,28,s.wet,-1.7,3);
+ L.carve(26,12,60,44,s.pool,0,9);L.carve(26,12,34,44,s.warm,0,9);L.carve(30,16,56,30,s.wet,-1.9,9);L.carve(30,33,56,41,s.wet,-1.9,9);L.carve(26,22,30,28,s.wet,-1.7,9);
+ for(let x=34;x<56;x+=7){prop.branch(L,x+.5,20,-1.9,9.5);prop.branch(L,x+.5,37,-1.9,9.5)}
+ for(const x of[36,46,54])L.light(x,26,C,.85,14,'panel');for(const x of[40,50])L.light(x,39,B,.75,12,'panel');L.light(28.5,15,A,1.1,12,'tube');L.light(28.5,36,A,1,12,'tube');
+ prop.rail(L,30,30.06,43,30.06,0);prop.rail(L,46,30.06,56,30.06,0);prop.rail(L,30,32.94,40,32.94,0);prop.rail(L,43,32.94,56,32.94,0);
+ // tall lit alcoves
+ for(let x=33;x<57;x+=6){L.carve(x,10,x+3,12,s.pool,0,5);arch(L,'z',11,x,x+3,5,s.pool.w,M.tile);L.lights.push({x:x+1.5,z:10.6,col:B,I:.8,r:6});L.glow(x+1.5,3.4,10.4,[.3,.6,.7],2.4,-1)}
+ // grand stair and upper gallery
+ for(let k=0;k<8;k++)L.carve(60+k,27,61+k,33,s.warm,.4*(k+1),9);L.carve(68,16,79,46,s.warm,3.2,9);L.light(64,30,A,.9,9,'panel');L.light(73,22,A,.95,13,'panel');L.light(73,38,A,.85,13,'panel');
+ prop.rail(L,68.1,16,68.1,27,3.2);prop.rail(L,68.1,33,68.1,46,3.2);for(const z of[20,38])prop.branch(L,71.5,z,3.2,6);
+ L.sbox(77.6,3.2,30,1,.55,1.8,[.5,.42,.3],M.tile);prop.tv(L,77.6,3.75,30,3,1.3);
+ // south tunnel and the deep room
+ L.carve(43,44,47,53,s.pool,0,3.2);L.light(45,48,C,.55,7,'panel');L.carve(26,53,62,70,s.pool,0,8);
+ for(let z=53;z<70;z++)for(let x=26;x<62;x++){const d=Math.hypot((x+.5-45)/14,(z+.5-62)/6.4);if(d<1)L.carve(x,z,x+1,z+1,s.wet,-3.6,8)}
+ L.carve(43,60,47,64,s.pool,.1,8);prop.tree(L,45,62,.1,4.2,1);L.light(33,58,B,.9,13,'panel');L.light(57,66,B,.9,13,'panel');L.light(45,56,C,.75,11,'panel');L.lights.push({x:45,z:62,col:[.7,1,.6],I:.9,r:9});
+ L.carve(11,46,14,57,s.pool,0,3.2);L.carve(14,54,26,57,s.pool,0,3.2);L.light(12.5,50,C,.5,7,'panel');L.light(20,55.5,C,.5,7,'panel');
+ prop.string(L,26.1,7,53.1,61.9,7,53.1);prop.string(L,26.1,7.6,12.1,59.9,7.6,12.1,true);
+ L.items.push({id:'lights4',x:34.5,y:0,z:10.8},{id:'lights5',x:77.5,y:3.2,z:44.8},{id:'candy4',x:46.4,y:.1,z:60.6},{id:'candy5',x:12.5,y:0,z:21.2});
+ L.subject('columns',45,4,22,22);L.subject('island',45,2.2,62,20);L.subject('stairs',64,2.5,30,18);L.subject('tv2',77,4.4,30);
+ L.spot('spot4',58,14);L.spot('spot5',70,30);
+ return L}
+// ---------- Extra materials, props and the bigger maps ----------
+Object.assign(M,{sky:11,hotel:14,snow:15,floral:16,grass:17});
+const sty=(w,wm,f,fm,c,cm,o)=>({w,wm,f,fm,c,cm,...o});
+Object.assign(STY,{
+ snow:sty([.1,.1,.14],M.siding,[.62,.67,.78],M.snow,[.01,.012,.022],M.plain),ice:sty([.1,.1,.14],M.siding,[.42,.6,.72],M.tile,[.01,.012,.022],M.plain),
+ shop:sty([.5,.24,.18],M.siding,[.7,.74,.8],M.snow,[.01,.012,.022],M.plain,{opaque:1}),
+ dim:sty([.62,.55,.27],M.plaster,[.36,.29,.17],M.carpet,[.42,.38,.24],M.ceil),
+ shallow:sty([.42,.70,.60],M.tile,[.34,.66,.58],M.tile,[.3,.38,.33],M.concrete,{water:1}),
+ home:sty([.74,.66,.5],M.floral,[.5,.42,.32],M.carpet,[.74,.71,.62],M.plain),homew:sty([.72,.66,.52],M.plaster,[.4,.24,.12],M.wood,[.74,.71,.62],M.plain),kit:sty([.7,.7,.56],M.plaster,[.66,.64,.55],M.tile,[.74,.71,.62],M.plain),bath:sty([.55,.68,.68],M.tile,[.6,.66,.66],M.tile,[.7,.7,.66],M.plain),
+ lawn:sty([.05,.07,.12],M.sky,[.16,.27,.09],M.grass,[.01,.012,.03],M.plain),
+ hot:sty([.62,.44,.24],M.floral,[.42,.05,.05],M.hotel,[.5,.4,.27],M.plain),hroom:sty([.6,.5,.34],M.plaster,[.34,.09,.08],M.carpet,[.55,.48,.36],M.plain),grand:sty([.58,.36,.2],M.wood,[.5,.42,.32],M.tile,[.4,.3,.2],M.plain),
+ pipe:sty([.2,.19,.19],M.concrete,[.17,.16,.16],M.concrete,[.12,.11,.12],M.concrete),void:sty([.1,.1,.1],M.concrete,[.01,.01,.01],M.plain,[.1,.1,.1],M.concrete),
+ mall:sty([.46,.36,.27],M.concrete,[.5,.43,.36],M.tile,[.16,.13,.11],M.concrete),store:sty([.6,.56,.5],M.plaster,[.38,.33,.3],M.carpet,[.5,.47,.42],M.ceil),arc:sty([.1,.07,.2],M.plain,[.12,.05,.2],M.hotel,[.03,.02,.06],M.plain),
+ field:sty([.35,.62,1],M.sky,[.3,.62,.12],M.grass,[.3,.55,1],M.sky),path:sty([.35,.62,1],M.sky,[.85,.66,.36],M.concrete,[.3,.55,1],M.sky)});
+for(const k of['field','path'])STY[k].bank={w:[.26,.5,.1],wm:M.grass};
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+// Endless-looking halls: a wall grows from every lattice point but never reaches the next, so nothing is sealed off.
+function halls(L,x0,z0,x1,z1,st,c,seed,o={}){const R=rng(seed),n=o.n||7;L.carve(x0,z0,x1,z1,st,0,c);
+ for(let z=z0+n-2;z<z1-2;z+=n)for(let x=x0+n-2;x<x1-2;x+=n){const q=R(),len=2+(R()*(n-3)|0);if(q<.36)L.fill(x,z,Math.min(x1,x+len),z+1);else if(q<.72)L.fill(x,z,x+1,Math.min(z1,z+len));else if(q<.9)L.fill(x,z,x+2,z+2);else if(!o.flat)L.box(x+1,c/2,z+1,1.2,c*1.2,1.2,st.w,st.wm,R(),(R()-.5)*.35)}
+ const col=o.col||[1,.9,.55];for(let z=z0+4;z<z1-1;z+=o.gap||9)for(let x=x0+4;x<x1-1;x+=o.gap||9){if(!L.open(x,z)||R()<(o.dark||.15))continue;L.light(x,z,col,o.I||.8,10,'panel')}}
+Object.assign(prop,{
+ // group facing d: 0 +z, 1 +x, 2 -z, 3 -x
+ grp(L,x,y,z,d){const m=mul(T(x,y,z),RY(d*Math.PI/2));const b=(px,py,pz,w,h,t,c,mt,rz)=>L.add(G.box,mul(m,mul(mul(T(px,py+h/2,pz),RZ(rz||0)),S(w,h,t))),c,mt||0);b.s=(w,t,h,h0=0)=>{const a=d%2?t:w,e=d%2?w:t;L.solid(x-a/2,z-e/2,x+a/2,z+e/2,y+h0,y+h)};b.g=(g,px,py,pz,w,h,t,c,mt)=>L.add(G[g],mul(m,mul(T(px,py,pz),S(w,h,t))),c,mt||0);return b},
+ sofa(L,x,y,z,d,c=[.34,.22,.16],w=2.1){const b=prop.grp(L,x,y,z,d);b(0,.08,0,w,.38,.9,c);b(0,.4,-.34,w,.55,.24,c);for(const q of[-1,1]){b(q*(w/2-.1),.1,0,.22,.56,.9,c.map(v=>v*.85));b(q*w*.21,.44,.06,w*.38,.13,.7,c.map(v=>v*1.2))}b.s(w,.9,.55)},
+ bed(L,x,y,z,d,c=[.2,.3,.45]){const b=prop.grp(L,x,y,z,d);b(0,0,0,1.5,.3,2.1,[.3,.18,.1],M.wood);b(0,.3,0,1.44,.2,2,[.8,.78,.7]);b(0,.42,.3,1.5,.12,1.5,c);b(-.35,.5,-.75,.55,.14,.36,[.86,.84,.78]);b(.35,.5,-.75,.55,.14,.36,[.86,.84,.78]);b(0,0,-1.06,1.56,1.05,.08,[.28,.16,.09],M.wood);b.s(1.5,2.1,.55)},
+ chair(L,x,y,z,d,c=[.3,.17,.08],solid=1){const b=prop.grp(L,x,y,z,d);b(0,.42,0,.44,.05,.44,c);for(const q of[-1,1])for(const e of[-1,1])b(q*.18,0,e*.18,.05,e<0?1:.42,.05,c);b(0,.72,-.18,.4,.24,.04,c);if(solid)b.s(.44,.44,.5)},
+ table(L,x,y,z,w=1.6,t=1,c=[.32,.19,.09]){L.box(x,y+.74,z,w,.06,t,c,M.wood);for(const q of[-1,1])for(const e of[-1,1])L.box(x+q*(w/2-.08),y+.36,z+e*(t/2-.08),.07,.72,.07,c);L.solid(x-w/2,z-t/2,x+w/2,z+t/2,y,y+.78)},
+ counter(L,x,y,z,d,w){const b=prop.grp(L,x,y,z,d);b(0,0,0,w,.88,.62,[.62,.58,.46]);b(0,.88,.02,w+.04,.06,.68,[.25,.22,.2]);for(let k=0;k<w/.6-.2;k++)b(-w/2+.3+k*.6,.14,.32,.52,.64,.03,[.7,.66,.54]);b(0,1.55,-.12,w,.7,.36,[.66,.62,.5]);for(let k=0;k<w/.6-.2;k++)b(-w/2+.3+k*.6,1.6,.07,.52,.6,.03,[.72,.68,.56]);b(-w*.2,.92,.05,.6,.03,.4,[.5,.5,.5],M.metal);b(-w*.2,.95,-.16,.04,.24,.04,[.6,.6,.6]);b.s(w,.62,1)},
+ fridge(L,x,y,z,d){const b=prop.grp(L,x,y,z,d);b(0,0,0,.8,1.85,.7,[.75,.74,.68]);b(0,1.2,.36,.76,.02,.02,[.3,.3,.3]);b(-.3,.7,.38,.04,.4,.04,[.4,.4,.4]);b.s(.8,.7,1.9)},
+ bath(L,x,y,z,d){const b=prop.grp(L,x,y,z,d),w=[.8,.8,.76];b(0,0,0,1.7,.16,.76,w);for(const q of[-1,1]){b(q*.8,.1,0,.1,.5,.76,w);b(0,.1,q*.34,1.7,.5,.08,w)}b(-.7,.6,0,.05,.3,.05,[.5,.5,.5]);b.s(1.7,.76,.6)},
+ loo(L,x,y,z,d){const b=prop.grp(L,x,y,z,d),w=[.82,.82,.78];b.g('cyl',0,.2,.08,.34,.4,.46,w);b.g('cyl',0,.42,.1,.44,.05,.54,w);b(0,.4,-.24,.46,.42,.2,w);b.s(.46,.7,.8)},
+ plant(L,x,y,z,h=1.3){L.add(G.cyl,mul(T(x,y+.2,z),S(.42,.4,.42)),[.35,.2,.13]);for(let k=0;k<12;k++)L.box(x+Math.cos(k*2.4)*.2,y+.4+h*(.3+.05*(k%4)),z+Math.sin(k*2.4)*.2,.09,h*.7,.03,[.08,.22+.03*(k%3),.08],0,-k*2.4,-.45);L.solid(x-.2,z-.2,x+.2,z+.2,y,y+h)},
+ rug(L,x,y,z,w,t,c){L.box(x,y+.012,z,w,.02,t,c,M.carpet);L.box(x,y+.02,z,w*.8,.02,t*.74,c.map(v=>v*1.5),M.carpet)},
+ pic(L,x,y,z,ax,c,w=.9,h=.7){const B=(a,b,t,q)=>ax==='x'?L.box(x,y,z,t,b,a,q):L.box(x,y,z,a,b,t,q);B(w,h,.05,[.3,.2,.1]);B(w-.12,h-.12,.07,c);B(w*.35,h*.3,.085,c.map(v=>Math.min(1,v*2+.1)))},
+ door(L,x,y,z,ax,c=[.62,.58,.47],h=2.15){const B=(a,yy,b,t,q,m)=>ax==='x'?L.box(x,y+yy,z+a,t,b,m,q):L.box(x+a,y+yy,z,m,b,t,q);B(0,h/2,h,.08,c,.96);for(const q of[.3,.72])for(const s of[-1,1])B(s*.22,h*q,h*.32,.11,c.map(v=>v*.86),.32);for(const s of[-1,1])B(s*.53,h/2,h+.1,.14,[.7,.66,.54],.1);B(0,h+.05,.1,.14,[.7,.66,.54],1.16);B(.36,1,.07,.2,[.7,.55,.2],.07)},
+ pipe(L,x0,y0,z0,x1,y1,z1,r,c=[.3,.2,.15]){const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),m=mul(T((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.abs(dy)>.01?ID3:Math.abs(dx)>Math.abs(dz)?RZ(1.5708):RX(1.5708));L.add(G.cyl,mul(m,S(r*2,l,r*2)),c,M.metal);for(let k=0;k<=l;k+=3.2){const t=k/l;L.add(G.cyl,mul(mul(T(x0+dx*t,y0+dy*t,z0+dz*t),Math.abs(dy)>.01?ID3:Math.abs(dx)>Math.abs(dz)?RZ(1.5708):RX(1.5708)),S(r*2.5,.16,r*2.5)),c.map(v=>v*.7),M.metal)}},
+ snowman(L,x,z,y,s=1){const w=[.8,.84,.9];[[.42,.95],[1.05,.7],[1.52,.46]].forEach(([h,d])=>L.add(G.sphere,mul(T(x,y+h*s,z),S(d*s,d*s,d*s)),w));L.add(G.cone,mul(mul(T(x,y+1.52*s,z+.3*s),RX(1.57)),S(.09*s,.3*s,.09*s)),[.9,.35,.05]);L.add(G.cyl,mul(T(x,y+1.8*s,z),S(.4*s,.3*s,.4*s)),[.05,.05,.05]);L.solid(x-.4*s,z-.4*s,x+.4*s,z+.4*s,y,y+1.8*s)},
+ stall(L,x,y,z,d,c){const b=prop.grp(L,x,y,z,d);b(0,0,.7,3,.95,.5,[.36,.2,.1],M.wood);b(0,0,-1,3,2.6,.1,[.3,.17,.09],M.wood);for(const q of[-1.45,1.45])b(q,0,.7,.12,2.6,.12,[.3,.17,.09]);for(let k=0;k<6;k++)b(-1.35+k*.54,2.55+(k%2)*.01,-.05,.54,.1,2.4,k%2?c:[.8,.78,.72]);for(let k=0;k<7;k++){const q=[[.7,.1,.08],[.1,.4,.16],[.75,.55,.15],[.2,.3,.6]][k%4];b.g(k%2?'sphere':'box',-1.2+k*.4,1.08,.7,.24,.26,.24,q)}b.s(3,2.4,2.4);const f=[[0,1],[1,0],[0,-1],[-1,0]][d];L.light(x+f[0]*1.6,z+f[1]*1.6,[1,.66,.32],.9,8,'bulb',2.4)},
+ arcade(L,x,y,z,d,c){const b=prop.grp(L,x,y,z,d);b(0,0,-.1,.75,1.8,.7,[.05,.04,.08]);b(0,.85,.32,.75,.1,.35,c);b(0,1.12,.27,.6,.46,.03,c.map(v=>v*.8+.15),M.glow);b(0,1.66,.28,.72,.18,.05,c,M.glow);b.g('sphere',-.15,1,.35,.06,.06,.06,[1,.1,.1],M.glow);b.s(.75,.9,1.8)}
+});
+const ID3=T(0,0,0);
+const openDoor=(L,x,z,ax,c,y)=>L.doors.push({x,z,ax,c:c||[.62,.58,.47],y:y||0,o:0,want:0});
+const lift=(L,x,z,face)=>{ // 5 wide cab with a 1 m door cell on its +x (face 1) or -x side
+ const a=face>0?x:x+1;L.carve(a,z,a+5,z+7,STY.lift,0,3.2);const dx=face>0?x+5:x;L.carve(dx,z+2,dx+1,z+5,STY.lift,0,2.7);L.light(a+2.5,z+3.5,[1,.98,.9],1.25,8,'panel');for(const q of[z+.12,z+6.88])L.box(a+2.5,1,q,4.6,.12,.12,[.8,.8,.74]);L.lift={x:dx+.5,z0:z+2,z1:z+5,cx:a+2.5,cz:z+3.5,face,h:2.7};L.start=[a+2.5,z+3.5,face>0?-1.57:1.57]};
+
+const lobby0=buildLobby,pools0=buildPools;
+buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
+ // ----- Christmas Square, at the south end of the street -----
+ L.carve(11,87,21,97,s.road,0,16);L.carve(8,87,11,97,s.walk,.14,16);L.carve(21,87,24,97,s.walk,.14,16);for(const x of[8.2,23.8])prop.string(L,x,4.2,87,x,4.2,97);
+ L.carve(3,97,62,146,s.snow,0,24);for(const q of[-1,1]){for(let k=0;k<16;k++)L.add(G.sphere,mul(T(16+q*4.6,.3+k*.4,96.6),S(.5,.5,.5)),k%2?[.75,.06,.06]:[.88,.86,.8]);}for(let k=0;k<21;k++){const a=k/20*3.1416;L.add(G.sphere,mul(T(16-Math.cos(a)*4.6,6.5+Math.sin(a)*1.6,96.6),S(.5,.5,.5)),k%2?[.75,.06,.06]:[.88,.86,.8]);if(k%2)L.glow(16-Math.cos(a)*4.6,6.5+Math.sin(a)*1.6,96.3,BULB[k%4],.8)}
+ const tx=32,tz=120;prop.tree(L,tx,tz,0,14,1);for(let k=0;k<150;k++){const t=k/150,a=k*2.4,r=(1-t)*4.35+.2,c=BULB[k%4];L.glow(tx+Math.cos(a)*r,.6+t*12.6,tz+Math.sin(a)*r,c,.75);L.add(G.sphere,mul(T(tx+Math.cos(a)*r,.6+t*12.6,tz+Math.sin(a)*r),S(.26,.26,.26)),c,M.glow)}
+ L.lights.push({x:tx+4,z:tz+5,col:[1,.66,.36],I:1.7,r:22},{x:tx-5,z:tz-4,col:[.7,.9,.7],I:1.3,r:20},{x:tx,z:tz-6,col:[1,.62,.42],I:1.4,r:20});
+ const R=rng(77);for(let k=0;k<26;k++){const a=k/26*6.283,r=4.2+R()*1.2,c=[[.55,.07,.07],[.08,.32,.14],[.12,.2,.42],[.7,.5,.12],[.5,.48,.45]][k%5];prop.gift(L,tx+Math.cos(a)*r,0,tz+Math.sin(a)*r,.4+R()*.5,c,k%2?[.85,.8,.6]:[.75,.1,.1])}
+ L.train={x:tx,z:tz,r:9};for(let k=0;k<90;k++){const a=k/90*6.283;L.box(tx+Math.cos(a)*9,.03,tz+Math.sin(a)*9,.16,.05,1.1,[.25,.15,.08],0,-a+1.571);for(const q of[8.72,9.28])L.box(tx+Math.cos(a)*q,.08,tz+Math.sin(a)*q,.66,.05,.06,[.4,.4,.42],0,-a+1.571)}
+ for(const[a,b,c,d]of[[3,103,8,112],[3,116,8,126],[3,130,8,140],[57,100,62,110],[57,124,62,134],[26,141,36,146],[40,141,50,146],[12,141,22,146]]){L.carve(a,b,c,d,s.shop,3.6,24);const w=c-a,h=d-b,mx=(a+c)/2,mz=(b+d)/2,ax=w<h;for(const q of[-1,1])ax?L.box(mx,4.7,mz+q*h/4,w+1,.3,h/2*1.17,[.72,.76,.82],M.snow,0,0,q*.42):L.box(mx+q*w/4,4.7,mz,w/2*1.17,.3,h+1,[.72,.76,.82],M.snow,0,-q*.42);
+  const fx=ax?(a<30?c:a):mx,fz=ax?mz:b,wd=[1,.62,.25];for(const q of[-.28,.28])ax?L.box(fx+(a<30?.04:-.04),1.6,mz+q*h,.06,1.3,1.6,wd,M.glow):L.box(mx+q*w,1.6,b-.04,1.6,1.3,.06,wd,M.glow);ax?prop.door(L,fx+(a<30?.05:-.05),0,mz,'x',[.4,.1,.08]):prop.door(L,mx,0,b-.05,'z',[.1,.26,.14]);
+  const lx=ax?fx+(a<30?1.2:-1.2):mx,lz=ax?mz:b-1.2;L.lights.push({x:lx,z:lz,col:W,I:1.1,r:9});ax?prop.string(L,fx+(a<30?.2:-.2),3.5,b,fx+(a<30?.2:-.2),3.5,d):prop.string(L,a,3.5,b-.2,c,3.5,b-.2);ax?prop.wreath(L,fx+(a<30?.15:-.15),2.8,mz,'x'):prop.wreath(L,mx,2.8,b-.15,'z')}
+ prop.stall(L,17,0,106,0,[.6,.08,.07]);prop.stall(L,46,0,106,0,[.08,.32,.16]);prop.stall(L,14,0,132,1,[.6,.08,.07]);prop.stall(L,24,0,102.5,0,[.12,.22,.45]);
+ for(let z=126;z<138;z++)for(let x=42;x<56;x++)if(Math.hypot((x+.5-49)/7,(z+.5-132)/5)<1)L.carve(x,z,x+1,z+1,s.ice,-.08,24);L.light(49,132,[.6,.8,1],1,12,'bulb',5);
+ for(const[x,z]of[[20,114],[40,112],[43,122],[22,128],[36,134],[52,117],[10,99.5]]){L.add(G.cyl,mul(T(x,1.6,z),S(.12,3.2,.12)),[.05,.07,.06]);L.light(x,z,W,.9,11,'bulb',3.3);L.solid(x-.1,z-.1,x+.1,z+.1,0,3.3)}
+ prop.snowman(L,21,109,0,1.2);prop.snowman(L,39,127.5,0,1);prop.snowman(L,55,121,0,1.5);for(let k=0;k<8;k++)prop.tree(L,[27,44,53,11,25,38,54,10][k],[99,99,112.5,114.5,138,138.5,138.5,128][k],0,3+k%3,k%2);
+ {const b=prop.grp(L,22.5,0,121,1),r=[.6,.06,.05],g=[.75,.55,.2];b(0,.45,0,1.2,.5,2.4,r);b(0,.8,-1,1.2,.8,.2,r);b(0,.7,1.1,1.2,.45,.16,r);for(const q of[-.5,.5]){b(q,.1,0,.07,.07,3.2,g);b(q,.15,.8,.05,.4,.05,g);b(q,.15,-.8,.05,.4,.05,g)}b(0,.95,-.3,.8,.6,.8,[.35,.22,.12]);b.s(1.3,2.8,1.3)}
+ for(let k=0;k<520;k++)L.glow(4+R()*57,R()*14,98+R()*47,[.8,.88,1],.13,-10-R()*3);for(const[a,b]of[[3,62],[62,3]])prop.string(L,a,9,98,b,8,145);
+ // ----- Endless halls to the east and the dim wing -----
+ L.carve(94,45,100,48,s.hall,0,3);halls(L,100,6,156,132,s.hall,3.6,4242,{});halls(L,66,72,98,132,s.dim,3,991,{n:6,dark:.45,I:.6,col:[1,.8,.42]});L.carve(68,67,71,73,s.dim,0,2.6);L.carve(97,100,101,103,s.dim,0,3);L.carve(61,117,67,120,s.dim,0,3);
+ L.carve(118,56,136,74,s.wood,0,6);L.light(127,65,[1,.86,.6],1.2,15,'bulb',4.6);for(let k=0;k<14;k++){const a=k/14*6.283;prop.chair(L,127+Math.cos(a)*4.4,0,65+Math.sin(a)*4.4,[3,2,1,0][Math.round(a/1.571)%4]);}prop.string(L,118.1,5.4,56.1,135.9,5.4,56.1);prop.tv(L,127,0,65,2,1.4);
+ L.carve(126,55,129,57,s.hall,0,3);L.carve(126,73,129,75,s.hall,0,3);L.carve(117,63,119,66,s.hall,0,3);L.carve(135,63,137,66,s.hall,0,3);
+ L.carve(136,100,152,122,s.hall,0,7);for(let k=0;k<5;k++)prop.win(L,151.94,2.4,102.5+k*4.2,'x',2.6,3.4);L.light(144,106,Y,.8,13,'panel');L.light(144,117,Y,.7,13,'panel');prop.sofa(L,144,0,111,1);prop.lamp(L,144,113,0);prop.plant(L,137,0,101);prop.tree(L,149,119,0,4.6,1);
+ L.sbox(110,0,110,3,.5,3,[.66,.6,.42],M.plaster);prop.sofa(L,82,0,86,2,[.2,.24,.18]);prop.lamp(L,84,86,0);prop.chair(L,90,0,120,1);
+ // coat rack that holds the sparklers
+ L.add(G.cyl,mul(T(60.8,.95,22.6),S(.06,1.9,.06)),[.07,.05,.04]);for(let k=0;k<6;k++){const a=k*1.047;L.box(60.8+Math.cos(a)*.16,1.8,22.6+Math.sin(a)*.16,.34,.04,.04,[.07,.05,.04],0,-a,.5);L.box(60.8+Math.cos(a)*.16,.1,22.6+Math.sin(a)*.16,.36,.04,.04,[.07,.05,.04],0,-a,-.4)}L.solid(60.6,22.4,61,22.8,0,2);L.rack={x:60.8,z:22.6};
+ L.items.push({id:'gift1',x:53.5,y:0,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('square',32,6,120,30);L.subject('train',41,.6,120,12);L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
+ L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
+ L.mobs=[{k:'nutcracker',x:38,z:14,way:[[36,20],[58,12],[47,18],[41,30],[41,47],[66,12],[56,22]]},{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:28.5,z:133.5},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:84.5,z:84.5,yaw:.6},{k:'nutcracker',x:120.5,z:90.5,way:[[127,90],[104,102],[144,104],[127,75],[108,60]]}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
+buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
+ // stairs down from the gallery into the slide hall
+ for(let k=0;k<8;k++)L.carve(79+k,33,80+k,37,s.warm,3.2-.4*(k+1)+.4,6.5);L.carve(87,10,136,50,s.pool,0,15);L.carve(94,14,132,44,s.wet,-2.2,15);L.carve(108,27,118,31,s.pool,0,15);
+ for(const[x,z]of[[92,14],[110,46],[128,46],[92,42],[113,29]])L.light(x,z,x===113?A:B,1.05,16,'panel');
+ const tube=(pts,c)=>{for(let k=0;k+1<pts.length;k++){const a=pts[k],b=pts[k+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pit=Math.acos(dy/l);L.add(G.cyl,mul(mul(mul(T((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),RY(yaw)),RX(pit)),S(1.9,l*1.12,1.9)),k%3===2?[.8,.8,.76]:c,M.plain)}};
+ const spiral=(cx,cz,r,y0,y1,n,ph)=>Array.from({length:n},(_,k)=>{const a=ph+k*.42;return[cx+Math.cos(a)*r,y0+(y1-y0)*k/(n-1),cz+Math.sin(a)*r]});
+ tube([[131,13,12],...spiral(124,20,6,12.5,1,34,.4)],[.62,.1,.09]);tube([[98,13.5,48.5],...spiral(101,38,4.4,12.5,1,30,1.6)],[.1,.32,.6]);tube([[118,12,49],[117,10,42],[115,7,38],[113,3,35],[112,.6,33]],[.75,.55,.12]);
+ prop.rail(L,94,13.9,122,13.9,0);prop.rail(L,96,44.1,132,44.1,0);
+ for(let k=0;k<4;k++){L.box(135.9,8,14+k*9,.12,4,4,[.75,.95,1],M.glow);L.glow(135.2,8,14+k*9,[.5,.7,.8],5,-1);L.lights.push({x:133,z:14+k*9,col:B,I:.9,r:13})}
+ // flooded pillar hall
+ L.carve(100,49,104,57,s.pool,0,4);L.carve(84,56,136,114,s.shallow,-.45,5);for(let z=60;z<112;z+=6)for(let x=88;x<134;x+=6)L.fill(x,z,x+1,z+1);for(let z=62;z<112;z+=12)for(let x=92;x<134;x+=12)L.light(x-.5,z+1.5,(x+z)%8?C:B,.75,12,'panel');L.carve(106,79,114,89,s.pool,0,5);L.light(110,84,A,1,9,'panel');prop.tree(L,110,84,0,3.6,1);
+ L.carve(61,60,85,63,s.pool,0,3);L.light(72,61.5,C,.6,8,'panel');
+ // tiled maze
+ L.carve(40,69,43,77,s.pool,0,3);halls(L,26,76,80,114,s.pool,4,313,{col:C,flat:1,I:.7});L.carve(79,90,85,93,s.pool,0,3);for(const[x,z]of[[32,84],[52,98],[66,82],[70,104]]){L.carve(x,z,x+7,z+6,s.wet,-1.7,4);L.light(x+3.5,z+3,B,.7,9,'panel')}
+ L.items.push({id:'gift3',x:113,y:0,z:28.2},{id:'gift4',x:78,y:0,z:112});L.subject('slides',124,6,20,34);L.subject('flood',110,1.8,84,22);L.spot('spot8',90,30);
+ L.dice={x:90.5,z:42.5};L.mobs=[];L.menu=[44,2.6,31.5,46,2.2,18];return L};
+
+// ---------- Liminal Home: the same house, over and over ----------
+function buildHome(){const L=newLevel(104,96,{name:'Liminal Home',fog:[.03,.024,.016],dens:.024,amb:[.05,.043,.033]}),s=STY,W=[1,.82,.55];lift(L,2,38,1);
+ L.carve(8,40,12,43,s.home,0,2.8);
+ const house=(o,p,v)=>{const X=x=>o+x,Z=z=>p+z,car=(a,b,c,d,st,f=0,h=2.9)=>L.carve(X(a),Z(b),X(c),Z(d),st,f,h),dark=v===4||v===7;
+  car(1,1,13,10,s.home);car(0,11,26,14,s.homew);car(14,1,25,10,s.kit);car(1,15,9,19,s.home);car(10,15,15,19,s.bath);
+  car(13,4,14,6,s.homew,0,2.4);car(6,10,8,11,s.homew,0,2.4);for(const[x,z]of[[19,10],[4,14],[12,14],[20,14]]){car(x,z,x+1,z+1,s.homew,0,2.25);openDoor(L,X(x)+.5,Z(z)+.5,'z')}
+  if(v===4){car(16,15,25,19,s.homew,0,6);for(let k=0;k<7;k++)car(17+k,15,18+k,19,s.homew,.36*(k+1),6);car(24,15,25,19,s.homew,2.6,6);prop.door(L,X(24.95),2.6,Z(17),'x');prop.rail(L,X(17),Z(15.1),X(24),Z(15.1),1)}else{car(16,15,25,19,s.home);prop.bed(L,X(18),0,Z(17.6),0,[.45,.16,.14])}
+  if(p<60)car(22,19,23,21,s.homew,v===4?2.6:0,v===4?6:2.25);
+  L.light(X(7),Z(5.5),W,dark?.25:.8,9,'bulb',2.6);L.light(X(19.5),Z(5.5),[1,.94,.78],dark?.2:.85,9,'panel');L.light(X(5),Z(12.5),W,.55,8,'bulb',2.6);L.light(X(20),Z(12.5),W,dark?.2:.5,8,'bulb',2.6);L.light(X(12.5),Z(17),[.85,1,1],dark?.3:.7,6,'bulb',2.6);if(v%2)L.light(X(5),Z(17),W,.5,6,'bulb',2.6);if(v!==4)L.light(X(20.5),Z(17),W,.5,7,'bulb',2.6);
+  const up=v===2;if(v===7){for(let k=0;k<9;k++)prop.chair(L,X(2.5+(k%5)*2),0,Z(2+(k/5|0)*3),(k*3)%4)}
+  else if(v!==6){prop.rug(L,X(7),0,Z(6),4.6,3.2,[[.26,.08,.07],[.1,.16,.22],[.2,.17,.08]][v%3]);prop.sofa(L,X(7),0,Z(8.4),2,[[.33,.21,.15],[.18,.24,.2],[.3,.12,.12]][v%3]);prop.table(L,X(7),0,Z(6),1.5,.7);L.sbox(X(7),0,Z(1.6),2,.55,.6,[.3,.17,.08],M.wood);prop.tv(L,X(7),.55,Z(1.65),0,1.1);prop.lamp(L,X(12.2),Z(1.8),0);prop.plant(L,X(1.7),0,Z(1.7));prop.chair(L,X(2.6),0,Z(6),1)}
+  if(v===5){for(let k=0;k<4;k++)prop.tv(L,X(2+k*1.3),0,Z(9.3),2,.9);prop.tree(L,X(11),Z(8),0,2.6,1)}if(v===0||v===8)prop.tree(L,X(2.2),Z(8.7),0,2.5,1);if(v===0)prop.string(L,X(1.1),2.7,Z(1.1),X(12.9),2.7,Z(1.1));
+  prop.counter(L,X(17.5),0,Z(1.35),0,5);prop.fridge(L,X(21),0,Z(1.45),0);prop.table(L,X(19.5),0,Z(6),2,1.1);prop.chair(L,X(18),0,Z(6),1);prop.chair(L,X(21),0,Z(6),3);prop.chair(L,X(19.5),0,Z(7.2),2);
+  if(up){const m=[X(19.5),2.9,Z(8)];L.box(m[0],m[1]-.74,m[2],1.8,.06,1,[.32,.19,.09],M.wood);for(const q of[-.8,.8])for(const e of[-.4,.4])L.box(m[0]+q,2.55,m[2]+e,.07,.7,.07,[.32,.19,.09])}
+  prop.bed(L,X(2.4),0,Z(17.3),0,[[.18,.28,.45],[.2,.4,.25],[.5,.35,.1]][v%3]);L.sbox(X(4.1),0,Z(18.6),.5,.5,.5,[.3,.17,.08],M.wood);L.sbox(X(8.4),0,Z(16.5),.8,1.8,1.4,[.34,.2,.1],M.wood);
+  prop.bath(L,X(11.4),0,Z(18.4),0);prop.loo(L,X(14.4),0,Z(16),3);L.sbox(X(14.4),0,Z(18.3),.7,.8,.6,[.75,.75,.7]);
+  prop.win(L,X(1.06),1.6,Z(5),'x');prop.win(L,X(24.94),1.6,Z(5),'x');for(const[x,q]of[[3,0],[9.5,1],[15,2],[23,3]])prop.pic(L,X(x),1.6,Z(11.04),'z',[[.2,.3,.4],[.4,.2,.15],[.2,.3,.15],[.45,.38,.2]][(q+v)%4])};
+ let v=0;for(let j=0;j<3;j++)for(let i=0;i<3;i++)house(12+i*26,30+j*20-0,v++);
+ // front garden under an indoor night sky
+ L.carve(12,6,90,29,s.lawn,0,14);L.carve(21,24,24,29,s.path,0,14);for(const x of[31,57,83]){L.carve(x-9,29,x-8,31,s.homew,0,2.25);openDoor(L,x-8.5,29.5,'z',[.4,.1,.08]);L.light(x-7,28.3,W,.9,9,'bulb',2.6);for(const q of[-4,4])prop.win(L,x-8.5+q,1.6,28.94,'z',2,1.4)}
+ prop.fence(L,12.4,7,89,7,[.78,.76,.68],0);for(const[x,z]of[[18,14],[44,12],[70,16],[84,11]])prop.tree(L,x,z,0,5,x===44);for(let k=0;k<4;k++)L.light(22+k*18,18,[.5,.62,1],.45,14,'bulb',11);prop.snowman(L,36,18,0,1.1);L.sbox(56,0,19,1.9,1.2,4,[.12,.16,.2],M.metal);L.box(56,1.5,19.2,1.7,.6,2.1,[.03,.04,.05]);for(const q of[-.95,.95])for(const e of[-1.3,1.3])L.add(G.cyl,mul(mul(T(56+q,.32,19+e),RZ(1.571)),S(.64,.24,.64)),[.03,.03,.03]);
+ L.items.push({id:'gift5',x:88.3,y:0,z:88},{id:'gift6',x:24,y:0,z:9});L.subject('living',19,1,32);L.subject('stairs2',58,2,67,14);L.subject('porch',48.5,1.6,29,20);L.spot('spot9',50.5,42.5);L.spot('spot10',44,20);
+ L.mobs=[{k:'chair',x:20.5,z:38.5},{k:'chair',x:70.5,z:78.5}];L.menu=[23,1.6,38.5,18.5,1.1,32];return L}
+
+// ---------- Liminal Hotel ----------
+function buildHotel(){const L=newLevel(124,92,{name:'Liminal Hotel',fog:[.035,.014,.009],dens:.027,amb:[.032,.019,.012]}),s=STY,W=[1,.68,.36];lift(L,2,40,1);
+ L.carve(8,30,32,58,s.grand,0,6.5);for(const x of[13,26])for(const z of[34,52])L.fill(x,z,x+1,z+1);prop.rug(L,20,0,43.5,16,5,[.3,.04,.04]);L.light(20,43.5,W,1.2,17,'bulb',4.8);for(let k=0;k<10;k++){const a=k*.628;L.add(G.sphere,mul(T(20+Math.cos(a)*1.1,4.6,43.5+Math.sin(a)*1.1),S(.2,.3,.2)),[1,.8,.5],M.glow);L.glow(20+Math.cos(a)*1.1,4.6,43.5+Math.sin(a)*1.1,W,.9,-1)}
+ L.sbox(20,0,32.4,7,1.1,.9,[.3,.15,.07],M.wood);L.box(20,1.13,32.4,7.3,.07,1.1,[.1,.07,.06]);for(let k=0;k<24;k++)L.box(16.8+(k%8)*.9,1.7+(k/8|0)*.6,30.1,.7,.45,.16,[.22,.11,.05],M.wood);L.add(G.sphere,mul(T(22,1.22,32.4),S(.16,.12,.16)),[.8,.6,.2]);prop.lamp(L,16.6,31.2,0);
+ prop.sofa(L,12,0,50,0,[.35,.07,.06]);prop.sofa(L,12,0,54.5,2,[.35,.07,.06]);prop.table(L,12,0,52.2,1.3,.8);prop.tree(L,28,55,0,5,1);prop.plant(L,30.8,0,31.4,1.7);prop.plant(L,9.2,0,57,1.7);prop.sofa(L,28,0,36,3,[.35,.07,.06]);prop.string(L,8.1,5.6,30.1,31.9,5.6,30.1,true);
+ for(const z of[14,42,72])L.carve(32,z,118,z+3,s.hot,0,3);for(const x of[36,74,114])L.carve(x,14,x+3,75,s.hot,0,3);
+ let n=101;for(const z of[14,42,72])for(let x=40.5;x<113;x+=5){if(Math.abs(x-75.5)<3)continue;for(const q of[0,1]){const zz=q?z+2.94:z+.06,real=(n%7===3);if(real){const a=q?z+4:z-8;if(!L.open(x,q?z+5:z-4)&&!(z===42&&q)){L.carve(x-3|0,a,(x+3)|0,a+7,s.hroom,0,2.9);L.carve(x|0,q?z+3:z-1,(x|0)+1,q?z+4:z,s.hot,0,2.25);openDoor(L,(x|0)+.5,q?z+3.5:z-.5,'z',[.33,.17,.08]);prop.bed(L,x-1.7,0,q?a+5.8:a+1.2,q?2:0,[.4,.08,.07]);L.sbox(x+1.8,0,a+3.5,.7,.6,1.4,[.3,.16,.08],M.wood);if(n%2)prop.tv(L,x+1.8,.6,a+3.5,3,1);prop.lamp(L,x+2,q?a+6:a+1,0);prop.pic(L,x-2.44,1.6,a+3.5,'x',[.2,.25,.3]);n++;continue}}prop.door(L,x,0,zz,'z',[.33,.17,.08]);L.box(x+.8,1.65,zz,.22,.14,.1,[.7,.55,.2]);n++}
+  if((x*2|0)%4<2){L.add(G.cyl,mul(T(x+2.5,1.9,z+.12),S(.16,.3,.16)),[1,.72,.4],M.glow);L.glow(x+2.5,1.9,z+.2,W,1.3,-1);L.lights.push({x:x+2.5,z:z+1.4,col:W,I:.8,r:8.5})}}
+ for(const x of[36,74,114])for(let z=20;z<72;z+=7.5){if(!L.open(x+1,z|0))continue;L.add(G.cyl,mul(T(x+2.9,1.9,z),S(.16,.3,.16)),[1,.72,.4],M.glow);L.glow(x+2.7,1.9,z,W,1.2,-1);L.lights.push({x:x+1.5,z,col:W,I:.7,r:8});prop.pic(L,x+.05,1.6,z+2,'x',[.24,.16,.1],1.2,.9)}
+ for(const[x,z]of[[37.5,14.3],[115.5,74.7],[75.5,74.7]]){L.box(x,2.65,z,.9,.28,.1,[1,.06,.04],M.glow);L.glow(x,2.65,z,[1,.08,.05],1.8,-1);L.lights.push({x,z:z>50?z-1:z+1,col:[1,.1,.06],I:.8,r:7})}
+ L.carve(42,48,70,68,s.grand,0,8);L.carve(54,45,57,49,s.hot,0,3.4);L.light(50,58,W,1.1,15,'bulb',6);L.light(62,58,W,1.1,15,'bulb',6);for(const[x,z]of[[47,52],[47,63],[65,52],[65,63]]){L.add(G.cyl,mul(T(x,.74,z),S(1.8,.06,1.8)),[.8,.77,.7]);L.add(G.cyl,mul(T(x,.36,z),S(1.5,.72,1.5)),[.7,.67,.6]);L.solid(x-.8,z-.8,x+.8,z+.8,0,.8);prop.chair(L,x+1.4,0,z,3);prop.chair(L,x-1.4,0,z,1)}for(let k=0;k<5;k++)L.box(56+Math.sin(k*2)*3,.02+k*.002,58+Math.cos(k*2)*3,2.4,.02,2.4,[.3,.15,.07],M.wood);
+ L.sbox(56,0,66.4,9,.5,2.4,[.25,.12,.06],M.wood);prop.tv(L,56,.5,66.6,2,1.7);prop.string(L,42.1,7,48.1,69.9,7,48.1,true);
+ L.items.push({id:'gift7',x:115.5,y:0,z:16},{id:'gift8',x:43.4,y:0,z:66.8});L.subject('desk',20,1.4,31.6);L.subject('corridor',90,1.5,43.5,26);L.subject('ballroom',56,2,60,18);L.spot('spot11',75.5,43.5);
+ L.mobs=[{k:'bellhop',x:75.5,z:43.5,way:[[37,44],[75,43],[115,43],[115,73],[75,73],[37,73],[37,16],[75,15],[115,15]]}];L.menu=[84,1.6,43.4,60,1.4,43.6];return L}
+
+// ---------- Pipe Halls ----------
+function buildPipes(){const L=newLevel(112,92,{name:'Pipe Halls',fog:[.009,.007,.008],dens:.036,amb:[.014,.012,.014]}),s=STY,A=[1,.5,.22],R=[1,.12,.07],P=[[.34,.2,.12],[.22,.24,.24],[.3,.12,.08],[.2,.26,.2]];lift(L,2,40,1);
+ const run=(x0,z0,x1,z1)=>{L.carve(x0,z0,x1,z1,s.pipe,0,3.4);const h=x1-x0>z1-z0;for(let k=0;k<5;k++){const o=.3+k*.52,y=k<3?3.05-k*.05:[.5,1.1][k-3],r=[.2,.13,.17,.14,.1][k];if(k<3)h?prop.pipe(L,x0,y,z0+o+.4,x1,y,z0+o+.4,r,P[k]):prop.pipe(L,x0+o+.4,y,z0,x0+o+.4,y,z1,r,P[k]);else h?prop.pipe(L,x0,y,z0+.14,x1,y,z0+.14,r,P[k%4]):prop.pipe(L,x1-.14,y,z0,x1-.14,y,z1,r,P[k%4])}
+  const n=(h?x1-x0:z1-z0)/11|0;for(let k=0;k<n;k++){const t=6+k*11,x=h?x0+t:x0+1.5,z=h?z0+1.5:z0+t,c=(k+x0+z0)%3===0?R:A;L.light(x+(h?0:.9),z+(h?.9:0),c,.75,9,'bulb',2.6)}};
+ for(const z of[8,28,41,62,82])run(8,z,106,z+3);for(const x of[12,34,60,84,103])run(x,8,x+3,85);
+ // boiler room, tanks and the catwalk
+ L.carve(66,45,83,62,s.pipe,0,7);for(let k=0;k<4;k++){const x=69.5+(k%2)*9,z=48.5+(k/2|0)*8;L.add(G.cyl,mul(T(x,2.2,z),S(3,4.4,3)),P[k],M.metal);L.add(G.sphere,mul(T(x,4.4,z),S(3,1.4,3)),P[k],M.metal);L.solid(x-1.4,z-1.4,x+1.4,z+1.4,0,5);prop.pipe(L,x,4.8,z,x,7,z,.3,P[(k+1)%4]);L.box(x,1,z+1.5,.8,.7,.12,[1,.3,.06],M.glow);L.glow(x,1,z+1.7,[1,.3,.08],2.2);L.lights.push({x,z:z+2.4,col:[1,.4,.12],I:1,r:8})}
+ L.carve(74,44,77,45,s.pipe,0,3);L.carve(37,44,60,62,s.void,-9,7);L.carve(37,52,60,54,s.pipe,0,7);L.fill(60,44,61,52);L.fill(60,54,61,62);prop.rail(L,37,52.05,60,52.05,0);prop.rail(L,37,53.95,60,53.95,0);L.light(48.5,53,A,.8,12,'bulb',4.4);
+ L.carve(15,45,33,61,s.pipe,0,5);L.carve(22,44,25,45,s.pipe,0,3);for(let k=0;k<7;k++)prop.pipe(L,16+k*2.6,0,60.4,16+k*2.6,5,60.4,.25,P[k%4]);L.light(24,53,[.9,.95,1],.5,10,'bulb',3.6);for(let k=0;k<4;k++)L.sbox(18+k*3.6,0,50,1.6,1.9,.8,[.18,.2,.22],M.metal);prop.tv(L,30.5,0,58,2,1);
+ for(let k=0;k<60;k++)L.glow(14+((k*37)%90),1+(k%5)*.4,9+((k*53)%74),[.05,.045,.05],3,-1);
+ L.items.push({id:'gift9',x:104.5,y:0,z:10},{id:'gift10',x:31.6,y:0,z:59});L.subject('boilers',74,2,53,16);L.subject('catwalk',48,.5,53,16);L.spot('spot12',74.5,53);
+ L.mobs=[{k:'headhunter',x:85.5,z:83,way:[[13,29],[35,42],[61,63],[85,42],[104,29],[85,9],[35,83],[13,83],[74,53]]}];L.menu=[60,1.7,42.4,80,1.6,42.6];return L}
+
+// ---------- Empty Mall ----------
+function buildMall(){const L=newLevel(128,92,{name:'Empty Mall',fog:[.022,.016,.013],dens:.018,amb:[.028,.022,.018]}),s=STY,W=[1,.76,.48],R=rng(55);lift(L,2,40,1);
+ L.carve(8,28,120,58,s.mall,0,15);for(let x=16;x<118;x+=14)for(const z of[31,54]){L.fill(x,z,x+1,z+1)}
+ for(let x=22;x<118;x+=14){L.light(x,43,W,.95,16,'panel');L.light(x+6,33,W,.6,10,'bulb',5.4)}
+ // fountain and tree
+ L.carve(56,38,70,48,s.wet,-.5,15);L.carve(60,41,66,45,s.mall,.2,15);prop.tree(L,63,43,.2,9,1);for(const[a,b,c,d]of[[56,38,70,38],[56,48,70,48],[56,38,56,48],[70,38,70,48]])L.box((a+c)/2,.18,(b+d)/2,Math.abs(c-a)||.4,.4,Math.abs(d-b)||.4,[.55,.45,.36],M.concrete);L.lights.push({x:63,z:43,col:[.6,1,.6],I:.8,r:12});
+ // south terrace with stairs
+ L.carve(8,59,120,73,s.mall,4,15);L.fill(8,58,120,59);for(const x of[30,86]){for(let k=0;k<10;k++)L.carve(x,49+k,x+5,50+k,s.mall,.4*(k+1),15);L.carve(x,59,x+5,60,s.mall,4,15);prop.rail(L,x-.05,49,x-.05,58,1.5);prop.rail(L,x+5.05,49,x+5.05,58,1.5)}prop.rail(L,8,59.05,30,59.05,4);prop.rail(L,35,59.05,86,59.05,4);prop.rail(L,91,59.05,120,59.05,4);for(let x=14;x<118;x+=16)L.light(x,66,W,.8,12,'panel',9);
+ const neon=[[1,.15,.2],[.2,.6,1],[.2,1,.45],[1,.6,.1],[.8,.2,1]];
+ const store=(x,z,w,d,f,k,north)=>{L.carve(x,z,x+w,z+d,s.store,f,f+4);const dz=north?z+d:z-1;L.carve(x+w/2-2|0,dz,(x+w/2+2)|0,dz+1,s.store,f,f+3);const c=neon[k%5],fz=north?dz+1.12:dz-.12;L.box(x+w/2,f+3.7,fz,w*.6,.6,.12,c,M.glow);L.box(x+w/2,f+3.7,fz+(north?.05:-.05),w*.55,.34,.12,[.03,.02,.03]);for(let q=0;q<5;q++)L.box(x+w/2-w*.2+q*w*.1,f+3.7,fz+(north?.1:-.1),w*.055,.2+.1*(q%2),.1,c,M.glow);L.glow(x+w/2,f+3.7,fz+(north?.5:-.5),c,4,-1);L.lights.push({x:x+w/2,z:fz+(north?1.5:-1.5),col:c,I:.6,r:8});if(k%3)L.light(x+w/2,z+d/2,[1,.95,.85],.6,9,'panel');
+  for(const q of[-1,1])L.box(x+w/2+q*(w/4+1),f+1.4,fz,w/2-3,2.4,.05,[.1,.14,.16])};
+ for(let k=0;k<7;k++)store(10+k*15,15,12,12,0,k,true);for(let k=0;k<7;k++)store(10+k*15,74,12,12,4,k+2,false);
+ for(let k=0;k<14;k++){const x=10+(k%7)*15,f=k<7?0:4,z=k<7?15:74;if(k===2){for(let q=0;q<5;q++){prop.arcade(L,x+1.5+q*2.1,f,z+1,0,neon[q]);prop.arcade(L,x+1.5+q*2.1,f,z+6,0,neon[(q+2)%5])}continue}if(k===5){for(let q=0;q<6;q++)prop.tv(L,x+1.4+q*1.8,f,z+1,0,1);for(let q=0;q<5;q++)prop.tv(L,x+2.3+q*1.8,f+.86,z+1,0,1);continue}if(k===9){for(let q=0;q<12;q++)prop.chair(L,x+2+(q%4)*2.4,f,z+4+(q/4|0)*2.4,0);L.box(x+6,f+2,z+11.9,8,2.6,.1,[.75,.75,.7]);continue}
+  for(let q=0;q<4;q++){const c=[R()*.5+.1,R()*.4+.1,R()*.4+.1];L.sbox(x+2+q*2.6,f,z+5,1,1.3,5,[.45,.36,.26],M.wood);for(let e=0;e<6;e++)L.box(x+2+q*2.6,f+1.45,z+3+e*.8,.7,.3,.5,c)}}
+ for(const[x,z]of[[22,40],[46,46],[78,40],[104,46],[104,38]]){L.sbox(x,0,z,2.4,.5,2.4,[.45,.36,.28],M.concrete);prop.plant(L,x,.5,z,2.2);prop.sofa(L,x+2.4,0,z,1,[.2,.12,.08],1.8)}for(let k=0;k<8;k++)prop.table(L,44+k%4*4,4,62+(k/4|0)*4.5,1,1);prop.string(L,8.2,8,28.2,119.8,8,28.2,true);prop.string(L,8.2,9,57.8,119.8,9,57.8);prop.gift(L,60.6,.2,41.8,.8,[.55,.07,.07],[.8,.7,.4]);
+ L.items.push({id:'gift11',x:20.8,y:4,z:84.8},{id:'gift12',x:101,y:0,z:16});L.subject('fountain',63,4,43,24);L.subject('arcade',46,1.3,17,16);L.subject('tvshop',90,1.4,16,16);L.spot('spot13',63,64);
+ L.mobs=[{k:'mannequin',x:32.5,z:18.5},{k:'mannequin',x:106.5,z:22.5},{k:'mannequin',x:60.5,z:66.5},{k:'giant',x:110.5,z:50.5}];L.menu=[36,3.4,52,63,3.4,43];return L}
+
+// ---------- Dream Field ----------
+function buildDream(){const L=newLevel(116,112,{name:'Dream Field',fog:[.36,.55,.85],dens:.0062,amb:[.42,.44,.42],day:1}),s=STY;lift(L,2,50,1);
+ const hill=(x,z)=>{let h=0;for(const[a,b,r,k]of[[40,24,20,3.4],[92,30,22,4.6],[84,92,24,3.8],[30,92,18,2.6],[60,62,12,1]]){const d=Math.hypot(x-a,z-b)/r;if(d<1)h+=k*(1-d*d)**2}return h};
+ for(let z=4;z<108;z++)for(let x=8;x<112;x++){const h=x<13?0:Math.round(hill(x+.5,z+.5)/.2)*.2,p=Math.abs(z+.5-(53.5+Math.sin((x-8)*.09)*9*Math.min(1,(x-8)/12)))<1.7||(x>58&&x<62&&z>16&&z<98&&Math.abs(x+.5-60-Math.sin(z*.1)*1.2)<1.6);L.carve(x,z,x+1,z+1,p?s.path:s.field,h,34)}
+ const y=(x,z)=>L.f[L.i(x,z)];
+ // the sun hangs from the ceiling
+ L.add(G.sphere,mul(T(86,24,56),S(12,12,4)),[1,.72,.12],M.glow);for(let k=0;k<16;k++){const a=k*.3927;L.add(G.cone,mul(mul(T(86+.2,24+Math.sin(a)*8.6,56+Math.cos(a)*8.6),RX(1.571-a)),S(.9,k%2?4.2:6,2.8)),k%2?[1,.55,.08]:[1,.8,.2],M.glow)}L.add(G.sphere,mul(T(83.5,24,56),S(4,10.4,10.4)),[1,.8,.24],M.glow);for(const q of[-1,1]){for(let k=0;k<7;k++){const a=.3+k*.42;L.box(81.6,24.6-Math.sin(a)*.8,56+q*2+Math.cos(a)*1,.3,.22,.4,[.4,.2,.02],M.plain)}L.add(G.sphere,mul(T(81.8,22.8,56+q*3.3),S(.6,1.2,1.6)),[1,.5,.2],M.glow)}for(let k=0;k<11;k++){const a=.5+k*.214;L.box(81.6,23-Math.sin(a)*1.6,56+Math.cos(a)*2,.3,.24,.46,[.4,.2,.02],M.plain)}L.glow(80,24,56,[1,.7,.25],22,-1);
+ const R=rng(8);for(let k=0;k<26;k++){const x=12+R()*96,z=8+R()*96,h=14+R()*11;if(x>36&&Math.abs(z-56)<17)continue;for(let q=0;q<5;q++)L.add(G.sphere,mul(T(x+q*1.5-3,h+Math.sin(q*1.7)*.5,z+R()*1.4),S(2.8,1.5+R(),2.2)),[.72,.78,.85],M.glow);L.box(x,(h+34)/2,z,.03,34-h,.03,[.8,.85,.9])}
+ for(let k=0;k<420;k++){const x=10+R()*100,z=6+R()*100,h=y(x,z),c=[[1,.85,.2],[1,.4,.5],[1,1,1],[.6,.45,1]][k%4];if(L.s[L.i(x,z)]===s.path)continue;L.box(x,h+.12,z,.03,.24,.03,[.15,.4,.1]);L.box(x,h+.27,z,.16,.05,.16,c,0,k);L.box(x,h+.28,z,.06,.07,.06,[1,.7,.1])}
+ for(const[x,z,h]of[[22,34,6],[50,40,5],[74,20,7],[100,70,6],[40,76,6],[66,98,5],[20,72,5],[104,14,6]]){const g=y(x,z);L.add(G.cyl,mul(T(x,g+h*.25,z),S(.6,h*.5,.6)),[.35,.2,.1]);for(let q=0;q<5;q++)L.add(G.sphere,mul(T(x+Math.cos(q*1.26)*1.2,g+h*.62+(q%2)*.8,z+Math.sin(q*1.26)*1.2),S(3,2.8,3)),[.2,.5+.04*q,.12]);L.solid(x-.3,z-.3,x+.3,z+.3,g,g+h)}
+ // playground
+ {const g=y(46,58),px=46,pz=68,c=[.8,.12,.1],b=[.1,.3,.75],w=[.85,.7,.15];L.sbox(px,g,pz,2,1.8,2,b);for(let k=0;k<9;k++)L.box(px+1.3+k*.32,g+1.7-k*.19,pz,.42,.1,.9,c,0,0,-.53);for(let k=0;k<4;k++)L.sbox(px-1.2-k*.35,g,pz,.36,1.44-k*.4,1,w);for(const q of[-1,1])for(const e of[-1,1])L.box(px+q*.95,g+2.7,pz+e*.95,.1,1.9,.1,c);L.add(G.cone,mul(T(px,g+4,pz),S(3.2,1.2,3.2)),c);
+  for(const q of[-2,2]){L.box(px+10+q,g+1.3,pz-.7,.1,2.8,.1,b,0,0,0,.45);L.box(px+10+q,g+1.3,pz+.7,.1,2.8,.1,b,0,0,0,-.45)}L.box(px+10,g+2.55,pz,4.2,.1,.1,b);for(const q of[-.9,.9]){for(const e of[-.22,.22])L.box(px+10+q+e,g+1.5,pz,.03,2.1,.03,[.5,.5,.5]);L.box(px+10+q,g+.45,pz,.56,.06,.26,c)}
+  L.add(G.cyl,mul(T(px+4,g+.25,pz+7),S(3.4,.16,3.4)),w);for(let k=0;k<6;k++)L.box(px+4+Math.cos(k*1.047)*1.4,g+.75,pz+7+Math.sin(k*1.047)*1.4,.07,1,.07,c);L.solid(px+2.8,pz+5.8,px+5.2,pz+8.2,g,g+.34);L.box(px-4,g+.6,pz+6,4,.1,.4,b,0,0,.16);L.box(px-4,g+.3,pz+6,.3,.6,.4,c)}
+ // doors that stand by themselves, and a television on a hill
+ for(const[x,z,c]of[[30,50,[.7,.1,.1]],[76,66,[.1,.25,.7]],[60,24,[.75,.6,.1]],[92,88,[.5,.2,.6]]]){const g=y(x,z);prop.door(L,x+.5,g,z+.5,'z',c,2.3)}prop.tv(L,92,y(92,30),30,3,2);prop.sofa(L,87,y(87,30),30,1,[.65,.12,.1]);for(let x=22;x<36;x+=.01+3.4)prop.fence(L,x,86,x+3.4,86,[.92,.92,.88],y(x+1.7,86));
+ L.items.push({id:'gift13',x:40.5,y:y(40,24),z:24.5},{id:'gift14',x:108,y:y(108,104),z:104});L.subject('sun',82,23,56,70);L.subject('playground',46,2,68,22);L.subject('hilltv',92,y(92,30)+1,30,20);L.spot('spot14',60,63);
+ L.mobs=[];L.menu=[34,3,62,84,16,57];return L}
+
+// ---------- Quiet Office ----------
+STY.office=sty([.62,.63,.58],M.plaster,[.25,.28,.3],M.carpet,[.6,.61,.57],M.ceil);STY.glass=sty([.36,.42,.44],M.plaster,[.2,.24,.3],M.carpet,[.55,.57,.54],M.ceil);
+function buildOffice(){const L=newLevel(112,88,{name:'Quiet Office',fog:[.022,.026,.026],dens:.027,amb:[.036,.041,.04]}),W=[.86,.97,1],R=rng(909);lift(L,2,40,1);
+ L.carve(8,8,104,80,STY.office,0,3.1);
+ for(const x of[36,68])for(const[a,b]of[[8,20],[24,38],[46,60],[64,80]])L.fill(x,a,x+1,b);for(const z of[27,58])for(const[a,b]of[[8,14],[18,30],[33,50],[55,64],[72,84],[88,104]])L.fill(a,z,b,z+1);
+ for(let z=12;z<80;z+=9)for(let x=13;x<104;x+=9){if(!L.open(x,z)||R()<.3)continue;L.light(x,z,W,.72,10,'panel')}
+ const desk=(x,z,d,k)=>{const b=prop.grp(L,x,0,z,d),p=[.33,.38,.42];b(0,.7,0,1.6,.05,.75,[.5,.42,.32],M.wood);for(const q of[-.75,.75])b(q,0,0,.06,.7,.7,[.3,.3,.3]);b(0,0,-.45,2.2,1.35,.06,p);b(-1.08,0,.1,.06,1.35,1.1,p);b.s(1.7,.8,.76);if(k%4){b(.1,.75,-.12,.5,.38,.34,[.55,.53,.46]);b(.1,.8,.06,.4,.28,.02,k%5?[.02,.03,.03]:[.1,.35,.3],k%5?0:M.glow)}for(let q=0;q<3;q++)b(-.5+q*.1,.75,.1+q*.03,.21,.012*(q+1),.29,[.8,.8,.76]);const f=[[0,.75],[.75,0],[0,-.75],[-.75,0]][d];prop.chair(L,x+f[0],0,z+f[1],(d+2)%4,[.08,.09,.1],0)};
+ let k=0;for(const[x0,z0,nx,nz]of[[12,12,8,5],[42,12,9,5],[74,12,9,5],[42,64,9,5],[74,64,9,5]])for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*2.9,z=z0+j*3;if(R()<.18)continue;desk(x,z,j%2?0:2,k++)}
+ // meeting room, break area, print room
+ prop.table(L,22,0,68,7,2.2);for(let q=0;q<6;q++){prop.chair(L,19+q*1.2,0,66.3,0,[.08,.09,.1]);prop.chair(L,19+q*1.2,0,69.7,2,[.08,.09,.1])}L.box(22,1.7,79.94,4,1.8,.08,[.75,.76,.74]);prop.tv(L,13,.0,76,1,1.2);
+ prop.counter(L,14,0,31.4,0,6);prop.fridge(L,19,0,31.4,0);prop.table(L,14,0,36,1.4,1.4);prop.chair(L,14,0,37,2);prop.chair(L,15.2,0,36,3);for(const[x,z]of[[10,54],[34,54],[52,43],[66,43],[98,43],[102,30]])prop.plant(L,x,0,z,1.4);
+ for(let q=0;q<5;q++){const b=prop.grp(L,76+q*4,0,31,0);b(0,0,0,1.1,.95,.75,[.62,.62,.58]);b(0,.95,-.05,1.06,.12,.6,[.5,.5,.48]);b(.3,1.07,.25,.3,.03,.14,[.2,.7,.4],M.glow);b.s(1.1,.75,1.1)}for(let q=0;q<70;q++)L.box(74+R()*26,.012+q*.0004,33+R()*20,.22,.01,.3,[.8,.8,.76],0,R()*6);
+ for(let q=0;q<7;q++)L.sbox(42+q*1.1,0,56.6,1,1.5,.6,[.4,.43,.42],M.metal);for(const[x,z]of[[50,34],[58,34],[50,50]]){prop.sofa(L,x,0,z,0,[.12,.2,.26])}prop.tree(L,54,41,0,2.7,1);prop.string(L,37.1,2.9,28.1,67.9,2.9,28.1);
+ for(let q=0;q<7;q++)prop.win(L,103.94,1.7,12+q*10,'x',3,1.6);
+ L.items.push({id:'gift15',x:102.6,y:0,z:78.4},{id:'gift16',x:10,y:0,z:78.4});L.subject('meeting',22,1,68);L.subject('copiers',84,1,31);L.spot('spot15',54,45);
+ L.mobs=[{k:'misprint',x:88.5,z:44.5,way:[[88,44],[100,56],[86,60],[70,62],[38,62],[38,43],[60,44],[72,25],[102,25]]}];L.menu=[40,1.6,43,70,1.4,43.5];return L}
+
+// ---------- Empty Studio ----------
+STY.oak=sty([.8,.79,.74],M.plaster,[.5,.31,.14],M.wood,[.7,.69,.64],M.ceil);STY.green=sty([.76,.75,.7],M.plaster,[.12,.25,.12],M.carpet,[.66,.65,.6],M.ceil);STY.set=sty([.46,.45,.42],M.plaster,[.1,.21,.1],M.carpet,[.07,.07,.07],M.ceil);STY.facade=sty([.62,.6,.54],M.siding,[.2,.18,.16],M.concrete,[.07,.07,.07],M.ceil,{opaque:1});
+prop.speaker=(L,x,z,d,h=1.5,y=0)=>{const b=prop.grp(L,x,y,z,d),k=[.035,.034,.036];b(0,0,0,.72,h,.62,k);b(0,.03,.3,.64,h-.06,.03,[.055,.055,.058]);for(let q=0;q<(h>1.2?2:1);q++){const yy=h*.27+q*.52;b.g('sphere',0,yy,.31,.5,.5,.09,[.09,.09,.095]);b.g('sphere',0,yy,.345,.2,.2,.07,[.02,.02,.02])}b.g('sphere',0,h-.2,.32,.16,.16,.06,[.12,.12,.13]);b.s(.72,.62,h)};
+function buildStudio(){const L=newLevel(112,92,{name:'Empty Studio',fog:[.026,.024,.02],dens:.02,amb:[.085,.082,.073]}),s=STY,W=[1,.96,.86],D=[1,.1,.06],R=rng(313);lift(L,2,40,1);
+ L.carve(8,34,20,53,s.oak,0,3.3);L.light(14,38,W,.8,10,'panel');L.light(14,48,W,.8,10,'panel');
+ // the room of speakers, with a mirror along one wall
+ L.carve(21,28,48,58,s.oak,0,5);for(const z of[37,48])L.carve(20,z,21,z+3,s.oak,0,2.5);for(const[x,z]of[[28,35],[41,35],[28,50],[41,50],[34,43]])L.light(x,z,W,.82,12,'panel');
+ for(let k=0;k<24;k++){const x=23.5+(k%6)*4.3+R()*1.4,z=31+(k/6|0)*6.6+R()*2.2;if(Math.abs(z-43)<1.8&&x>43||x>45.5||(z>53.5&&x>28&&x<33))continue;const q=R()*4|0;const hh=R()<.35?.9:1.55;prop.speaker(L,x,z,q,hh);if(R()<.3)prop.speaker(L,x,z,q,.9,hh)}
+ for(let k=0;k<6;k++)L.box(24+k*4,1.7,28.05,3.8,2.9,.08,[.55,.62,.64],M.metal);L.box(34.4,.2,28.2,24.4,.14,.2,[.4,.25,.12],M.wood);
+ for(let k=0;k<30;k++)L.box(24+R()*20,.015,31+R()*24,1.2+R()*2,.03,.035,[.03,.03,.03],0,R()*6);
+ // green corridor joining everything
+ L.carve(48,41,106,45,s.green,0,3);for(let x=54;x<104;x+=10)L.light(x,43,W,.66,9,'panel');for(const x of[56,66,78,90])prop.pic(L,x,1.6,44.95,'z',[[.4,.3,.2],[.2,.3,.36],[.4,.16,.12],[.24,.3,.18]][(x/2|0)%4],1.1,.8);
+ // playroom
+ L.carve(50,16,71,40,s.oak,0,4);L.carve(58,40,60,41,s.oak,0,2.4);L.light(56,23,W,.8,12,'panel');L.light(65,33,W,.75,12,'panel');prop.rug(L,60,0,28,9,7,[.12,.2,.4]);prop.rug(L,55,0,35,4,3,[.45,.12,.1]);
+ const C=[[.7,.1,.08],[.1,.3,.7],[.8,.6,.1],[.1,.45,.18]];for(let k=0;k<26;k++){const a=.3+R()*.35;L.box(56+R()*9,a/2,23+R()*9,a,a,a,C[k%4],0,R()*3)}L.sbox(66,0,20,1.6,1.5,1.6,C[1]);for(let k=0;k<8;k++)L.box(66,1.4-k*.17,21.1+k*.3,.9,.09,.42,C[2],0,0,0,.52);for(let k=0;k<3;k++)L.sbox(66,0,19-k*.32,.9,1.1-k*.36,.32,C[0]);
+ for(let k=0;k<5;k++)prop.chair(L,52+k*1.5,0,18.2,0,C[k%4]);prop.tv(L,51.2,0,28,1,1.3);for(let k=0;k<9;k++)L.add(G.sphere,mul(T(68+R()*2,.2,35+R()*4),S(.4,.4,.4)),C[k%4]);
+ // indoor street of house fronts, lit red from inside
+ L.carve(52,48,96,82,s.set,0,9);L.carve(60,45,63,48,s.green,0,2.8);
+ for(const[a,b,c,d]of[[54,50,59,60],[54,64,59,76],[68,58,78,66],[84,50,94,58],[84,64,94,76]]){L.carve(a,b,c,d,s.facade,4.2,9);const mx=(a+c)/2,mz=(b+d)/2;for(const q of[-1,1])L.box(mx,5.4,mz+q*(d-b)/4,c-a+.7,.22,(d-b)/2*1.17,[.13,.1,.09],M.siding,0,0,q*.42);
+  for(const e of[-1,1]){const x=e<0?a-.04:c+.04;if(!L.open(e<0?a-1:c+1,mz))continue;prop.door(L,x,0,mz,'x',[.32,.3,.27]);for(const q of[-.3,.3]){L.box(x,1.8,mz+q*(d-b),.08,1.3,1.3,[1,.08,.05],M.glow);L.box(x+e*.05,1.8,mz+q*(d-b),.05,1.3,.07,[.6,.58,.5]);L.box(x+e*.05,1.8,mz+q*(d-b),.05,.07,1.3,[.6,.58,.5]);L.glow(x+e*.3,1.8,mz+q*(d-b),[.8,.06,.04],2.2,-1)}L.lights.push({x:x+e*1.3,z:mz,col:D,I:.85,r:9})}}
+ L.light(73,53,W,.5,12,'panel');L.light(64,72,W,.42,11,'panel');L.light(80,79,W,.35,10,'panel');prop.fence(L,62,62,66,62,[.7,.68,.6]);prop.fence(L,79,69,83,69,[.7,.68,.6]);prop.tree(L,64.5,79,0,3.6);prop.tree(L,81,49.6,0,3);for(let k=0;k<4;k++)prop.speaker(L,70+k*1.1,80.8,2,1.55);
+ // office space, where it likes to stand
+ L.carve(76,10,106,40,s.oak,0,3.2);L.carve(86,40,89,41,s.oak,0,2.6);for(const[a,b,c,d]of[[85,10,86,17],[85,21,86,31],[95,17,96,29],[95,33,96,40]])L.fill(a,b,c,d);for(const[x,z]of[[80,15],[80,34],[90,25],[101,15],[101,34]])L.light(x,z,W,x===90?.45:.72,11,'panel');
+ for(const[x,z,d]of[[79,20,1],[79,24,1],[90,13,0],[100,20,3],[100,25,3],[90,36,2],[103,37,2]]){prop.table(L,x,0,z,1.6,.9);L.box(x,.98,z,.5,.4,.36,[.5,.48,.42]);prop.chair(L,x+[0,1,0,-1][d],0,z+[1,0,-1,0][d],(d+2)%4,[.1,.1,.11],0)}for(const[x,z]of[[77,38.8],[104.8,11],[94,39]])prop.plant(L,x,0,z,1.5);prop.sofa(L,90,0,18.6,0,[.14,.22,.16]);prop.lamp(L,92,18.6,0);
+ // crawl ways: low enough for you, too low for it
+ L.carve(71,30,76,32,s.oak,0,1.25);L.carve(29,58,31,63,s.oak,0,1.25);L.carve(24,63,39,73,s.oak,0,3);L.light(31,68,[1,.7,.4],.6,9,'bulb',2.7);prop.speaker(L,26,71.6,1,1.55);prop.tv(L,37.8,0,68,3,1.3);prop.sofa(L,34,0,68,1,[.3,.2,.14]);L.carve(39,66,52,68,s.oak,0,1.25);
+ L.carve(96,41,106,82,s.oak,0,3.6);for(const z of[52,64,76])L.light(101,z,W,.55,11,'panel');for(let k=0;k<5;k++)prop.win(L,105.94,1.8,50+k*6.5,'x',2.4,1.9);L.box(96,3.55,60,.2,.1,4,[.7,.7,.66]);
+ L.items.push({id:'gift17',x:26,y:0,z:65},{id:'gift18',x:104.6,y:0,z:80.6});L.subject('speakers',34,1.2,43,16);L.subject('fronts',78,1.9,62,20);L.subject('playroom',62,1,27,16);L.spot('spot16',73,54.5);
+ L.mobs=[{k:'still',x:90.5,z:30.5,way:[[90,28],[80,28],[88,36],[101,29],[101,60],[80,43],[90,14],[73,55],[90,30],[101,43],[62,43]]}];L.menu=[24,1.7,55,38,1.5,38];return L}
