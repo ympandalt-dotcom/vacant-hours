@@ -2,7 +2,7 @@
 // GitHub Pages can't run a server, so players find each other through a free public message server (MQTT over a web socket).
 // Anyone could listen on it, so everything is scrambled with a key made from the room code. Never send anything private.
 // Want your own server? Put its wss:// address first in this list. Everybody has to use the same list.
-const ONLINE_SERVERS=window.ONLINE_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const ONLINE_SERVERS=window.ONLINE_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const ONLINE_MAX=12;
 const online=(()=>{
  const enc=new TextEncoder,dec=new TextDecoder,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>(v%36).toString(36)).join('');
