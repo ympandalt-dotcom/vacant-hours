@@ -3,7 +3,7 @@ const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPrefe
 const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;uniform mat4 uVP,uM;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
 void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
 const FS=`precision highp float;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
-uniform sampler2D uL,uTV;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
+uniform sampler2D uL,uTV,uK;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP;uniform vec3 uQD;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){vec3 N=normalize(vN),V=vP-uE;float d=length(V);V/=d;float m=uMO>=0.?uMO:floor(vM+.5);vec3 c=vC*uTint;
@@ -26,7 +26,8 @@ void main(){vec3 N=normalize(vN),V=vP-uE;float d=length(V);V/=d;float m=uMO>=0.?
  else if(m<15.5){c*=.8+.24*n(p*.8)+.14*n(p*5.);c*=.96+.1*n(p*31.)*k;}
  else if(m<16.5){vec2 q=p*1.7;q.x+=.5*mod(floor(q.y),2.);vec2 g=fract(q)-.5;float a2=atan(g.y,g.x),e=length(g);c*=1.-.2*smoothstep(.03,.0,e-.16-.05*cos(a2*5.))*mix(.3,1.,k);c*=.93+.1*step(.5,fract(p.x*3.4));if(fract(vP.y/4.)<.24&&vP.y<1.&&abs(N.y)<.5)c*=.8;}
  else if(m<17.5)c*=.6+.5*n(p*.7)+.5*n(p*vec2(26.,19.))*mix(.4,1.,k);
- else gloss=.3;
+ else if(m<18.5)gloss=.3;
+ else{vec3 t=texture2D(uK,vU).rgb;c*=t*t*1.25;gloss=.08;}
  vec3 lm=texture2D(uL,(vP.xz+N.xz*.55)/uSz).rgb;lm=lm*lm*4.;
  float up=N.y>.6?1.:N.y<-.6?.45:.76+.16*N.y;vec3 L=(lm*up+uAmb)*uDim;
  vec3 q=vP-uFP;float fd=length(q);q/=fd;float sp=dot(q,uFD),fl=smoothstep(.86,.965,sp)*(.72+.28*smoothstep(.97,.995,sp));
@@ -51,6 +52,9 @@ const DG={};for(const k in G){const g=G[k],v=[];for(let i=0;i<g.length;i+=8)v.pu
 function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);const a=P1.a,A=(l,n,o)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,48,o*4)};A(a.aP,3,0);A(a.aN,3,3);A(a.aC,3,6);A(a.aM,1,9);A(a.aU,2,10)}
 function texture(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
 const tvTex=texture(),ID=T(0,0,0);
+// The Caroler's skin lives on its own texture unit for the whole game.
+const carTex=texture();gl.useProgram(P1.p);gl.uniform1i(P1.u.uK,2);
+{const put=img=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,carTex);img?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([60,30,20]));gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=CAROLER.tex}
 
 // Light map: every lamp is traced across the floor plan once, so walls cast real shadows.
 function bakeLights(L){const R=2,W=L.W*R,H=L.H*R,a=new Float32Array(W*H*3),op=new Uint8Array(L.W*L.H);for(let i=0;i<op.length;i++)op[i]=!L.s[i]||L.s[i].opaque?1:0;
