@@ -1,5 +1,0 @@
-<!doctype html><meta name=robots content=noindex><title>check</title><pre id=o style="white-space:pre-wrap">start
-</pre><script>
-const o=document.getElementById('o'),P=(...a)=>o.textContent+=a.join(' ')+'\n',B='https://avatar-obj--vantablues.on.websim.com/api/';
-(async()=>{for(const u of['roblox-user?id=156','roblox-avatar-3d?id=156','roblox-avatar-download?id=156&includeModel=1']){try{const t=performance.now(),r=await fetch(B+u),b=await r.arrayBuffer();P('OK',u,r.status,b.byteLength,(performance.now()-t|0)+'ms',r.headers.get('content-type'),new TextDecoder().decode(b.slice(0,200)))}catch(e){P('BLOCKED',u,e.message)}}P('DONE')})()
-</script>
