@@ -1,8 +1,9 @@
 // ---------- The Outage ----------
-// Nobody can see it. Lamps near it stutter, and now and then it takes the power for one to five minutes.
+// Nobody can see it. Lamps near it stutter, and in the Backrooms it sometimes takes the power for one to five minutes.
 // The timetable comes from the clock, so everybody in the same place loses the light at the same moment.
 const SLOT=600;
-function outage(k,now=Date.now()/1000){if(!k||k==='dream')return null;const s=Math.floor(now/SLOT);let h=2166136261;for(const c of k+s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const r=()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return(h>>>0)/4294967296};r();if(r()>.6)return null;const a=s*SLOT+50+r()*220,b=a+60+r()*240;return{a,b,now}}
+function outage(k,now=Date.now()/1000){if(k!=='lobby')return null; // only the Backrooms lose power
+ const s=Math.floor(now/SLOT);let h=2166136261;for(const c of k+s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}const r=()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return(h>>>0)/4294967296};r();if(r()>.6)return null;const a=s*SLOT+50+r()*220,b=a+60+r()*240;return{a,b,now}}
 let power=1,out=false,outT=9,gh=null,ghT=25+Math.random()*30,ghHeard=0,seenKey='';
 const soft=()=>sv.flick===false;
 // Slow, uneven stutter: never more than about two flashes a second
