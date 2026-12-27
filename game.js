@@ -176,7 +176,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Arrives after 10 to 20 minutes. Listens and hunts. Wears the head of the last person he killed'],
  caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
- bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
+ nutcracker:['Entities','Nutcracker','Festive Rooms. It has a gun, so get a wall between you'],bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Sits in the blue house, flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
  bellhop:['Entities','Bellhop','Follow the music, take the card, and let him read it'],
@@ -245,6 +245,7 @@ let mobs=[],own=[],fieldT=0,shots=[],spawnT=40,ticket=0,rolling=null;
 // ai: how it hunts. kill: touching it ends your run. Shared entities are run by one player per floor and copied to the rest.
 const KIND={
  headhunter:{ai:'stalk',sp:4.9,walk:1.7,eye:2.2,kill:1},
+ nutcracker:{ai:'shoot',area:1,see:24,sp:2.7,walk:1.2,eye:1.6,kill:0,stun:3},
  caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
  bellhop:{ai:'ticket',see:15,sp:6.6,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
  still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
@@ -254,13 +255,13 @@ function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:
 function flow(tx,tz,max=1e5){const W=L.W,n=W*L.H,d=new Int16Array(n).fill(-1),q=[L.i(tx,tz)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h];if(d[i]>=max)break;for(const j of[i+1,i-1,i+W,i-W]){if(j<0||j>=n||d[j]>=0||!L.s[j]||L.s[j].opaque)continue;if(Math.abs(L.f[i]-L.f[j])>.6||L.c[j]-L.f[j]<1.9||L.s[j]===STY.lift)continue;d[j]=d[i]+1;q.push(j)}}return d}
 let gloom=0;
 // only the Caroler may set foot in the red rooms
-const redCell=j=>L.key==='lobby'&&(j/L.W|0)>131&&(j/L.W|0)<190&&j%L.W>61&&j%L.W<105;
+const redCell=j=>L.key==='lobby'&&((j/L.W|0)>131&&(j/L.W|0)<188&&j%L.W>61&&j%L.W<105||(j/L.W|0)>=188&&j%L.W>=90);
 // nothing gets into the blue house
 const safeCell=j=>L.key==='lobby'&&(j/L.W|0)>152&&(j/L.W|0)<167&&j%L.W>126&&j%L.W<150,noGo=j=>redCell(j)||safeCell(j)||homeCell(j);
-function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd&&(e.k==='caroler'||!noGo(j)||homeCell(j)&&homeCell(i))){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
+function follow(e,f,sp,dt){const W=L.W,i=L.i(e.x,e.z);let b=i,bd=f[i]<0?1e4:f[i];for(const j of[i+1,i-1,i+W,i-W,i+W+1,i+W-1,i-W+1,i-W-1])if(f[j]>=0&&f[j]<bd&&(e.k==='nutcracker'?redCell(j):e.k==='caroler'||!noGo(j)||homeCell(j)&&homeCell(i))){const dg=j-i,ax=((j%W)-(i%W));if(ax&&Math.abs(dg)>1&&(f[i+ax]<0||f[i+(dg-ax)]<0))continue;bd=f[j];b=j}
  const tx=b%W+.5,tz=(b/W|0)+.5,dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,sp*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.walk+=s*2;if(d>.05)turnTo(e,dx,dz,dt);e.y=lerp(e.y,L.f[L.i(e.x,e.z)],Math.min(1,dt*9))}
 const turnTo=(e,dx,dz,dt)=>e.yaw+=wrap(Math.atan2(dx,dz)-e.yaw)*Math.min(1,dt*7);
-const near=e=>Math.hypot(e.x-pl.x,e.z-pl.z),inArea=p=>L.key!=='lobby'||(p.z>132.6&&p.x>62&&p.x<104);
+const near=e=>Math.hypot(e.x-pl.x,e.z-pl.z),inArea=p=>L.key!=='lobby'||(p.z>132.6&&p.x>62&&p.x<104&&p.z<188)||(p.z>=188&&p.x>=90);
 const seen=(e,h)=>{if(!cam.first&&near(e)<4.2){const X=e.x-pl.x,Z=e.z-pl.z;return(X*cam.dx+Z*cam.dz)/(Math.hypot(X,Z)||1)>.25}const dx=e.x-cam.x,dy=e.y+h-cam.y,dz=e.z-cam.z,d=Math.hypot(dx,dy,dz);return(dx*cam.dx+dy*cam.dy+dz*cam.dz)/d>.62&&sight(cam.x,cam.y,cam.z,e.x,e.y+h,e.z)};
 function whistle(){if(mode!=='play'||busy)return;tone(2350,.16,.16);tone(2100,.16,.3,.14);wh++;say('You whistle. Something might have heard')}
 let wh=0;const whSeen=new Map(),flows=new Map();
@@ -320,7 +321,7 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
    if(e.in>.9&&(!w||e.rage>0)){e.hot=1;follow(e,f,e.rage>0?q.sp+.6:q.sp,dt)}continue}
   if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
-  if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.5?1:0;if(e.aim>1.7){e.aim=-1.6;const l=Math.hypot(T.x-e.x,T.z-e.z),v=11;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
+  if(q.ai==='shoot'){const s=T&&spy(e,T,q.see);e.hot=0;if(s){turnTo(e,T.x-e.x,T.z-e.z,dt);if(d>9)follow(e,f,q.sp,dt);e.aim=(e.aim||0)+dt;e.chase=e.aim>.25?1:0;if(e.aim>1.45){e.aim=-1.5;const l=Math.hypot(T.x-e.x,T.z-e.z),v=15;shots.push({x:e.x+(T.x-e.x)/l*.7,y:e.y+1.15,z:e.z+(T.z-e.z)/l*.7,vx:(T.x-e.x)/l*v,vz:(T.z-e.z)/l*v,vy:(T.y+1-e.y-1.15)/l*v,t:0,n:++shotN})}}else{e.aim=Math.min(0,(e.aim||0)+dt);e.chase=0;patrol(e,q,dt)}continue}
   // The Bellhop: 0 walks his round, 4 has seen you and runs up, 5 tips his hat, 1 waits while you look for the card, 3 runs up to collect it, 6 reads it and goes, 2 time is up
   if(q.ai==='ticket'){e.cool=(e.cool||0)-dt;const tp=P.find(p=>p.id===e.tgt),to=(st,left)=>{e.st=st;e.left=left};if(e.st&&!tp){to(0,0);e.tgt=null;e.cool=20}
    if(!e.st){e.hot=0;if(e.cool<0){const s2=P.find(p=>spy(e,p,q.see));if(s2){to(4,14);e.tgt=s2.id;continue}}patrol(e,q,dt);continue}
@@ -357,7 +358,8 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
   if(e.k==='bellhop'){if(e.st!==e.seen){e.seen=e.st;if(e.tgt===me()){if(e.st===5)setTimeout(()=>{if(e.st!==5||mode!=='play')return;say('Follow the music');if(!bellPlay('task',1)){tone(880,.2,.5);tone(1108,.16,.5,.16);tone(1318,.14,.7,.32)}},800);if(e.st===3)say('He is coming for the card. Stay where you are');if(e.st===6){tone(660,.14,.4);tone(880,.12,.6,.2)}if(e.st===2){say('Time is up. Run');tone(70,.4,1.4,0,'sawtooth')}}}
    if(e.tgt===me()&&(e.st===1||e.st===5)){const t=$('tick');t.hidden=false;t.textContent=e.st===5?'Follow the music':`Follow the music: ${Math.max(0,Math.ceil(e.left))}`;const D=Math.hypot(e.tx-pl.x,e.tz-pl.z);e.mt=(e.mt||0)-dt;if(e.mt<0&&ticket!==e.no){e.mt=.27;e.mn=(e.mn||0)+1;const N2=[659,587,494,587,659,784,659,0,587,523,440,523,587,659,494,0][e.mn%16];if(N2)tone(N2,.2*Math.max(.04,1-D/34)**1.4,.5,0,'triangle')}}else if(e.tgt===me())$('tick').hidden=true}}
  if(!mobs.some(e=>e.k==='bellhop'&&e.tgt===me()&&(e.st===1||e.st===5)))$('tick').hidden=true;
- for(const s of shots){if(!s.snd){s.snd=1;const d=Math.hypot(s.x-pl.x,s.z-pl.z);if(d<25)burst(300,.7,.7*(1-d/26),.25,'lowpass')}}
+ for(const e of mobs)if(e.k==='nutcracker'){if(e.chase>0&&!e.cocked&&near(e)<26){burst(2400,3,.3,.05);setTimeout(()=>burst(1700,3,.35,.06),130)}e.cocked=e.chase>0}
+ for(const s of shots){if(!s.snd){s.snd=1;const d=Math.hypot(s.x-pl.x,s.z-pl.z);if(d<40){const v=1-d/42;burst(1500,.5,.9*v,.12);burst(140,.7,1.1*v,.55,'lowpass')}}if(!safe&&Math.hypot(s.x-pl.x,s.z-pl.z)<.55&&s.y>pl.y&&s.y<pl.y+pl.h+.15)return lose('nutcracker')}
  heart-=dt;if(fear>.15&&heart<0){heart=1.1-Math.min(1,fear)*.6;tone(52,.5*fear,.2);tone(46,.4*fear,.22,.16)}}
 
 // ---------- Playing together ----------
@@ -449,7 +451,7 @@ const moved=e=>{const m=e.walk!==e.w0;e.w0=e.walk;if(m)e.wm=time;return time-(e.
 const cardAt=b=>{const c=(L.cards||[]).find(c=>Math.abs(c[0]-b.tx)<.06&&Math.abs(c[2]-b.tz)<.06);return c?c[1]:(L.f[L.i(b.tx,b.tz)]||0)+.05};
 function cardMesh(m){part('box',mul(m,mul(T(0,-.01,0),S(.34,.01,.24))),[.5,.02,.03]);part('box',mul(m,S(.34,.012,.24)),[.86,.83,.74]);part('box',mul(m,mul(T(-.13,.004,0),S(.085,.014,.245))),[.6,.03,.03]);for(let q=0;q<4;q++)part('box',mul(m,mul(T(.03,.008,-.07+q*.045),S(q?.2:.12,.006,.012))),[.12,.1,.09])}
 function drawEnts(){if(!sv.calm&&!smash)for(const e of[...mobs,...own])if(!hidden(e)&&Math.hypot(e.x-cam.x,e.z-cam.z)<60)DRAW[e.k](e);
- for(const s of shots)part('sphere',mul(T(s.x,s.y,s.z),S(.2,.2,.2)),[.4,.2,.08]);
+ for(const s of shots)for(let k=0;k<4;k++)part('sphere',mul(T(s.x-s.vx*k*.018,s.y-s.vy*k*.018,s.z-s.vz*k*.018),S(.11-k*.02,.11-k*.02,.11-k*.02)),[1,.8-k*.12,.35],M.glow);
  for(const b of mobs)if(b.k==='bellhop'&&b.st===1&&b.tgt===me()&&ticket!==b.no){const c=cardAt(b),m=mul(T(b.tx,c+.02,b.tz),mul(RY(.5),S(.75,.75,.75)));cardMesh(m);for(let q=0;q<4;q++){const a=time*1.3+q*1.57;part('sphere',mul(T(b.tx+Math.cos(a)*.24,c+.12+Math.sin(time*2+q)*.07,b.tz+Math.sin(a)*.24),S(.02,.02,.02)),[1,.85,.4],M.glow)}}
  if(L.dice){const r=rolling,m=mul(T(L.dice.x,L.f[L.i(L.dice.x,L.dice.z)]+.2+(r?Math.abs(Math.sin(r.t*7))*.5*(1.7-r.t):0),L.dice.z),r?mul(RX(r.t*13),RZ(r.t*9)):ID),p=pen(m);p('box',0,0,0,.36,.36,.36,[.85,.84,.8]);const n=r?r.n:diceTop,D=[[0,0],[-.1,-.1],[.1,.1],[-.1,.1],[.1,-.1],[-.1,0],[.1,0]];for(const i of[[],[0],[1,2],[0,1,2],[1,2,3,4],[0,1,2,3,4],[1,2,3,4,5,6]][n])p('sphere',D[i][0],.18,D[i][1],.065,.03,.065,[.02,.02,.02]);for(const s of[-1,1]){p('sphere',0,0,s*.18,.07,.07,.03,[.02,.02,.02]);for(const q of[-.09,.09])p('sphere',s*.18,q,q,.03,.07,.07,[.02,.02,.02])}}
  for(const d of L.doors){if(Math.hypot(d.x-cam.x,d.z-cam.z)>45)continue;const m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65))));if(L.hotelDoors){hotelLeaf((a,y,z,w,h,t,c,mt)=>part('box',mul(m,mul(T(.48+a,y,z),S(w,h,t))),c,mt));continue}part('box',mul(m,mul(T(.48,1.1,0),S(.96,2.2,.07))),d.c);for(const y of[.62,1.6])for(const x of[.27,.69])part('box',mul(m,mul(T(x,y,0),S(.31,.74,.1))),d.c.map(v=>v*.84));for(const y of d.k?[.78,1.12,1.42]:[1.02])part('sphere',mul(m,mul(T(.87,y,0),S(.08,.08,.26))),[.7,.55,.2])}

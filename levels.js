@@ -280,7 +280,7 @@ function tube(L,x,y,z,ry,path,r,cols,turns){const n=cols.length,c=Math.cos(ry),s
  for(let i=0;i<P.length-1;i++)for(let k=0;k<n;k++){const a=at(i,k),b=at(i,k+1),d=at(i+1,k+1),e=at(i+1,k);for(const q of[a,b,d,a,d,e])L.v.push(...q,...cols[k],0,0,0)}}
 const caneP=(h,r)=>{const o=[];for(let k=0;k<=12;k++)o.push([0,h*k/12]);for(let k=1;k<=10;k++){const a=k/10*3.3;o.push([r-Math.cos(a)*r,h+Math.sin(a)*r])}return o},archP=(w,h)=>{const o=[];for(let k=0;k<=9;k++)o.push([-w,h*k/9]);for(let k=1;k<16;k++){const a=k/16*3.1416;o.push([-Math.cos(a)*w,h+Math.sin(a)*w])}for(let k=9;k>=0;k--)o.push([w,h*k/9]);return o};
 // The Caroler's rooms, from the recording: a dark room with one lit tree, and through the arch a red hall of candy canes.
-const redZone=(x,z)=>z>132.9&&x>62&&x<104;
+const redZone=(x,z)=>z>132.9&&x>62&&x<104&&z<188;
 // ---------- The way down: Backrooms, Poolrooms, Pipedreams, Liminal Hotel ----------
 // A doorway you walk up to. Each one is dressed like the place on the other side, and there is one leading back.
 const way=(L,x,z,to,name,at)=>(L.portals=L.portals||[]).push({x,z,t:name,to,at});
@@ -337,10 +337,56 @@ function redRooms(L){const n0=L.lights.length;const R=[1,.1,.07],s=STY,rd=[.85,.
  for(const[x,z,a]of[[74.5,170.5,0],[90.5,170.5,0],[82.5,180.5,0],[98.5,180.5,0],[70.5,175.5,1.571],[86.5,175.5,1.571]])stripes(x,z,1.7,1.9,a);
  prop.tree(L,82.5,178,0,3.4,1);prop.tree(L,64.5,186,0,3.2,1);prop.tree(L,101.5,166,0,3,1);prop.gift(L,81.4,0,176.8,.5,[.4,.05,.05],[.7,.6,.4]);prop.gift(L,83.8,0,177,.4,[.05,.2,.09],[.6,.1,.08]);
  for(const[x,z]of[[78.5,167],[94.5,176]]){const w=[.5,.34,.16];for(const q of[-1,1]){L.box(x,.5,z+q*.22,.62,1.1,.05,w,M.wood,0,0,-q*.36)}L.solid(x-.3,z-.35,x+.3,z+.35,0,1)}
- for(const x of[67,76,95])prop.door(L,x,0,187.93,'z',[.36,.17,.12]);prop.sentry(L,79.4,186.9,0,3.14);prop.sentry(L,87,186.9,0,3.14);
+ L.carve(94,188,101,189,s.redh,0,3.3);for(const x of[67,76])prop.door(L,x,0,187.93,'z',[.36,.17,.12]);prop.sentry(L,79.4,186.9,0,3.14);prop.sentry(L,87,186.9,0,3.14);
  // back to the yellow halls: a black door and a window onto the canes
  L.carve(105,132,109,188,s.hall,0,3.3);for(const z of[137,147,157,167,180])L.light(107,z,[1,.9,.55],z===167?.45:.75,9,'panel');L.carve(104,168,105,174,s.hall,1.15,2.45);for(const z of[168.05,170,172,173.95])L.box(104.5,1.8,z,.3,1.3,.09,[.42,.36,.2],M.wood);
  L.carve(104,182,105,183,s.hall,0,2.3);openDoor(L,104.5,182.5,'x',[.07,.05,.045]);frame(104.5,182.5,'x',[.12,.08,.05]);for(const[a,b]of[[144,158],[161,187.5]])L.box(108.96,1,(a+b)/2,.05,.14,b-a,[.3,.19,.08],M.wood);
+ // ----- the bigger half, from the newer recording: south of the candy hall -----
+ s.fwhite=sty([.76,.73,.7],M.plaster,[.15,.09,.1],M.carpet,[.5,.06,.05],M.plaster);s.ftan=sty([.56,.4,.25],M.plaster,[.3,.2,.12],M.carpet,[.5,.37,.23],M.plaster);
+ const white=[.8,.77,.73],wood=[.26,.14,.06],Q=rng(91),
+  lamp=(x,z,col,I,r)=>L.lights.push({x,z,col,I,r}),
+  garland=(x,y,z,n=60)=>{for(let k=0;k<n;k++){const t=k/n,a=k*2.4,r=(1-t)*1.02+.06;L.glow(x+Math.cos(a)*r,y+.45+t*2.6,z+Math.sin(a)*r,BULB[k%4],.15)}},
+  xtree=(x,z,h=3.2)=>{prop.tree(L,x,z,0,h,1);garland(x,0,z)},
+  trail=(x0,z0,x1,z1)=>dash(x0,z0,x1,z1,.02,sp,.55,.09),
+  pillar=(x,z,h)=>{L.fill(x,z,x+1,z+1);L.box(x+.5,h-.2,z+.5,1.2,.4,1.2,white,M.plaster);dash(x-.04,z-.04,x+1.04,z-.04,h-.55,[1,.6,.12],.13);dash(x-.04,z+1.04,x+1.04,z+1.04,h-.55,[.25,.8,.2],.13)},
+  fig=(x,z,ry)=>{const b=(a,y,c,w,h,d,col,g='sphere')=>L.add(G[g],mul(mul(T(x,0,z),RY(ry)),mul(T(a,y,c),S(w,h,d))),col),w=[.8,.78,.74];b(0,.14,0,.34,.24,.8,w);b(0,.17,.55,.3,.3,.3,w);b(-.12,.09,-.7,.14,.14,.8,w,'box');b(.16,.09,-.66,.14,.14,.72,w,'box');b(.36,.07,.12,.1,.1,.66,w,'box')};
+ // through the candy arch
+ L.carve(92,188,103,193,s.redh,0,3.6);stripes(97.5,190.5,2.2,1.3,0);lamp(97.5,190,R,.45,8);
+ // the long candy walk: two rows of bulbs on the floor, arches, white pillars
+ L.carve(92,193,130,224,s.red,0,4.3);gaps(92,193,130,224,4.3,73);
+ for(const x of[99,121])for(const z of[199,208,217])pillar(x,z,4.3);
+ trail(104,193,104,222);trail(112,193,112,222);for(const z of[197,206,215]){stripes(108,z,2.4,1.8,0)}
+ for(const[x,z,h,a]of[[95,196,2.6,.4],[102.4,203,2.9,2.8],[114,201,2.4,1.1],[124,212,2.7,-.6],[96,214,2.5,2],[117,220,2.8,.2]])bigCane(x,z,h,a);
+ // a white office front with windows, a wet floor sign and the exit door
+ L.fill(115,206,120,214);for(const z of[208,212])prop.win(L,114.94,1.6,z,'x',2.2,1.5);L.box(114.96,1.75,210,.06,3.5,8,white,M.plaster);for(const z of[208,212])prop.win(L,114.9,1.6,z,'x',2.2,1.5);
+ {const y=[.9,.72,.04];for(const q of[-1,1])L.box(108.6,.4,203.5+q*.14,.44,.84,.05,y,0,0,0,-q*.32);L.box(108.6,.45,203.29,.22,.22,.02,[.02,.02,.02]);L.solid(108.35,203.2,108.85,203.8,0,.85)}
+ prop.door(L,92.07,0,209,'x',[.3,.3,.3]);L.box(92.14,2.6,209,.1,.3,.8,[.12,.01,.01]);sign(L,'EXIT',92.21,2.6,209,'+x',.2,[1,.12,.06]);lamp(93,209,R,.5,4);
+ for(const[x,z]of[[96,199],[108,211],[126,199],[96,219],[119,219],[126,212]])lamp(x,z,R,.42,9);lamp(108,197,[1,.6,.3],.3,8);lamp(108,218,[1,.6,.3],.3,8);lamp(112.5,210,[.95,.95,1],.42,6);
+ // the dark tree room, something pale lying by the tree
+ L.carve(130,198,133,203,s.redh,0,2.8);L.carve(133,193,158,224,s.red,0,3.8);gaps(133,193,158,224,3.8,19);xtree(147,210);fig(144.6,207.6,.7);
+ prop.gift(L,145.6,0,211.4,.5,[.4,.05,.05],[.7,.6,.4]);prop.gift(L,148.6,0,211.2,.4,[.05,.2,.09],[.6,.1,.08]);L.box(157.9,1.6,208,.12,3.2,12,white,M.plaster);
+ lamp(147,207,R,.7,9);lamp(147,213,R,.45,9);lamp(155,208,[.9,.92,1],.3,7);prop.sentry(L,156.8,197,0,-1.57);prop.sentry(L,156.8,220,0,-1.57);
+ // the stair lounge: tan walls, a tall ceiling, the long staircase up to a landing
+ L.carve(150,224,154,228,s.redh,0,3);L.carve(118,228,158,258,s.ftan,0,6.6);
+ for(let k=0;k<14;k++)L.carve(146-k,228,147-k,231,s.ftan,.22*(k+1),6.6);L.carve(122,228,133,233,s.ftan,3.08,6.6);
+ for(let k=0;k<14;k++)L.box(146.5-k,.22*(k+1)+.5,231.02,.08,1,.08,wood,M.wood);L.box(140,2.66,231.02,14.4,.09,.12,wood,M.wood,0,-Math.atan2(3.08,14));for(let x=122;x<133;x+=1.1)L.box(x+.5,3.58,233,.08,1,.08,wood,M.wood);L.box(127.5,4.1,233,11,.09,.12,wood,M.wood);
+ for(let k=0;k<13;k++)L.solid(146-k,230.9,147-k,231.1,0,.22*(k+1)+1);L.solid(122,232.9,133,233.1,3.08,4.2);
+ prop.rug(L,151,0,244,7,5,[.2,.05,.04]);prop.sofa(L,151,0,240.6,0,[.16,.08,.05],3);prop.sofa(L,155.6,0,244.6,3,[.16,.08,.05],2.4);prop.table(L,151,0,243.8,1.6,.9);xtree(156,252,3.4);prop.lamp(L,156.4,238,0);
+ L.sbox(157.5,0,247.5,.6,2.9,2.4,wood,M.wood);for(let v=0;v<4;v++)L.box(157.18,.5+v*.68,247.5,.05,.06,2.3,[.5,.34,.16],M.wood);
+ for(const x of[126,146])pillar(x,246,6.6);bigCane(119.4,247,3.2,1.2);bigCane(135,256,2.6,-.4);
+ lamp(155,240,[1,.72,.42],.75,10);lamp(141,235,[1,.8,.55],.34,11);lamp(128,229,[1,.8,.55],.3,8);lamp(128,250,[1,.4,.25],.34,11);lamp(150,254,[1,.7,.45],.3,9);
+ L.box(137,6.55,243,1.6,.07,.7,[1,.96,.9],M.glow);L.glow(137,6.3,243,[1,.9,.7],1.6,-1);
+ // the new year hall
+ L.carve(114,238,118,242,s.redh,0,2.9);L.carve(92,226,114,262,s.red,0,4.1);gaps(92,226,114,262,4.1,47);for(const x of[98,108])for(const z of[233,244,255])pillar(x,z,4.1);
+ trail(103,226,103,261);trail(105,226,105,261);for(const z of[237,250])stripes(104,z,2.1,1.7,0);
+ L.box(92.1,2.5,244,.08,1,6.4,[.02,.02,.02]);sign(L,'NEW YEAR',92.18,2.5,244,'+x',.55,[1,.8,.35]);lamp(94,244,[1,.75,.35],.55,6);
+ xtree(95,258);xtree(111,229,2.8);for(const[x,z]of[[96,231],[110,240],[96,250],[110,256]])lamp(x,z,R,.45,9);
+ // the dim white rooms at the far end
+ L.carve(101,262,106,266,s.redh,0,3);L.carve(92,266,158,289,s.fwhite,0,3.4);L.carve(132,258,136,266,s.redh,0,3);gaps(92,266,158,289,3.4,29);
+ for(let x=105;x<150;x+=13){L.fill(x,266,x+1,277);L.fill(x+6,279,x+7,289)}
+ xtree(96,284,2.8);xtree(154,271,2.8);fig(134,283,2.2);bigCane(122,272,2.4,.6);bigCane(143,281,2.5,2.5);
+ for(const[x,z,I]of[[99,272,.4],[117,284,.45],[128,270,.35],[141,272,.4],[153,284,.45]])lamp(x,z,[.9,.9,1],I,9);for(const[x,z]of[[96,283],[153,272]])lamp(x,z,R,.55,6);
+ prop.sentry(L,157,287,0,-2.36);prop.sentry(L,93,268,0,.8);
  // much darker than the rest of the Lobby: only the bulbs and a little red get through
  for(const l of L.lights.slice(n0))if(redZone(l.x,l.z))l.I*=l.r>12?.12:l.z>164?.27:.4;
  // a dark opening in the west wall leads down to Liminal Home (town.js)
@@ -401,7 +447,7 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  L.items.push({id:'gift1',x:53.5,y:.14,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
  redRooms(L);blueHouse(L);wayPools(L);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
- L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[41,1.9,49.5,45.6,2,41.8];L.mobs.push(...L.homeMobs);const base={fog:L.fog,amb:L.amb,dens:L.dens};L.fogAt=(x,z)=>{const h=z>=205;L.amb=h?[.034,.03,.024]:base.amb;L.dens=h?.017:base.dens;return h?[.02,.018,.014]:base.fog};return L};
+ L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[97,190],[108,212],[143,215],[108,222],[103,245],[97,183],[98,167],[82,167],[82,141],[91,146]]},{k:'nutcracker',x:99.5,z:182.5,way:[[66,184],[66,168],[90,167],[100,184],[97,191],[108,203],[97,183]]},{k:'nutcracker',x:148.5,z:249.5,way:[[136,250],[124,240],[103,240],[103,258],[103,283],[140,283],[134,262],[140,250]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[41,1.9,49.5,45.6,2,41.8];L.mobs.push(...L.homeMobs);const base={fog:L.fog,amb:L.amb,dens:L.dens};L.fogAt=(x,z)=>{const h=z>=205;L.amb=h?[.034,.03,.024]:base.amb;L.dens=h?.017:base.dens;return h?[.02,.018,.014]:base.fog};return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
  // stairs down from the gallery into the slide hall
  for(let k=0;k<8;k++)L.carve(79+k,33,80+k,37,s.warm,3.2-.4*(k+1)+.4,6.5);L.carve(87,10,136,50,s.pool,0,15);L.carve(94,14,132,44,s.wet,-2.2,15);L.carve(108,27,118,31,s.pool,0,15);
