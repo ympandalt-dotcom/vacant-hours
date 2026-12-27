@@ -77,7 +77,7 @@ const MODEL_OF={still:'still_life',headhunter:'headhunter',lampman:'lampman',bel
 function modelMesh(k,n){const id='M'+k+n;if(DG[id])return DG[id];const g=MODELS[k][n],B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),p=new Int16Array(B(g.p).buffer),q=new Int8Array(B(g.n).buffer),u=new Uint16Array(B(g.u).buffer),I=new Uint16Array(B(g.i).buffer),w=g.w&&B(g.w),v=new Float32Array(I.length*12),J=w&&new Uint8Array(I.length*4),mt=n==='lamp'?21:20;
  for(let i=0,o=0;i<I.length;i++,o+=12){const a=I[i]*3;v[o]=p[a]/5000;v[o+1]=p[a+1]/5000;v[o+2]=p[a+2]/5000;v[o+3]=q[a]/127;v[o+4]=q[a+1]/127;v[o+5]=q[a+2]/127;v[o+6]=v[o+7]=v[o+8]=k==='headhunter'?1-.97*clamp((v[o+1]-2.385)/.05,0,1):1;v[o+9]=mt;v[o+10]=u[I[i]*2]/65535;v[o+11]=u[I[i]*2+1]/65535;if(J){J[i*4]=w[a];J[i*4+1]=w[a+1];J[i*4+2]=w[a+2]}}
  const d=DG[id]={b:buffer(v),n:I.length};if(J)d.j=buffer(J);return d}
-const prepModel=k=>{const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
+const prepModel=k=>{if(k==='nutcracker'&&!nutTex)nutLoad();const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
 function model(k,n,m,tint,B){const d=modelMesh(k,n);if(part.dry)return;const u=P1.u,J=P1.a.aJ;if(B){for(let i=0;i<B.m.length;i++)SKN.set(B.m[i],i*16);gl.bindBuffer(gl.ARRAY_BUFFER,d.j);gl.enableVertexAttribArray(J);gl.vertexAttribPointer(J,3,gl.UNSIGNED_BYTE,false,4,0);gl.uniformMatrix4fv(u['uB[0]'],false,SKN);gl.uniform1f(u.uSkin,1)}
  part('M'+k+n,m,tint,-1);if(B){gl.uniform1f(u.uSkin,0);gl.disableVertexAttribArray(J)}}
 // ---------- A full skeleton with recorded animations (the Bellhop) ----------
@@ -96,21 +96,22 @@ function rig(k,o){const g=MODELS[k].rig,m=[],E=r=>mul(RY(r[1]),mul(RZ(r[2]),RX(r
 // Walking for legs of length l: the step length follows the real distance covered, so feet do not slide. Eases between walk and run and keeps the lowest foot on the floor
 function gait(e,l,Aw,Ar){if(e.gt===undefined)Object.assign(e,{gt:time,gp:0,gr:e.hot?1:0,ga:Math.random()*9,gx:e.x,gz:e.z,gs:0});const dt=clamp(time-e.gt,0,.1),d=Math.min(.6,Math.hypot(e.x-e.gx,e.z-e.gz));e.gt=time;e.gx=e.x;e.gz=e.z;const R=e.gr+=((e.hot||e.scare?1:0)-e.gr)*Math.min(1,dt*4.5),mv=e.gs+=((d>dt*.2?1:0)-e.gs)*Math.min(1,dt*7),A=lerp(Aw,Ar,R);if(A)e.gp+=d/(4*l*Math.sin(A))*6.283;e.ga+=dt;
  const s=Math.sin(e.gp),c=Math.cos(e.gp),hip=[A*s*mv,-A*s*mv],kn=[Math.max(0,c),Math.max(0,-c)].map(v=>v*lerp(.55,1.25,R)*mv+.06);hip[0]+=kn[0]*.35;hip[1]+=kn[1]*.35;const ft=i=>l/2*Math.cos(hip[i])+l/2*Math.cos(hip[i]-kn[i]);const cr=(e.cr||0);return{dt,R,an:e.ga,s:s*mv,hip,knee:kn,y:Math.max(ft(0),ft(1))-l-cr*l*.13}}
+MODELS.nutcracker={man:NUT.man};MODEL_OF.nutcracker='nutcracker';
+let nutTex=null;const nutLoad=()=>{nutTex=texture();const put=im=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,nutTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);im?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([70,8,6,255]));gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=NUT.tex};
+const nutTexOn=()=>{if(!nutTex)nutLoad();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,nutTex);gl.activeTexture(gl.TEXTURE0)},nutTexOff=()=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};
 const DRAW={
- nutcracker(e){const red=[.6,.06,.05],blk=[.025,.022,.022],gold=[.82,.6,.18],skin=[.8,.54,.36],wh=[.86,.84,.78],m=mul(at0(e),S(1.12,1.12,1.12)),aim=e.chase>0||e.scare,sw=aim?0:Math.sin(e.walk*2.6)*(moved(e)?.55:0);
-  const B=(q,x,y,z,w,h,d,c,g='box',mt)=>part(g,mul(q,mul(T(x,y,z),S(w,h,d))),c,mt);
-  for(const s of[-1,1]){const l=mul(m,mul(T(s*.14,.86,0),RX(s*sw)));B(l,0,-.3,0,.19,.6,.2,wh,'cyl');B(l,0,-.7,.02,.21,.3,.24,blk);B(l,0,-.84,.07,.22,.08,.36,blk)}
-  B(m,0,1.15,0,.52,.62,.34,red);B(m,0,.86,0,.55,.09,.37,blk);B(m,0,.86,.19,.13,.11,.02,gold);for(let k=0;k<3;k++){B(m,0,1.03+k*.14,.18,.26,.035,.02,gold);B(m,0,1.03+k*.14,.19,.05,.05,.03,gold,'sphere')}
-  for(const s of[-1,1])B(m,s*.32,1.44,0,.22,.1,.3,gold);
-  const hd=mul(m,T(0,1.66,0));B(hd,0,0,0,.34,.38,.32,skin);B(hd,0,.3,0,.4,.3,.38,blk,'cyl');B(hd,0,.58,0,.37,.3,.35,blk,'cyl');B(hd,0,.19,0,.43,.05,.41,gold,'cyl');B(hd,0,.45,.19,.1,.1,.03,gold,'sphere');
-  for(const s of[-1,1]){B(hd,s*.08,.05,.165,.09,.1,.02,wh,'sphere');B(hd,s*.08,.05,.18,.045,.055,.015,blk,'sphere');B(hd,s*.09,.13,.17,.11,.028,.02,blk);B(hd,s*.075,-.05,.175,.14,.045,.03,wh)}
-  B(hd,0,0,.19,.06,.11,.07,skin);B(hd,0,-.1,.168,.22,.05,.02,[.25,.02,.02]);for(let k=0;k<4;k++)B(hd,-.066+k*.044,-.095,.18,.036,.04,.01,wh);B(hd,0,aim?-.2:-.17,.15,.24,.08,.09,wh);B(hd,0,-.27,.12,.2,.12,.08,wh);
-  if(e.scare){faceM=mul(m,T(0,1.93,0));return}
-  // arms and the long gun: carried low, levelled when it takes aim
-  const gun=mul(m,mul(T(.15,aim?1.36:1.08,.3),mul(RY(aim?0:-.55),RX(aim?0:.3))));
-  for(const s of[-1,1]){const a=mul(m,mul(T(s*.33,1.38,0),RX(aim?-1.25:-.55)));B(a,0,-.24,0,.14,.5,.15,red);B(a,0,-.51,0,.13,.1,.14,wh)}
-  B(gun,0,-.04,-.16,.09,.17,.34,[.28,.14,.05]);B(gun,0,0,.14,.085,.11,.4,[.28,.14,.05]);B(gun,0,.035,.55,.055,.055,.62,[.08,.08,.09]);B(gun,0,.035,.88,.085,.085,.07,gold);B(gun,0,.08,.6,.015,.04,.015,gold);
-  if(aim)B(gun,0,.035,.93,.06,.06,.06,[1,.55,.15],'sphere',M.glow)},
+ // The owner's Nutcracker. His hand is a ball joint: the gun stands upright while he marches and swings level when he aims
+ nutcracker(e){const g=NUT.j,scare=e.scare,G=gait(e,.7,.34,.42),aim=e.chase>0||scare?1:0,dt=G.dt;
+  if(e.aq===undefined)Object.assign(e,{aq:0,kick:-9,wasA:0});if(e.wasA&&!aim&&e.aq>.5)e.kick=time;e.wasA=aim;e.aq+=(aim-e.aq)*(1-Math.exp(-dt*(aim?9:3.2)));const k=scare?0:time-e.kick,rec=k>0&&k<.6?Math.exp(-k*9):0,q=e.aq,mv=e.gs*(1-q*.75);
+  const tick=Math.floor(e.ga*.55),t2=clamp((e.ga*.55-tick)*7,0,1),lk=n=>[0,.55,0,-.55,0,.3,-.3][(n*5+(e.home?e.home[0]|0:0))%7],look=lerp(lk(tick),lk(tick+1),t2)*(1-e.gs)*(1-q);
+  const at=(p,R)=>mul(T(p[0],p[1],p[2]),mul(R,T(-p[0],-p[1],-p[2]))),B=[];
+  B[0]=mul(RZ(G.s*.035),RX(.05*e.gs-rec*.1));B[1]=mul(B[0],at(g.neck,mul(RY(scare?Math.sin(time*37)*.05:look),RX(scare?-.05:q*.04))));
+  // gun arm
+  const a=-G.s*.22*(1-q)+q*.62+rec*.16,b=q*.8-rec*.3;B[2]=mul(B[0],at(g.gs,RX(-a)));B[3]=mul(B[2],at(g.ge,RX(-b)));{const h=mul(B[3],T(...g.gh)),up=lerp(.05*G.s,1.571,q)-rec*.2;B[4]=mul(T(h[12],h[13],h[14]),mul(mul(RY(q*.1),RX(up)),T(-g.gh[0],-g.gh[1],-g.gh[2])))}
+  B[5]=mul(B[0],at(g.ls,RX(G.s*.5*mv-q*.25)));B[6]=mul(B[5],at(g.le,RX(-.12-.25*mv-q*.2)));B[7]=mul(B[6],T(0,0,0));
+  for(const[s,n,i]of[[-1,8,0],[1,10,1]]){const h=[s*g.hip[0],g.hip[1],g.hip[2]];B[n]=at(h,RX(-clamp(G.hip[i],-.38,.42)));B[n+1]=mul(B[n],at([h[0],g.knee[1],g.knee[2]],RX(G.knee[i]*(e.gs>.05?1:0))))}
+  const m=mul(at0(e),T(0,scare?0:Math.abs(G.s)*.035-.01*e.gs,0));nutTexOn();model('nutcracker','man',m,scare?[1.5,1.4,1.35]:[1,1,1],{m:B});nutTexOff();faceM=mul(m,mul(B[1],T(0,1.66,.2)));
+  if(!scare){const f=mul(m,mul(B[4],T(...g.muzzle)));e.mz=[f[12],f[13],f[14]];if(k>0&&k<.09)for(let i=0;i<3;i++)part('sphere',mul(f,mul(T((Math.random()-.5)*.06,.06+i*.07,0),S(.2-i*.05,.24-i*.05,.2-i*.05))),[1,.75-i*.1,.3],M.glow)}},
  // Jacxx2's Still Life: a crooked limp, one long arm hanging, head twitching. When it chases, both arms come up and it shakes all over
  still(e){const g=gait(e,1.2,e.scare?0:.34,.58),R=g.R,n=g.an,sn=Math.sin,tw=(a,b)=>Math.max(0,sn(n*a)*sn(n*b)-.55)*2,st=e.stun>0&&!e.scare?1:0,sh=(R*.05+st*.09)*sn(time*41),lm=1-R*.6;
   const B=rig('still_life',{hip:[g.hip[0],g.hip[1]*(1-.45*lm)],knee:[g.knee[0],g.knee[1]*.5+.12*lm],lean:[lerp(.16,.42,R)+st*.5,-g.s*.2+tw(1.7,2.3)*.3,.1*lm+g.s*.06],neck:[lerp(.05,-.3,R)+tw(2.9,1.1)*.4,sn(n*.9)*.25*lm+tw(3.7,1.9)*.5,-.24*lm+sh+tw(5.1,2.2)*.35],
