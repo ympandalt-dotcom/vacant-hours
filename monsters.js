@@ -99,6 +99,17 @@ function gait(e,l,Aw,Ar){if(e.gt===undefined)Object.assign(e,{gt:time,gp:0,gr:e.
 MODELS.nutcracker={man:NUT.man};MODEL_OF.nutcracker='nutcracker';
 let nutTex=null;const nutLoad=()=>{nutTex=texture();const put=im=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,nutTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);im?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([70,8,6,255]));gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=NUT.tex};
 const nutTexOn=()=>{if(!nutTex)nutLoad();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,nutTex);gl.activeTexture(gl.TEXTURE0)},nutTexOff=()=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};
+// ----- small lights and soft shadow that move with an entity (drawn as points after everything else) -----
+const sparks=[],shade=[];let spB=null;
+function drawSparks(l,dark){const n=l.length/8;if(!n)return;if(!spB)spB=gl.createBuffer();const a=P2.a;gl.bindBuffer(gl.ARRAY_BUFFER,spB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(a.aA,4,gl.FLOAT,false,32,0);gl.vertexAttribPointer(a.aB,4,gl.FLOAT,false,32,16);if(dark)gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_COLOR);gl.drawArrays(gl.POINTS,0,n);gl.blendFunc(gl.ONE,gl.ONE)}
+// The string of lights on the Nutcracker: round the gun, across the chest, and a loop at the hip. [bone, x, y, z, colour]
+const nutBulbs=(()=>{const o=[],c=[[.25,1,.2],[1,.85,.12],[1,.08,.05],[.15,1,.85]],g=NUT.j.gh,z=NUT.j.muzzle;for(let k=0;k<26;k++){const t=k/25*1.18-.22,a=k*1.9;o.push([4,lerp(g[0],z[0],t)+Math.cos(a)*.05,lerp(g[1],z[1],t),lerp(g[2],z[2],t)+Math.sin(a)*.05+.02,c[(k*7)%4]])}
+ for(let k=0;k<11;k++){const t=k/10;o.push([0,-.17+t*.13+Math.sin(k*2)*.02,1.4-t*.26,.17+Math.sin(t*3)*.05,c[k%5===2?2:k%2?0:3]])}for(let k=0;k<20;k++){const a=k*.698,r=.1+.035*(k%3);o.push([0,-.19+Math.cos(a)*r,.62+Math.sin(a)*r*1.25,.17+.02*(k%2),c[[0,1,3,0,2,1,0][k%7]]])}return o})();
+let myMad=0;
+// your own stare, measured on your own screen: the closer he is to shooting, the darker it gets
+function nutStare(dt){let w=0;if(mode==='play'&&!busy&&!inLift())for(const e of mobs)if(e.k==='nutcracker'&&inFestive()&&(staring({x:pl.x,y:pl.y,z:pl.z,a:pl.yaw,p:pl.pitch},e)||e.chase>0&&near(e)<14))w=Math.max(w,e.chase>0?2:near(e)<4.5?1.5:1);const was=myMad;myMad=clamp(myMad+(w?dt*w:-dt*.5),0,2.4);
+ if(w&&was<.45&&myMad>=.45&&!nutStare.told){nutStare.told=1;say('Look away. It does not like to be stared at')}if(w){nutStare.t=(nutStare.t||0)-dt;if(nutStare.t<0){nutStare.t=.62-myMad*.2;burst(2100,9,.1+myMad*.09,.035);tone(46,.12+myMad*.12,.2)}}
+ const v=Math.round(myMad*10);if(v!==nutStare.v){nutStare.v=v;const k=v/24;$('vig').style.background=v?`radial-gradient(ellipse at center,#0000 ${58-34*k|0}%,rgba(${40*k|0},0,0,${(.6+.38*k).toFixed(2)}) ${100-14*k|0}%)`:''}}
 const DRAW={
  // The owner's Nutcracker. His hand is a ball joint: the gun stands upright while he marches and swings level when he aims
  nutcracker(e){const g=NUT.j,scare=e.scare,G=gait(e,.7,.34,.42),aim=e.chase>0||scare?1:0,dt=G.dt;
@@ -111,6 +122,8 @@ const DRAW={
   B[5]=mul(B[0],at(g.ls,RX(G.s*.5*mv-q*.25)));B[6]=mul(B[5],at(g.le,RX(-.12-.25*mv-q*.2)));B[7]=mul(B[6],T(0,0,0));
   for(const[s,n,i]of[[-1,8,0],[1,10,1]]){const h=[s*g.hip[0],g.hip[1],g.hip[2]];B[n]=at(h,RX(-clamp(G.hip[i],-.38,.42)));B[n+1]=mul(B[n],at([h[0],g.knee[1],g.knee[2]],RX(G.knee[i]*(e.gs>.05?1:0))))}
   const m=mul(at0(e),T(0,scare?0:Math.abs(G.s)*.035-.01*e.gs,0));nutTexOn();model('nutcracker','man',m,scare?[1.5,1.4,1.35]:[1,1,1],{m:B});nutTexOff();faceM=mul(m,mul(B[1],T(0,1.66,.2)));
+  if(!part.dry&&!scare&&e.spT!==time){e.spT=time;const M0=B.map(b=>mul(m,b)),f=Math.floor(time*2.2);nutBulbs.forEach(([b,x,y,z,c],i)=>{const q=M0[b],k=(i+f)%4===3?.35:1;sparks.push(q[0]*x+q[4]*y+q[8]*z+q[12],q[1]*x+q[5]*y+q[9]*z+q[13],q[2]*x+q[6]*y+q[10]*z+q[14],-1,c[0]*k,c[1]*k,c[2]*k,.2)});
+   const dx=e.x-cam.x,dz=e.z-cam.z,l=Math.hypot(dx,dz)||1,k=mode==='menu'?.5:clamp(.3+myMad*.5+(e.chase>0?.6:0),0,1.4);for(let i=0;i<9;i++)shade.push(e.x+dx/l*.42+Math.cos(e.yaw)*((i%3)-1)*.13,e.y+.25+i*.27,e.z+dz/l*.42-Math.sin(e.yaw)*((i%3)-1)*.13,-1,k*2.6,k*2.7,k*2.7,1.25)}
   if(!scare){const f=mul(m,mul(B[4],T(...g.muzzle)));e.mz=[f[12],f[13],f[14]];if(k>0&&k<.09)for(let i=0;i<3;i++)part('sphere',mul(f,mul(T((Math.random()-.5)*.06,.06+i*.07,0),S(.2-i*.05,.24-i*.05,.2-i*.05))),[1,.75-i*.1,.3],M.glow)}},
  // Jacxx2's Still Life: a crooked limp, one long arm hanging, head twitching. When it chases, both arms come up and it shakes all over
  still(e){const g=gait(e,1.2,e.scare?0:.34,.58),R=g.R,n=g.an,sn=Math.sin,tw=(a,b)=>Math.max(0,sn(n*a)*sn(n*b)-.55)*2,st=e.stun>0&&!e.scare?1:0,sh=(R*.05+st*.09)*sn(time*41),lm=1-R*.6;

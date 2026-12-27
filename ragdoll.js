@@ -9,7 +9,7 @@ function shotDown(s){if(busy)return;busy=true;pl.emote=null;const u=.335,l=Math.
  // the hit: hard in the chest, so the top goes first and the feet follow
  const kick=(i,f,up)=>{P[i].o[0]-=d[0]*f;P[i].o[2]-=d[1]*f;P[i].o[1]-=up};const side=(Math.random()-.5)*.03;for(const i of[2,3,4])kick(i,.085+(i===2?side:i===3?-side:0),.022);kick(5,.06,.03);for(const i of[0,1])kick(i,.045,.03);for(const i of[6,7])kick(i,.02,.05);for(const i of[8,9])kick(i,.005,.01);const v=pl.sp/60*.8;for(const q of P){q.o[0]-=(pl.mx||0)*v*.4;q.o[2]-=(pl.mz||0)*v*.4}
  burst(420,.8,1,.16,'lowpass');burst(90,1,1,.3,'lowpass');tone(70,.5,.35);document.body.classList.add('shot');setTimeout(noSignal,2100);
- const dest=inFestive()?'festive':L.key;setTimeout(()=>{rag=null;$('nosig').hidden=true;document.body.classList.remove('shot');load(dest);cam.d=0;dark(0);busy=false},2100+LOST)}
+ const dest=inFestive()?'festive':L.key;setTimeout(()=>{rag=null;myMad=0;$('nosig').hidden=true;document.body.classList.remove('shot');load(dest);cam.d=0;dark(0);busy=false},2100+LOST)}
 function ragTick(dt){const R=rag;if(!R)return;R.t+=dt;R.acc=Math.min(.1,R.acc+dt);const u=.335,rad=[.17,.17,.17,.17,.17,.2,.16,.16,.14,.14];
  while(R.acc>=1/60){R.acc-=1/60;for(const q of R.P)for(let i=0;i<3;i++){const v=(q.p[i]-q.o[i])*.992;q.o[i]=q.p[i];q.p[i]+=v-(i===1?9.8*1.5/3600:0)}
   for(let it=0;it<9;it++){for(const[a,b,l,k,min]of R.J){const A=R.P[a].p,B=R.P[b].p,x=B[0]-A[0],y=B[1]-A[1],z=B[2]-A[2],d=Math.hypot(x,y,z)||1e-5;if(min&&d>=l)continue;const f=(d-l)/d*.5*k;A[0]+=x*f;A[1]+=y*f;A[2]+=z*f;B[0]-=x*f;B[1]-=y*f;B[2]-=z*f}
