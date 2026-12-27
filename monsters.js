@@ -77,7 +77,7 @@ const MODEL_OF={still:'still_life',headhunter:'headhunter',lampman:'lampman',bel
 function modelMesh(k,n){const id='M'+k+n;if(DG[id])return DG[id];const g=MODELS[k][n],B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),p=new Int16Array(B(g.p).buffer),q=new Int8Array(B(g.n).buffer),u=new Uint16Array(B(g.u).buffer),I=new Uint16Array(B(g.i).buffer),w=g.w&&B(g.w),v=new Float32Array(I.length*12),J=w&&new Uint8Array(I.length*4),mt=n==='lamp'?21:20;
  for(let i=0,o=0;i<I.length;i++,o+=12){const a=I[i]*3;v[o]=p[a]/5000;v[o+1]=p[a+1]/5000;v[o+2]=p[a+2]/5000;v[o+3]=q[a]/127;v[o+4]=q[a+1]/127;v[o+5]=q[a+2]/127;v[o+6]=v[o+7]=v[o+8]=k==='headhunter'?1-.97*clamp((v[o+1]-2.385)/.05,0,1):1;v[o+9]=mt;v[o+10]=u[I[i]*2]/65535;v[o+11]=u[I[i]*2+1]/65535;if(J){J[i*4]=w[a];J[i*4+1]=w[a+1];J[i*4+2]=w[a+2]}}
  const d=DG[id]={b:buffer(v),n:I.length};if(J)d.j=buffer(J);return d}
-const GIANT_H=4.6;
+const GIANT_H=4.6,GIANT_CALM=90;
 const prepModel=k=>{if(k==='giant')giantLoad();if(k==='nutcracker'&&!nutTex)nutLoad();const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
 function model(k,n,m,tint,B){const d=modelMesh(k,n);if(part.dry)return;const u=P1.u,J=P1.a.aJ;if(B){for(let i=0;i<B.m.length;i++)SKN.set(B.m[i],i*16);gl.bindBuffer(gl.ARRAY_BUFFER,d.j);gl.enableVertexAttribArray(J);gl.vertexAttribPointer(J,3,gl.UNSIGNED_BYTE,false,4,0);gl.uniformMatrix4fv(u['uB[0]'],false,SKN);gl.uniform1f(u.uSkin,1)}
  part('M'+k+n,m,tint,-1);if(B){gl.uniform1f(u.uSkin,0);gl.disableVertexAttribArray(J)}}
@@ -108,9 +108,6 @@ const nutBulbs=(()=>{const o=[],c=[[.25,1,.2],[1,.85,.12],[1,.08,.05],[.15,1,.85
  for(let k=0;k<11;k++){const t=k/10;o.push([0,-.17+t*.13+Math.sin(k*2)*.02,1.4-t*.26,.17+Math.sin(t*3)*.05,c[k%5===2?2:k%2?0:3]])}for(let k=0;k<20;k++){const a=k*.698,r=.1+.035*(k%3);o.push([0,-.19+Math.cos(a)*r,.62+Math.sin(a)*r*1.25,.17+.02*(k%2),c[[0,1,3,0,2,1,0][k%7]]])}return o})();
 let myMad=0;
 // your own stare, measured on your own screen: the closer he is to shooting, the darker it gets
-function nutStare(dt){let w=0;if(mode==='play'&&!busy&&!inLift())for(const e of mobs)if(e.k==='nutcracker'&&inFestive()&&(staring({x:pl.x,y:pl.y,z:pl.z,a:pl.yaw,p:pl.pitch},e)||e.chase>0&&near(e)<14))w=Math.max(w,e.chase>0?2:near(e)<4.5?1.5:1);const was=myMad;myMad=clamp(myMad+(w?dt*w:-dt*.5),0,2.4);
- if(w&&was<.45&&myMad>=.45&&!nutStare.told){nutStare.told=1;say('Look away. It does not like to be stared at')}if(w){nutStare.t=(nutStare.t||0)-dt;if(nutStare.t<0){nutStare.t=.62-myMad*.2;burst(2100,9,.1+myMad*.09,.035);tone(46,.12+myMad*.12,.2)}}
- const v=Math.round(myMad*10);if(v!==nutStare.v){nutStare.v=v;const k=v/24;$('vig').style.background=v?`radial-gradient(ellipse at center,#0000 ${58-34*k|0}%,rgba(${40*k|0},0,0,${(.6+.38*k).toFixed(2)}) ${100-14*k|0}%)`:''}}
 const DRAW={
  // The owner's Nutcracker. His hand is a ball joint: the gun stands upright while he marches and swings level when he aims
  nutcracker(e){const g=NUT.j,scare=e.scare,G=gait(e,.7,.34,.42),aim=e.chase>0||scare?1:0,dt=G.dt;

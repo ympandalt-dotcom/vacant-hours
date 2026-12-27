@@ -178,7 +178,7 @@ const DEF={nuthall:['Places','The trail of lights','The Nutcracker\'s halls'],li
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Arrives after 10 to 20 minutes. Listens and hunts. Wears the head of the last person he killed'],
  caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
- nutcracker:['Entities','Nutcracker','Its own halls past Festive Rooms. Never stare at it'],bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
+ nutcracker:['Entities','Nutcracker','Its own halls past Festive Rooms. Comes over to have a look at you'],bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
  lampman:['Entities','Lamp man','Friendly. Sits in the blue house, flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
  bellhop:['Entities','Bellhop','Follow the music, take the card, and let him read it'],
@@ -314,6 +314,8 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(p.stun&&p.stun[0]!==stunSeen.get(p.id)){stunSeen.set(p.id,p.stun[0]);const e=mobs[p.stun[1]];if(e&&KIND[e.k].stun)e.stun=KIND[e.k].stun}}
  for(const e of mobs){const q=KIND[e.k],i=L.i(e.x,e.z);e.t+=dt;if(e.stun>0){e.stun-=dt;e.hot=0;e.chase=0;continue}
   let T=null,r=1e9;for(const p of P){if(q.area&&!inArea(p,e.k))continue;const f=flows.get(p.id),v=f?f[i]:-1;if(v>=0&&v<r){r=v;T=p}}const f=T&&flows.get(T.id),d=T?Math.hypot(e.x-T.x,e.z-T.z):1e9;
+  // the Rolling Giant is friendly at first: he stands where he is and does nobody any harm
+  if(q.ai==='giant'&&e.t<GIANT_CALM){e.st=0;e.hot=0;continue}
   if(T&&T.spark&&d<4.4&&q.kill&&e.k!=='caroler'){e.hot=0;const a=Math.atan2(e.x-T.x,e.z-T.z),nx=e.x+Math.sin(a)*dt*3,nz=e.z+Math.cos(a)*dt*3;if(L.open(nx,nz)&&Math.abs(L.f[L.i(nx,nz)]-e.y)<.6){e.x=nx;e.z=nz}continue}
   if(q.ai==='sit'){e.hot=mobs.some(m=>m!==e&&KIND[m.k].kill&&Math.hypot(m.x-e.x,m.z-e.z)<14)?1:0;continue}
   if(q.ai==='watched'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.stare=w?e.stare+dt:0;let go=!w;
@@ -323,16 +325,10 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
   if(q.ai==='carol'){const w=P.some(p=>watchedBy(p,e,q.eye)||watchedBy(p,e,.4));e.rage=Math.max(0,(e.rage||0)-dt);if(!T||r>=90){e.in=0;e.hot=0;e.stare=0;e.rage=0;if(!w)patrol(e,q,dt);continue}
    e.in=(e.in||0)+dt;e.stare=clamp(e.stare+(w?dt:-dt*.5),0,9);if(e.stare>4){e.rage=6;e.stare=0}if(P.some(p=>inArea(p)&&beam(p,e)))e.rage=Math.max(e.rage,5);e.hot=0;
    if(e.in>.9&&(!w||e.rage>0)){e.hot=1;follow(e,f,e.rage>0?q.sp+.6:q.sp,dt)}continue}
-  if(q.ai==='giant'){const c=e.t%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
+  if(q.ai==='giant'){const c=(e.t-GIANT_CALM)%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
   if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
-  // The Nutcracker only shoots people who stare at him. Someone who keeps their eyes down he walks up to, looks over, and leaves alone
-  if(q.ai==='shoot'){e.hot=0;const near2=P.filter(p=>inArea(p,e.k)&&Math.hypot(p.x-e.x,p.z-e.z)<26),W2=near2.filter(p=>staring(p,e)),w=W2.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];e.cool=Math.max(0,(e.cool||0)-dt);
-   if(!e.trg){e.mad=clamp((e.mad||0)+(w?dt*(Math.hypot(w.x-e.x,w.z-e.z)<4.5?1.5:1):-dt*.5),0,3);if(w&&e.mad>=2.4){e.trg=w.id;e.aim=0;e.left=3;e.blind=0}}
-   const G2=e.trg&&near2.find(p=>p.id===e.trg);
-   if(e.trg){if(!G2){e.trg=null;e.mad=0;e.chase=0;continue}const s=spy(e,G2,26);e.blind=s?0:e.blind+dt;if(s)turnTo(e,G2.x-e.x,G2.z-e.z,dt*1.6);e.aim+=dt;e.chase=e.aim>0?1:0;if(e.aim<1.05)e.at=[G2.x,G2.y,G2.z];
-    if(e.blind>1.6||e.left<=0){e.trg=null;e.mad=0;e.chase=0;e.cool=9;continue}
-    if(e.aim>1.25){e.aim=-.9;e.left--;const A=e.at,l=Math.hypot(A[0]-e.x,A[2]-e.z)||1,v=46;shots.push({x:e.x+(A[0]-e.x)/l*1.2,y:e.y+1.15,z:e.z+(A[2]-e.z)/l*1.2,vx:(A[0]-e.x)/l*v,vz:(A[2]-e.z)/l*v,vy:(A[1]+1.05-e.y-1.15)/l*v,t:0,n:++shotN})}continue}
-   e.chase=0;if(w&&e.mad>.5){turnTo(e,w.x-e.x,w.z-e.z,dt);continue}
+  // The Nutcracker pays no attention to being looked at. He walks up to people he meets, looks them over and leaves them alone
+  if(q.ai==='shoot'){e.hot=0;e.chase=0;e.cool=Math.max(0,(e.cool||0)-dt);
    const s=T&&!e.cool&&d<11&&spy(e,T,11);if(s||e.look>0&&T){e.look=(s?Math.max(e.look||0,.01):e.look)+dt;if(e.look>8){e.look=0;e.cool=14}else{if(d>2.3)follow(e,f,q.walk,dt);else turnTo(e,T.x-e.x,T.z-e.z,dt)}continue}e.look=0;patrol(e,q,dt);continue}
   // The Bellhop: 0 walks his round, 4 has seen you and runs up, 5 tips his hat, 1 waits while you look for the card, 3 runs up to collect it, 6 reads it and goes, 2 time is up
   if(q.ai==='ticket'){e.cool=(e.cool||0)-dt;const tp=P.find(p=>p.id===e.tgt),to=(st,left)=>{e.st=st;e.left=left};if(e.st&&!tp){to(0,0);e.tgt=null;e.cool=20}
@@ -372,7 +368,7 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
    if(e.tgt===me()&&(e.st===1||e.st===5)){const t=$('tick');t.hidden=false;t.textContent=e.st===5?'Follow the music':`Follow the music: ${Math.max(0,Math.ceil(e.left))}`;const D=Math.hypot(e.tx-pl.x,e.tz-pl.z);e.mt=(e.mt||0)-dt;if(e.mt<0&&ticket!==e.no){e.mt=.27;e.mn=(e.mn||0)+1;const N2=[659,587,494,587,659,784,659,0,587,523,440,523,587,659,494,0][e.mn%16];if(N2)tone(N2,.2*Math.max(.04,1-D/34)**1.4,.5,0,'triangle')}}else if(e.tgt===me())$('tick').hidden=true}}
  if(!mobs.some(e=>e.k==='bellhop'&&e.tgt===me()&&(e.st===1||e.st===5)))$('tick').hidden=true;
  for(const e of mobs)if(e.k==='nutcracker'){if(e.chase>0&&!e.cocked&&near(e)<26){burst(2400,3,.3,.05);setTimeout(()=>burst(1700,3,.35,.06),130)}e.cocked=e.chase>0}
- nutStare(dt);
+ 
  for(const s of shots){if(!s.snd){s.snd=1;const d=Math.hypot(s.x-pl.x,s.z-pl.z);if(d<40){const v=1-d/42;burst(1500,.5,.9*v,.12);burst(140,.7,1.1*v,.55,'lowpass')}}{const ax=s.hx??s.x-s.vx*.03,az=s.hz??s.z-s.vz*.03,bx=s.x-ax,bz=s.z-az,L2=bx*bx+bz*bz||1,q=clamp(((pl.x-ax)*bx+(pl.z-az)*bz)/L2,0,1);s.hx=s.x;s.hz=s.z;if(!safe&&!s.done&&Math.hypot(ax+bx*q-pl.x,az+bz*q-pl.z)<.5&&s.y>pl.y-.2&&s.y<pl.y+pl.h+.2&&sight(ax,s.y,az,pl.x,s.y,pl.z,.4)){s.done=1;return shotDown(s)}}}
  heart-=dt;if(fear>.15&&heart<0){heart=1.1-Math.min(1,fear)*.6;tone(52,.5*fear,.2);tone(46,.4*fear,.22,.16)}}
 
