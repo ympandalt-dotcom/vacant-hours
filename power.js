@@ -1,5 +1,5 @@
 // ---------- The Outage ----------
-// Nobody can see it. Lamps near it stutter, and in the Backrooms it sometimes takes the power for one to five minutes.
+// Nobody can see it. It only lives in the Backrooms: lamps near it stutter, and sometimes it takes the power for one to five minutes.
 // The timetable comes from the clock, so everybody in the same place loses the light at the same moment.
 const SLOT=600;
 function outage(k,now=Date.now()/1000){if(k!=='lobby')return null; // only the Backrooms lose power
@@ -13,7 +13,7 @@ function powerTick(dt){if(mode==='menu'||mode==='tv'||sv.calm){power+=(1-power)*
  if(on!==out||fresh){if(on&&!busy){say(fresh?'The power is out here':'The lights are out. Use your flashlight');if(!fresh){burst(90,1,1.1,.9,'lowpass');burst(2600,1,.4,.12);tone(120,.5,1.4,0,'sawtooth');tone(60,.6,2)}}else if(!on&&out&&!fresh){say('The power is back');burst(1800,2,.35,.1);tone(120,.25,.8,0,'square');award('surge')}if(on!==out||fresh)outT=fresh?9:0;if(on!==out)ghT=60+Math.random()*80;out=on;seenKey=L.key;if(fresh){gh=null;power=on?0:1}}
  const goal=out?0:1;power=outT<1.8&&!soft()?lerp(1-goal,goal,clamp(outT/1.8,0,1)>.8?1:stut(outT,5)>.55?1:.12):power+(goal-power)*Math.min(1,dt*(soft()?1.2:9));
  // the thing itself
- if(!gh){ghT-=dt*(pre?30:1);if(ghT<0&&!out&&!inLift()&&!busy){const f=flow(pl.x,pl.z,20),c=[];for(let k=0;k<f.length;k++)if(f[k]>8&&f[k]<19)c.push(k);const k=c[Math.random()*c.length|0];if(k===undefined)ghT=10;else{gh={k:'surge',x:k%L.W+.5,z:(k/L.W|0)+.5,y:L.f[k],yaw:0,walk:0,t:0,life:20+Math.random()*24,ft:0,s:0,sd:Math.random()*50};ghHeard=0}}}
+ if(!gh&&L.key==='lobby'){ghT-=dt*(pre?30:1);if(ghT<0&&!out&&!inLift()&&!busy){const f=flow(pl.x,pl.z,20),c=[];for(let k=0;k<f.length;k++)if(f[k]>8&&f[k]<19)c.push(k);const k=c[Math.random()*c.length|0];if(k===undefined)ghT=10;else{gh={k:'surge',x:k%L.W+.5,z:(k/L.W|0)+.5,y:L.f[k],yaw:0,walk:0,t:0,life:20+Math.random()*24,ft:0,s:0,sd:Math.random()*50};ghHeard=0}}}
  if(gh){gh.t+=dt;gh.ft-=dt;if(gh.ft<0){gh.ft=.6;gh.f=flow(pl.x,pl.z,45)}const D=near(gh);if(D>4)follow(gh,gh.f,gh.t>gh.life*.6?1.4:2.4,dt);if(pre)gh.life=Math.max(gh.life,gh.t+2);const env=clamp(gh.t/2.5,0,1)*clamp((gh.life-gh.t)/2,0,1),n=stut(time,gh.sd),w=soft()?.45+.2*Math.sin(time*.8):n>.52?.93:n*.35,was=gh.s;gh.s=env*w;
   if(was<.5&&gh.s>=.5&&D<22){const v=1-D/23;burst(3400,7,.16*v,.05);tone(118+Math.random()*6,.07*v,.22,0,'sawtooth')}if(!ghHeard&&D<9&&env>.9){ghHeard=1;say('Something is touching the lights')}
   if(gh.t>gh.life||out&&outT>2){gh=null;ghT=60+Math.random()*80}}}

@@ -172,7 +172,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot12:['Photo spots','Between the boilers','Pipedreams'],
  spot13:['Photo spots','Food court','Dead Mall'],
  spot14:['Photo spots','Middle of the field','Dreamcore'],
- surge:['Entities','The Outage','Nobody has seen it. Take a photo where the lights stutter, or sit through a blackout in the Backrooms'],
+ surge:['Entities','The Outage','Nobody has seen it. In the Backrooms, take a photo where the lights stutter or sit through a blackout'],
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Arrives after 10 to 20 minutes. Listens and hunts. Wears the head of the last person he killed'],
