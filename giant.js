@@ -13,5 +13,5 @@ function giantParse(buf){const d=new DataView(buf),n=d.getUint32(12,true),j=JSON
  im.onerror=()=>{im.onerror=null;im.src=data()};im.src=url}
 function giantLoad(){if(giantAsked)return;giantAsked=1;
  if(window.GIANT_GLB)giantParse(Uint8Array.from(atob(window.GIANT_GLB),c=>c.charCodeAt(0)).buffer);
- else fetch('rolling_giant.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(giantParse).catch(()=>{giantAsked=0})}
+ else fetch('rolling_giant.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(giantParse).catch(()=>setTimeout(()=>{giantAsked=0},10000))}
 function giantDraw(m,tint){giantLoad();if(!giantTex||part.dry)return;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,giantTex);gl.activeTexture(gl.TEXTURE0);part('Mgiantman',m,tint,-1);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)}
