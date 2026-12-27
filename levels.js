@@ -118,7 +118,7 @@ const SENTRY=(()=>{const r=[.62,.07,.07],k=[.04,.035,.035],g=[.8,.6,.2],s=[.78,.
 
 // ---------- Level 1: the lobby and the street inside it ----------
 function buildLobby(){
- const L=newLevel(160,352,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
+ const L=newLevel(230,352,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
  // street
  L.carve(8,3,24,87,s.walk,.14,16);L.carve(11,3,21,87,s.road,0,16);L.carve(2,3,8,87,s.yard,.14,16);
  [[6,16,s.house2],[24,36,s.house],[52,64,s.house2],[72,83,s.house]].forEach(([a,b,h])=>{L.carve(2,a,8,b,h,4.6,16);
@@ -445,9 +445,9 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  // coat rack that holds the sparklers
  L.add(G.cyl,mul(T(60.8,.95,22.6),S(.06,1.9,.06)),[.07,.05,.04]);for(let k=0;k<6;k++){const a=k*1.047;L.box(60.8+Math.cos(a)*.16,1.8,22.6+Math.sin(a)*.16,.34,.04,.04,[.07,.05,.04],0,-a,.5);L.box(60.8+Math.cos(a)*.16,.1,22.6+Math.sin(a)*.16,.36,.04,.04,[.07,.05,.04],0,-a,-.4)}L.solid(60.6,22.4,61,22.8,0,2);L.rack={x:60.8,z:22.6};
  L.items.push({id:'gift1',x:53.5,y:.14,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
- redRooms(L);blueHouse(L);wayPools(L);
+ backrooms(L);redRooms(L);blueHouse(L);wayPools(L);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
- L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[97,190],[108,212],[143,215],[108,222],[103,245],[97,183],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[98.4,1.62,303.6,102.4,1.62,297];L.mobs.push(...L.homeMobs);nutHalls(L);const base={fog:L.fog,amb:L.amb,dens:L.dens};L.fogAt=(x,z)=>{const h=z>=205&&z<NZ&&x<91;L.amb=h?[.034,.03,.024]:base.amb;L.dens=h?.017:base.dens;return h?[.02,.018,.014]:base.fog};return L};
+ L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[176,24],[214,28],[206,67],[171,56],[172,110],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[97,190],[108,212],[143,215],[108,222],[103,245],[97,183],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[98.4,1.62,303.6,102.4,1.62,297];L.mobs.push(...L.homeMobs);nutHalls(L);const base={fog:L.fog,amb:L.amb,dens:L.dens};L.fogAt=(x,z)=>{const h=z>=205&&z<NZ&&x<91;L.amb=h?[.034,.03,.024]:base.amb;L.dens=h?.017:base.dens;return h?[.02,.018,.014]:base.fog};return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
  // stairs down from the gallery into the slide hall
  for(let k=0;k<8;k++)L.carve(79+k,33,80+k,37,s.warm,3.2-.4*(k+1)+.4,6.5);L.carve(87,10,136,50,s.pool,0,15);L.carve(94,14,132,44,s.wet,-2.2,15);L.carve(108,27,118,31,s.pool,0,15);
