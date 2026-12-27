@@ -1,0 +1,12 @@
+<!doctype html><meta name=robots content=noindex><title>check</title><pre id=o>start
+</pre><script>
+const o=document.getElementById('o'),P=(...a)=>o.textContent+=a.join(' ')+'\n';
+const T=async(n,u,opt)=>{const t=performance.now();try{const c=new AbortController();setTimeout(()=>c.abort(),12000);const r=await fetch(u,{...opt,signal:c.signal});const x=await r.text();P('OK',n,r.status,(performance.now()-t|0)+'ms',x.length,x.slice(0,260).replace(/\s+/g,' '));return x}catch(e){P('FAIL',n,(performance.now()-t|0)+'ms',e.message)}};
+const cdn=h=>{let i=31;for(const c of h)i^=c.charCodeAt(0);return'https://t'+i%8+'.rbxcdn.com/'+h};
+(async()=>{const E=encodeURIComponent,b=JSON.stringify({usernames:['Roblox'],excludeBannedUsers:false}),post={method:'POST',headers:{'content-type':'application/json'},body:b};
+for(const d of['roblox.com','roproxy.com']){await T('names '+d,'https://users.'+d+'/v1/usernames/users',post);await T('namesPlain '+d,'https://users.'+d+'/v1/usernames/users',{method:'POST',body:b});await T('search '+d,'https://users.'+d+'/v1/users/search?keyword=Roblox&limit=10');await T('3d '+d,'https://thumbnails.'+d+'/v1/users/avatar-3d?userId=156');await T('avatar '+d,'https://avatar.'+d+'/v1/users/156/avatar')}
+const u='https://thumbnails.roblox.com/v1/users/avatar-3d?userId=156',PX={corsproxy:x=>'https://corsproxy.io/?url='+E(x),allorigins:x=>'https://api.allorigins.win/raw?url='+E(x),codetabs:x=>'https://api.codetabs.com/v1/proxy/?quest='+E(x),cors_lol:x=>'https://api.cors.lol/?url='+E(x),everyorigin:x=>'https://everyorigin.jwvbremen.nl/get?url='+E(x)};
+let j=null;for(const k in PX){const x=await T('3d '+k,PX[k](u));if(!j&&x)try{j=JSON.parse(x);if(j.contents)j=JSON.parse(j.contents)}catch(e){}await T('getid '+k,PX[k]('https://www.roblox.com/users/profile?username=Roblox'))}
+if(j&&j.imageUrl){for(const[n,w]of[['direct',x=>x],...Object.entries(PX)]){const m=await T('cdnjson '+n,w(j.imageUrl));try{const q=JSON.parse(m);P(JSON.stringify(q));const ob=await T('obj '+n,w(cdn(q.obj)));P('groups',(ob.match(/^(g|o|usemtl) .*/gm)||[]).slice(0,40).join('|'));await T('mtl '+n,w(cdn(q.mtl)));await T('tex '+n,w(cdn(q.textures[0])));break}catch(e){P('x',e.message)}}}
+P('DONE')})()
+</script>
