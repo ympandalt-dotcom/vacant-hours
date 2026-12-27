@@ -3,8 +3,8 @@
 <meta name="claude:search" content="Not Unseen Liminality is a fan-made game, not affiliated with Unseen Liminality. It is a playable multiplayer 3D exploration horror game set in liminal spaces, similar to the backrooms, with nine floors: a yellow lobby with a street and a small town, poolrooms, pipedreams, a hotel, a repeating home, a dead mall, an empty studio, a desolate office and a huge monster-free dreamcore. Players join a public server or a private room by code, see each other as blocky characters, chat, take photographs to fill an album and avoid the entities. Televisions loop a blue no-signal screen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=48">
-<script src="fork.js?v=48"></script>
+<link rel="stylesheet" href="style.css?v=50">
+<script src="fork.js?v=50"></script>
 </head><body>
 <canvas id="gl" tabindex="0" aria-label="Game view"></canvas>
 <div id="hud" hidden>
@@ -27,23 +27,23 @@
 <div id="flash"></div><div id="dark"></div><div id="nosig" hidden>NO SIGNAL</div>
 <div id="menu"><div><h1>Not Unseen<br>Liminality</h1><small id="fan">Fan-made. Not affiliated with Unseen Liminality.</small><svg id="mark" viewBox="0 0 60 56"><path d="M4 52h52M14 52V6h32v46M14 6l20 7v39M30 31h.1M40 14v32M43 18v24"/></svg>
 <nav><button id="m-play">Play</button><button id="m-code">Play with code</button><button id="m-lev">Levels</button><button id="m-alb">Album</button><button id="m-shop">Skins</button><button id="m-set">Settings</button></nav></div>
-<div id="note"><b>Now with friends</b><p>Play puts you on the public server. Play with code opens a private room for you and your friends. T opens chat.</p><p>New: Festive Rooms. The Caroler freezes while you look at it, but do not stare for long. To reach Liminal Home, leave the red candy cane hall through the dark opening, take the stairs down, turn right and open the door of the house. Walk from the Backrooms to the Poolrooms, then Pipedreams, then the hotel. In the hotel, follow the music and give the Bellhop his card. In the Backrooms the lights flicker, and the power can go out for up to five minutes. The Dead Mall has three floors now: food court, shops and a cinema. In Skins you can wear your Roblox avatar, or load its real 3D model. The Headhunter only comes after 10 to 20 minutes, and he wears the last head he took.</p><p>Drag left to walk, right to look. On a keyboard: WASD, Shift, C, Space, E, V, Q to whistle, G for emotes, and 1 to 4.</p><p>Best with sound. The camera flash is bright.</p><p>Models: <a href="https://sketchfab.com/3d-models/the-caroler-unseen-liminality-kinda-broken-29aa3316ee394c51bc560846074f3b05" target="_blank" rel="noopener">The Caroler</a> and <a href="https://sketchfab.com/3d-models/lampman-unseen-liminality-d8b11773e7f24b49af722389ec166cc6" target="_blank" rel="noopener">LampMan</a> by Clarkitect, <a href="https://sketchfab.com/3d-models/headhunter-unseen-liminality-ea46a102ccd54205921c9f72ba68aa05" target="_blank" rel="noopener">Headhunter</a> and <a href="https://sketchfab.com/3d-models/still-life-unseen-liminality-d10245c61a6647128d9a9b706f016390" target="_blank" rel="noopener">Still Life</a> by Jacxx2, all <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Resized and animated for this game.</p></div></div>
+<div id="note"><b>Now with friends</b><p>Play puts you on the public server. Play with code opens a private room for you and your friends. T opens chat.</p><p>New: Festive Rooms. The Caroler freezes while you look at it, but do not stare for long. To reach Liminal Home, leave the red candy cane hall through the dark opening, take the stairs down, turn right, find the blue house indoors and walk in. The whole house is behind its front door. Walk from the Backrooms to the Poolrooms, then Pipedreams, then the hotel. In the hotel, follow the music and give the Bellhop his card. In the Backrooms the lights flicker, and the power can go out for up to five minutes. The Dead Mall has three floors now: food court, shops and a cinema. In Skins you can wear your Roblox avatar, or load its real 3D model. The Headhunter only comes after 10 to 20 minutes, and he wears the last head he took.</p><p>Drag left to walk, right to look. On a keyboard: WASD, Shift, C, Space, E, V, Q to whistle, G for emotes, and 1 to 4.</p><p>Best with sound. The camera flash is bright.</p><p>Models: <a href="https://sketchfab.com/3d-models/the-caroler-unseen-liminality-kinda-broken-29aa3316ee394c51bc560846074f3b05" target="_blank" rel="noopener">The Caroler</a> and <a href="https://sketchfab.com/3d-models/lampman-unseen-liminality-d8b11773e7f24b49af722389ec166cc6" target="_blank" rel="noopener">LampMan</a> by Clarkitect, <a href="https://sketchfab.com/3d-models/headhunter-unseen-liminality-ea46a102ccd54205921c9f72ba68aa05" target="_blank" rel="noopener">Headhunter</a> and <a href="https://sketchfab.com/3d-models/still-life-unseen-liminality-d10245c61a6647128d9a9b706f016390" target="_blank" rel="noopener">Still Life</a> by Jacxx2, all <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Resized and animated for this game.</p></div></div>
 <div id="pan" hidden><section id="box" role="dialog" aria-modal="true" aria-labelledby="pt"><header><h2 id="pt"></h2><button id="x" aria-label="Close">×</button></header><div id="in"></div></section></div>
 <div id="tvv" hidden><canvas id="tvc" width="960" height="540"></canvas><button id="tvx">Step back</button></div>
-<script src="data.js?v=48"></script>
-<script src="math.js?v=48"></script>
-<script src="levels.js?v=48"></script>
-<script src="hotel2.js?v=48"></script>
-<script src="town.js?v=48"></script>
-<script src="mall.js?v=48"></script>
-<script src="sound.js?v=48"></script>
-<script src="caroler.js?v=48"></script>
-<script src="models.js?v=48"></script>
-<script src="monsters.js?v=48"></script>
-<script src="power.js?v=48"></script>
-<script src="avatar.js?v=48"></script>
-<script src="rig.js?v=48"></script>
-<script src="shadows.js?v=48"></script>
-<script src="online.js?v=48"></script>
-<script src="game.js?v=48"></script>
+<script src="data.js?v=50"></script>
+<script src="math.js?v=50"></script>
+<script src="levels.js?v=50"></script>
+<script src="hotel2.js?v=50"></script>
+<script src="town.js?v=50"></script>
+<script src="mall.js?v=50"></script>
+<script src="sound.js?v=50"></script>
+<script src="caroler.js?v=50"></script>
+<script src="models.js?v=50"></script>
+<script src="monsters.js?v=50"></script>
+<script src="power.js?v=50"></script>
+<script src="avatar.js?v=50"></script>
+<script src="rig.js?v=50"></script>
+<script src="shadows.js?v=50"></script>
+<script src="online.js?v=50"></script>
+<script src="game.js?v=50"></script>
 </body></html>

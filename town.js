@@ -52,6 +52,17 @@ function town(L){const s=STY,W=[1,.8,.5],R=rng(77),y=.14;
 
 // The real way to Liminal Home, from the recording: out of the red rooms, down the wide stairs past the lit tree,
 // right, through the pillars, and up to a blue house standing indoors. Its front door is an ordinary door: open it and walk in.
+// graft() copies one built place into another, turned q quarter turns and moved, so both are one map.
+function graft(L,S,q,X,Z,dy){const rot=(x,z)=>q===1?[-z,x]:q===2?[-x,-z]:q===3?[z,-x]:[x,z],at=(x,z)=>{const[a,b]=rot(x,z);return[X+a,Z+b]},turn=a=>a-q*Math.PI/2;
+ for(let i=0;i<S.s.length;i++)if(S.s[i]){const[x,z]=at(i%S.W+.5,(i/S.W|0)+.5),j=L.i(x,z);L.s[j]=S.s[i];L.f[j]=S.f[i]+dy;L.c[j]=S.c[i]+dy}
+ for(const[from,to]of[[S.v,L.v],[S.wv,L.wv]])for(let i=0;i<from.length;i+=12){const[x,z]=at(from[i],from[i+2]),[nx,nz]=rot(from[i+3],from[i+5]);to.push(x,from[i+1]+dy,z,nx,from[i+4],nz,from[i+6],from[i+7],from[i+8],from[i+9],from[i+10],from[i+11])}
+ const move=o=>{const[x,z]=at(o.x,o.z),n={...o,x,z};if(o.y!==undefined)n.y=o.y+dy;return n};
+ for(const k of['lights','items','spots','subjects'])for(const o of S[k])L[k].push(move(o));
+ for(const b of S.boxes){const[a,c]=at(b.x0,b.z0),[d,e]=at(b.x1,b.z1);L.boxes.push({x0:Math.min(a,d),x1:Math.max(a,d),z0:Math.min(c,e),z1:Math.max(c,e),y0:b.y0+dy,y1:b.y1+dy})}
+ for(let i=0;i<S.glows.length;i+=8){const g=S.glows.slice(i,i+8),[x,z]=at(g[0],g[2]);g[0]=x;g[1]+=dy;g[2]=z;L.glows.push(...g)}
+ for(const d of S.doors)L.doors.push({...move(d),ax:q%2?(d.ax==='x'?'z':'x'):d.ax});
+ for(const t of S.tvs){const[dx,dz]=rot(t.dx,t.dz);L.tvs.push({...move(t),dx,dz})}
+ for(const m of S.mobs)(L.homeMobs=L.homeMobs||[]).push({...move(m),yaw:turn(m.yaw||0),way:m.way&&m.way.map(p=>at(...p))})}
 function wayHome(L){const s=STY,y=-3.2,A=[1,.7,.4],R=rng(19),wd=[.3,.18,.09];
  s.t_dusk=sty([.5,.38,.24],M.plaster,[.42,.3,.18],M.carpet,[.3,.23,.15],M.ceil);s.t_brown=sty([.34,.23,.14],M.plaster,[.26,.18,.11],M.carpet,[.24,.17,.11],M.ceil);s.t_low=sty([.62,.55,.36],M.plaster,[.5,.42,.27],M.carpet,[.3,.27,.19],M.ceil);
  s.t_indoor=sty([.03,.05,.06],M.plain,[.44,.38,.26],M.carpet,[.012,.018,.022],M.plain);s.t_porch=sty([.03,.05,.06],M.plain,[.3,.29,.26],M.wood,[.012,.018,.022],M.plain);s.t_entry=sty([.6,.52,.4],M.plaster,[.4,.27,.16],M.wood,[.5,.45,.36],M.plain);
@@ -69,16 +80,23 @@ function wayHome(L){const s=STY,y=-3.2,A=[1,.7,.4],R=rng(19),wd=[.3,.18,.09];
  // the pillars
  L.carve(7,165,25,186,s.t_low,y,.1);for(const x of[11,19])for(const z of[170,176,182])L.fill(x,z,x+1,z+1);for(const[x,z,i]of[[15.5,168.5,.95],[9.2,178,.5],[22.8,179.5,.6],[15.5,184,.45]])L.light(x,z,[1,.9,.58],i,10,'panel');prop.sofa(L,8.4,y,183.6,1,[.16,.2,.15],1.8);prop.chair(L,22.6,y,184.4,2);
  for(const[a,b]of[[165.1,185.9]])L.box(7.04,y+1,(a+b)/2,.05,.14,b-a,[.4,.31,.16],M.wood);
+ // south out of the pillars and along to the dark room
+ L.carve(21,186,25,187,s.t_low,y,.1);L.carve(21,187,50,189,s.t_low,y,.1);L.lights.push({x:35,z:188,col:[1,.9,.58],I:.35,r:9});
+ // the dark room with the house in it, built facing the other way and turned round to fit
+ const H=newLevel(160,190);
  // the dark room with the house in it
- L.carve(12,163,21,165,s.t_low,y,-.3);L.carve(4,149,31,163,s.t_indoor,y,4);const bl=[.16,.27,.38],tr=[.72,.72,.66],F=149.07,cx=17.5;
- L.box(10.9,y+2.1,F,12.2,4.2,.14,bl,M.siding);L.box(24.1,y+2.1,F,12.2,4.2,.14,bl,M.siding);L.box(cx,y+3.25,F,1,1.9,.14,bl,M.siding);for(const x of[4.9,30.1])L.box(x,y+2.1,F+.06,.22,4.2,.2,tr);L.box(cx,y+4.25,F+.6,26.4,.14,1.9,[.05,.055,.07],M.siding,0,0,.42);for(let k=0;k<2;k++)L.box(cx,y+3.86,F+1.42,26.4,.16,.08,tr);
- for(const q of[-.57,.57])L.box(cx+q,y+1.15,F+.08,.14,2.4,.16,tr);L.box(cx,y+2.38,F+.08,1.3,.16,.16,tr);
- for(const x of[8,12.6,22.4,27]){prop.win(L,x,y+1.75,F+.08,'z',1.5,1.5);if(x===22.4||x===8)L.box(x,y+1.75,F+.12,1.36,1.36,.02,[.62,.42,.2],M.glow)}
+ H.carve(12,163,21,165,s.t_low,y,-.3);H.carve(4,149,31,163,s.t_indoor,y,4);const bl=[.16,.27,.38],tr=[.72,.72,.66],F=149.07,cx=17.5;
+ H.box(10.9,y+2.1,F,12.2,4.2,.14,bl,M.siding);H.box(24.1,y+2.1,F,12.2,4.2,.14,bl,M.siding);H.box(cx,y+3.25,F,1,1.9,.14,bl,M.siding);for(const x of[4.9,30.1])H.box(x,y+2.1,F+.06,.22,4.2,.2,tr);H.box(cx,y+4.25,F+.6,26.4,.14,1.9,[.05,.055,.07],M.siding,0,0,.42);for(let k=0;k<2;k++)H.box(cx,y+3.86,F+1.42,26.4,.16,.08,tr);
+ for(const q of[-.57,.57])H.box(cx+q,y+1.15,F+.08,.14,2.4,.16,tr);H.box(cx,y+2.38,F+.08,1.3,.16,.16,tr);
+ for(const x of[8,12.6,22.4,27]){prop.win(H,x,y+1.75,F+.08,'z',1.5,1.5);if(x===22.4||x===8)H.box(x,y+1.75,F+.12,1.36,1.36,.02,[.62,.42,.2],M.glow)}
  // porch, its lamp, white garden chairs
- L.carve(14,149,21,152,s.t_porch,y+.16,4);L.box(cx,y+.09,152.03,7,.2,.1,tr);for(const x of[14.2,20.8]){L.box(x,y+1.9,151.8,.16,3.7,.16,tr);L.solid(x-.1,151.7,x+.1,151.9,y,y+3.7)}for(const[a,b]of[[14.2,16.2],[18.8,20.8]])prop.fence(L,a,151.8,b,151.8,tr,y+.16,.8);
- L.add(G.sphere,mul(T(18.7,y+2.15,149.32),S(.18,.24,.18)),[1,.9,.7],M.glow);L.glow(18.7,y+2.15,149.5,[1,.85,.6],1.5,-1);L.lights.push({x:18.4,z:150.6,col:[1,.88,.66],I:1,r:9},{x:cx,z:156,col:[.7,.85,1],I:.36,r:11},{x:24,z:151.4,col:[1,.85,.6],I:.4,r:7});
- const ch=(x,z,d)=>{const b=midGrp(L,x,y,z,d),c=[.8,.8,.76];b(0,.42,0,.5,.05,.5,c);b(0,.75,-.24,.5,.6,.05,c);for(const p of[-.22,.22]){b(p,.6,.02,.05,.05,.46,c);for(const q of[-.2,.2])b(p,.21,q,.05,.42,.05,c)}b.s(.5,.9,.5)};ch(23.4,152.4,0);ch(25.2,152.7,3);ch(22.4,153.8,1);
- for(let k=0;k<26;k++){const x=5.4+k*.98;if(x>13.4&&x<21.6)continue;L.add(G.sphere,mul(T(x,y+.25,149.6+R()*.3),S(.8,.6+R()*.3,.7)),[.05,.1+R()*.05,.045],M.carpet)}
+ H.carve(14,149,21,152,s.t_porch,y+.16,4);H.box(cx,y+.09,152.03,7,.2,.1,tr);for(const x of[14.2,20.8]){H.box(x,y+1.9,151.8,.16,3.7,.16,tr);H.solid(x-.1,151.7,x+.1,151.9,y,y+3.7)}for(const[a,b]of[[14.2,16.2],[18.8,20.8]])prop.fence(H,a,151.8,b,151.8,tr,y+.16,.8);
+ H.add(G.sphere,mul(T(18.7,y+2.15,149.32),S(.18,.24,.18)),[1,.9,.7],M.glow);H.glow(18.7,y+2.15,149.5,[1,.85,.6],1.5,-1);H.lights.push({x:18.4,z:150.6,col:[1,.88,.66],I:1,r:9},{x:cx,z:156,col:[.7,.85,1],I:.36,r:11},{x:24,z:151.4,col:[1,.85,.6],I:.4,r:7});
+ const ch=(x,z,d)=>{const b=midGrp(H,x,y,z,d),c=[.8,.8,.76];b(0,.42,0,.5,.05,.5,c);b(0,.75,-.24,.5,.6,.05,c);for(const p of[-.22,.22]){b(p,.6,.02,.05,.05,.46,c);for(const q of[-.2,.2])b(p,.21,q,.05,.42,.05,c)}b.s(.5,.9,.5)};ch(23.4,152.4,0);ch(25.2,152.7,3);ch(22.4,153.8,1);
+ for(let k=0;k<26;k++){const x=5.4+k*.98;if(x>13.4&&x<21.6)continue;H.add(G.sphere,mul(T(x,y+.25,149.6+R()*.3),S(.8,.6+R()*.3,.7)),[.05,.1+R()*.05,.045],M.carpet)}
  // the door, and a step inside
- L.carve(17,147,18,149,s.t_entry,y+.16,y+2.5);openDoor(L,cx,148.6,'z',[.46,.09,.07],y+.16);L.lights.push({x:cx,z:147.8,col:[1,.8,.5],I:.8,r:3});
- (L.portals=L.portals||[]).push({x:cx,z:147.6,auto:.55,to:'home',at:[31.5,32.6,0]});L.subject('homedoor',cx,y+1.8,149.3,18)}
+ H.carve(17,147,18,149,s.t_entry,y+.16,y+2.5);openDoor(H,cx,148.6,'z',[.46,.09,.07],y+.16);H.lights.push({x:cx,z:147.8,col:[1,.8,.5],I:.8,r:3});
+ graft(L,H,2,67,353,0);
+L.subjects.push({id:'homedoor',x:67-cx,y:y+1.8,z:353-149.3,r:18});
+ // behind the front door is Liminal Home itself: no teleport, you walk in
+ graft(L,buildHome(true),1,90,198,y+.16)}

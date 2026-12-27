@@ -118,7 +118,7 @@ const SENTRY=(()=>{const r=[.62,.07,.07],k=[.04,.035,.035],g=[.8,.6,.2],s=[.78,.
 
 // ---------- Level 1: the lobby and the street inside it ----------
 function buildLobby(){
- const L=newLevel(160,190,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
+ const L=newLevel(160,292,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
  // street
  L.carve(8,3,24,87,s.walk,.14,16);L.carve(11,3,21,87,s.road,0,16);L.carve(2,3,8,87,s.yard,.14,16);
  [[6,16,s.house2],[24,36,s.house],[52,64,s.house2],[72,83,s.house]].forEach(([a,b,h])=>{L.carve(2,a,8,b,h,4.6,16);
@@ -401,7 +401,7 @@ buildLobby=function(){const L=lobby0(),Y=[1,.9,.55],W=[1,.72,.42],s=STY;
  L.items.push({id:'gift1',x:53.5,y:.14,z:139.5},{id:'gift2',x:150.5,y:0,z:12});L.subject('window',151,2.6,111,18);L.subject('chairs',127,1,65,16);L.spot('spot6',32,107);L.spot('spot7',144,104);
  redRooms(L);blueHouse(L);wayPools(L);
  L.nests=[[74.5,90.5],[88.5,100.5],[92.5,80.5],[70.5,124.5]];for(const[x,z]of L.nests){for(let q=0;q<9;q++){const a=q*.7;L.add(G.sphere,mul(T(x+Math.cos(a)*.4,.14,z+Math.sin(a)*.4),S(.6,.3,.5)),q%2?[.09,.13,.055]:[.06,.085,.04])}for(let q=0;q<10;q++)L.box(x+Math.cos(q*2.1)*.9,.05,z+Math.sin(q*2.1)*.9,1.1,.06,.06,[.08,.11,.05],0,q*2.1)}
- L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[41,1.9,49.5,45.6,2,41.8];return L};
+ L.mobs=[{k:'headhunter',x:130,z:20.5,way:[[104,20],[127,30],[127,58],[144,111],[104,102],[88,48],[80,30],[56,45],[41,60]]},{k:'caroler',x:82.5,z:161.5,way:[[82,150],[75,153],[82,161],[70,175],[90,184],[98,167],[82,167],[82,141],[91,146]]},{k:'bacterium',x:92.5,z:80.5},{k:'bacterium',x:74.5,z:90.5},{k:'chair',x:121.5,z:70.5},{k:'lampman',x:132.1,z:157.6,yaw:1.4}];L.menu=[41,1.9,49.5,45.6,2,41.8];L.mobs.push(...L.homeMobs);const base={fog:L.fog,amb:L.amb,dens:L.dens};L.fogAt=(x,z)=>{const h=z>=205;L.amb=h?[.034,.03,.024]:base.amb;L.dens=h?.017:base.dens;return h?[.02,.018,.014]:base.fog};return L};
 buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.66,.36];
  // stairs down from the gallery into the slide hall
  for(let k=0;k<8;k++)L.carve(79+k,33,80+k,37,s.warm,3.2-.4*(k+1)+.4,6.5);L.carve(87,10,136,50,s.pool,0,15);L.carve(94,14,132,44,s.wet,-2.2,15);L.carve(108,27,118,31,s.pool,0,15);
@@ -421,7 +421,7 @@ buildPools=function(){const L=pools0(),s=STY,C=[.62,1,.82],B=[.45,.85,1],A=[1,.6
 
 // ---------- Liminal Home, rebuilt from the recording: one big beige house that keeps going ----------
 // Round trip: elevator, blue couch room, lamp room, sunken living room, landing, basement, attic, narrow halls, long room, back.
-function buildHome(){const L=newLevel(96,90,{name:'Liminal Home',fog:[.02,.018,.014],dens:.017,amb:[.034,.03,.024]}),s=STY,W=[1,.88,.66],O=[1,.56,.26],wood=[.32,.18,.09],trim=[.78,.75,.66],lea=[.13,.062,.038];lift(L,2,38,1);
+function buildHome(joined){const L=newLevel(96,90,{name:'Liminal Home',fog:[.02,.018,.014],dens:.017,amb:[.034,.03,.024]}),s=STY,W=[1,.88,.66],O=[1,.56,.26],wood=[.32,.18,.09],trim=[.78,.75,.66],lea=[.13,.062,.038];if(!joined)lift(L,2,38,1);
  s.beige=sty([.7,.64,.5],M.plaster,[.5,.41,.29],M.carpet,[.6,.55,.44],M.plain);s.teal=sty([.17,.3,.32],M.plaster,[.42,.34,.24],M.carpet,[.5,.45,.36],M.plain);s.greyh=sty([.46,.42,.36],M.plaster,[.4,.33,.25],M.carpet,[.42,.38,.32],M.plain);s.yard=sty([.09,.16,.18],M.sky,[.07,.13,.07],M.grass,[.03,.07,.09],M.plain);
  const b=s.beige,g=s.greyh,C=(x0,z0,x1,z1,st,f,h)=>L.carve(x0,z0,x1,z1,st,f,f+h),
   down=(x,z,c,I=.8,r=9,col=W)=>{L.lights.push({x,z,col,I,r});L.add(G.cyl,mul(T(x,c-.02,z),S(.34,.04,.34)),[1,.93,.78],M.glow);L.glow(x,c-.12,z,col,.9,-1)},
@@ -437,6 +437,7 @@ function buildHome(){const L=newLevel(96,90,{name:'Liminal Home',fog:[.02,.018,.
   // smooth sloped ceiling under the flat one: low at the two sides, high along the middle. Runs along x
   gable=(x0,z0,x1,z1,lo,hi,col,end=1)=>{const zm=(z0+z1)/2,d=zm-z0,a=Math.atan2(hi-lo,d),l=Math.hypot(d,hi-lo)+.1;for(const q of[-1,1])L.box((x0+x1)/2,(lo+hi)/2+.05,zm+q*d/2,x1-x0,.1,l,col,M.plaster,0,0,q*a)};
  // ----- the blue couch room -----
+ if(joined)L.carve(7,40,8,41,s.beige,0,2.34);// in from the blue house's front door
  C(8,34,10,48,b,0,3.4);C(10,34,24,48,s.teal,-.35,3.75);const R=rng(41);
  for(const[x,y,z,a,p,q]of[[13,-.35,38,.4,0,0],[15.4,-.35,37.2,2.2,0,0],[17.8,-.35,38.6,-.6,0,0],[14,-.35,40.6,1.5,0,0],[16.6,-.35,41.2,.2,0,0],[19,-.35,41,2.8,0,0],[13.6,-.35,43.6,-.4,0,0],[16.2,-.35,44.2,1.1,0,0],[14.6,.45,39.2,.9,.35,.2],[17,.5,39.8,-1,.3,-.3],[15.4,.5,42.4,2.6,-.4,.25],[18,.45,42.4,.5,.2,.45],[15.9,1.25,40.8,.3,.5,.35],[17.2,1.2,41.6,2,-.6,.2],[14.2,1.1,41.4,-.8,.2,.7],[18.6,1.35,40.2,-.4,.7,-.5],[13.2,.5,42.2,.6,-.5,-.3],[16.4,1.95,40.6,1.7,.3,.4],[19.4,.4,39.6,2.2,.5,.1],[13.4,.45,38,-1.9,.4,.3],[19.6,-.2,38.4,1.2,1.35,0],[12.2,-.2,41.8,.1,-1.3,.2]])couch(x,y,z,a,p,q,1.7+R()*.6,q?lea:lea.map(v=>v*(.7+R()*.5)));
  L.solid(12,36.6,20.4,45.2,-.35,1.6);lamp(12.2,46.6,-.35,.75,6);lamp(22.6,41.4,-.35,1.15,8);for(const x of[12.5,15.5,18.5])prop.win(L,x,1.95,34.06,'z',1.7,1.1);L.lights.push({x:15.5,z:35.4,col:[.4,.75,.85],I:.32,r:7});
