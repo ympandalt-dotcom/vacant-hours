@@ -585,23 +585,7 @@ function buildPipes(){const L=newLevel(112,92,{name:'Pipedreams',fog:[.009,.007,
  L.mobs=[];L.menu=[60,1.7,42.4,80,1.6,42.6];return L}
 
 // ---------- Dead Mall ----------
-function buildMall(){const L=newLevel(128,92,{name:'Dead Mall',fog:[.022,.016,.013],dens:.018,amb:[.028,.022,.018]}),s=STY,W=[1,.76,.48],R=rng(55);lift(L,2,40,1);
- L.carve(8,28,120,58,s.mall,0,15);for(let x=16;x<118;x+=14)for(const z of[31,54]){L.fill(x,z,x+1,z+1)}
- for(let x=22;x<118;x+=14){L.light(x,43,W,.95,16,'panel');L.light(x+6,33,W,.6,10,'bulb',5.4)}
- // fountain and tree
- L.carve(56,38,70,48,s.wet,-.5,15);L.carve(60,41,66,45,s.mall,.2,15);prop.tree(L,63,43,.2,9,1);for(const[a,b,c,d]of[[56,38,70,38],[56,48,70,48],[56,38,56,48],[70,38,70,48]])L.box((a+c)/2,.18,(b+d)/2,Math.abs(c-a)||.4,.4,Math.abs(d-b)||.4,[.55,.45,.36],M.concrete);L.lights.push({x:63,z:43,col:[.6,1,.6],I:.8,r:12});
- // south terrace with stairs
- L.carve(8,59,120,73,s.mall,4,15);L.fill(8,58,120,59);for(const x of[30,86]){for(let k=0;k<10;k++)L.carve(x,49+k,x+5,50+k,s.mall,.4*(k+1),15);L.carve(x,59,x+5,60,s.mall,4,15);prop.rail(L,x-.05,49,x-.05,58,1.5);prop.rail(L,x+5.05,49,x+5.05,58,1.5)}prop.rail(L,8,59.05,30,59.05,4);prop.rail(L,35,59.05,86,59.05,4);prop.rail(L,91,59.05,120,59.05,4);for(let x=14;x<118;x+=16)L.light(x,66,W,.8,12,'panel',9);
- const neon=[[1,.15,.2],[.2,.6,1],[.2,1,.45],[1,.6,.1],[.8,.2,1]];
- const store=(x,z,w,d,f,k,north)=>{L.carve(x,z,x+w,z+d,s.store,f,f+4);const dz=north?z+d:z-1;L.carve(x+w/2-2|0,dz,(x+w/2+2)|0,dz+1,s.store,f,f+3);const c=neon[k%5],fz=north?dz+1.12:dz-.12;L.box(x+w/2,f+3.7,fz,w*.6,.6,.12,c,M.glow);L.box(x+w/2,f+3.7,fz+(north?.05:-.05),w*.55,.34,.12,[.03,.02,.03]);for(let q=0;q<5;q++)L.box(x+w/2-w*.2+q*w*.1,f+3.7,fz+(north?.1:-.1),w*.055,.2+.1*(q%2),.1,c,M.glow);L.glow(x+w/2,f+3.7,fz+(north?.5:-.5),c,4,-1);L.lights.push({x:x+w/2,z:fz+(north?1.5:-1.5),col:c,I:.6,r:8});if(k%3)L.light(x+w/2,z+d/2,[1,.95,.85],.6,9,'panel');
-  for(const q of[-1,1])L.box(x+w/2+q*(w/4+1),f+1.4,fz,w/2-3,2.4,.05,[.1,.14,.16])};
- for(let k=0;k<7;k++)store(10+k*15,15,12,12,0,k,true);for(let k=0;k<7;k++)store(10+k*15,74,12,12,4,k+2,false);
- for(let k=0;k<14;k++){const x=10+(k%7)*15,f=k<7?0:4,z=k<7?15:74;if(k===2){for(let q=0;q<5;q++){prop.arcade(L,x+1.5+q*2.1,f,z+1,0,neon[q]);prop.arcade(L,x+1.5+q*2.1,f,z+6,0,neon[(q+2)%5])}continue}if(k===5){for(let q=0;q<6;q++)prop.tv(L,x+1.4+q*1.8,f,z+1,0,1);for(let q=0;q<5;q++)prop.tv(L,x+2.3+q*1.8,f+.86,z+1,0,1);continue}if(k===9){for(let q=0;q<12;q++)prop.chair(L,x+2+(q%4)*2.4,f,z+4+(q/4|0)*2.4,0);L.box(x+6,f+2,z+11.9,8,2.6,.1,[.75,.75,.7]);continue}
-  for(let q=0;q<4;q++){const c=[R()*.5+.1,R()*.4+.1,R()*.4+.1];L.sbox(x+2+q*2.6,f,z+5,1,1.3,5,[.45,.36,.26],M.wood);for(let e=0;e<6;e++)L.box(x+2+q*2.6,f+1.45,z+3+e*.8,.7,.3,.5,c)}}
- for(const[x,z]of[[22,40],[46,46],[78,40],[104,46],[104,38]]){L.sbox(x,0,z,2.4,.5,2.4,[.45,.36,.28],M.concrete);prop.plant(L,x,.5,z,2.2);prop.sofa(L,x+2.4,0,z,1,[.2,.12,.08],1.8)}for(let k=0;k<8;k++)prop.table(L,44+k%4*4,4,62+(k/4|0)*4.5,1,1);prop.string(L,8.2,8,28.2,119.8,8,28.2,true);prop.string(L,8.2,9,57.8,119.8,9,57.8);prop.gift(L,60.6,.2,41.8,.8,[.55,.07,.07],[.8,.7,.4]);
- L.items.push({id:'gift11',x:20.8,y:4,z:84.8},{id:'gift12',x:101,y:0,z:16});L.subject('fountain',63,4,43,24);L.subject('arcade',46,1.3,17,16);L.subject('tvshop',90,1.4,16,16);L.spot('spot13',63,64);
- L.mobs=[{k:'mannequin',x:32.5,z:18.5},{k:'mannequin',x:106.5,z:22.5},{k:'mannequin',x:60.5,z:66.5},{k:'giant',x:110.5,z:50.5}];L.menu=[36,3.4,52,63,3.4,43];return L}
-
+let buildMall; // the Dead Mall is in mall.js
 // ---------- Dreamcore ----------
 for(const[k,t]of[['A',0],['B',.25],['C',.5],['D',.75],['E',1]]){const q=(a,b)=>a.map((v,i)=>v+(b[i]-v)*t),w=q([.35,.62,1],[1,.5,.6]),c=q([.3,.55,1],[.95,.46,.68]);STY['lawn1'+k]=sty(w,M.sky,[.26,.6,.1],M.grass,c,M.sky);STY['lawn2'+k]=sty(w,M.sky,[.38,.72,.16],M.grass,c,M.sky);STY['way'+k]=sty(w,M.sky,q([.85,.66,.36],[.3,.29,.31]),M.concrete,c,M.sky);for(const p of['lawn1','lawn2','way'])STY[p+k].bank={w:[.24,.5,.1],wm:M.grass}}
 STY.chessW=sty([.35,.62,1],M.sky,[.85,.84,.8],M.concrete,[.3,.55,1],M.sky);STY.chessB=sty([.35,.62,1],M.sky,[.05,.05,.07],M.concrete,[.3,.55,1],M.sky);

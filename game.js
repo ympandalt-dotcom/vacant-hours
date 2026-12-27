@@ -113,7 +113,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot21:['Photo spots','Middle of the platform','Liminal Hotel, the sunken hall'],
  gift9:['Festive','Golden gift','Pipedreams, far corner'],
  gift10:['Festive','Golden gift','Pipedreams, behind the lockers'],
- gift11:['Festive','Golden gift','Dead Mall, upper shop'],
+ gift11:['Festive','Golden gift','Dead Mall, the auditorium'],
  gift12:['Festive','Golden gift','Dead Mall, far shop'],
  gift13:['Festive','Golden gift','Dreamcore, on a hill'],
  gift14:['Festive','Golden gift','Dreamcore, the edge'],
@@ -128,7 +128,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  meeting:['Places','Meeting room','Desolate Office'],
  copiers:['Places','Row of copiers','Desolate Office'],
  spot15:['Photo spots','By the office tree','Desolate Office'],
- fountain:['Places','The fountain','The Town, south end of the street'],
+ park:['Places','The park fountain','The Town, south end of the street'],
  bus:['Places','The bus that never leaves','The Town'],clock:['Places','Town clock','The Town'],homedoor:['Places','A house indoors','Down the stairs from Festive Rooms'],
  window:['Places','Window to nothing','Lobby, far east'],
  chairs:['Places','Circle of chairs','Lobby, wood hall'],
@@ -145,7 +145,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  boilers:['Places','Boilers','Pipedreams'],
  catwalk:['Places','Catwalk','Pipedreams'],
  fountain:['Places','Fountain','Dead Mall'],
- arcade:['Places','Arcade','Dead Mall'],
+ arcade:['Places','Arcade','Dead Mall'],tickets:['Places','Ticket booth','Dead Mall, top floor'],
  tvshop:['Places','Television shop','Dead Mall'],
  sun:['Places','The hanging sun','Dreamcore'],
  playground:['Places','Playground','Dreamcore'],
@@ -170,7 +170,7 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  spot10:['Photo spots','The long room','Liminal Home'],
  spot11:['Photo spots','The long corridor','Liminal Hotel'],
  spot12:['Photo spots','Between the boilers','Pipedreams'],
- spot13:['Photo spots','Food court','Dead Mall'],
+ spot13:['Photo spots','Hey, down there','Dead Mall, top floor'],
  spot14:['Photo spots','Middle of the field','Dreamcore'],
  mimic:['Entities','Mimic','Joins as a friend. It is not one'],
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
@@ -187,14 +187,14 @@ const DEF={lights1:['Festive','Box of lights','Tree hall'],lights2:['Festive','B
  looker:['Entities','Looker','Gone when you look at it'],
  dice:['Entities','Die dice','Roll it. Never a one']};
 const PAY={Festive:25,Places:15,'Photo spots':20,Entities:50},CATS=Object.keys(PAY);
-const COATS={green:['My skin',[.012,.52,.04],0],rust:['Rust skin',[.55,.2,.06],60],blue:['Night skin',[.08,.18,.42],60],white:['Snow skin',[.72,.74,.7],90],gifts:['Golden skin',[.75,.5,.08],'gifts'],lights:['Tinsel skin',[.66,.5,.12],'lights'],candy:['Candy skin',[.7,.07,.09],'candy']};
-const KEY='vacant-hours-1';let sv={got:{},pics:[],name:'Player '+(100+Math.random()*900|0),code:'',tok:0,spk:0,coats:['green'],coat:'green',rb:'',sens:1,vol:.8,calm:false,skip:false,q:1,scares:true};
+const COATS={green:['My skin',[.012,.52,.04]]};
+const KEY='vacant-hours-1';let sv={got:{},pics:[],name:'Player '+(100+Math.random()*900|0),code:'',tok:0,spk:0,coat:'green',rb:'',sens:1,vol:.8,calm:false,skip:false,q:1,scares:true};
 try{sv={...sv,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
-if(!COATS[sv.coat])sv.coat='green';
+if(!Object.hasOwn(COATS,sv.coat))sv.coat='green';delete sv.coats;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){try{sv.pics=sv.pics.slice(-6);localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}}};
 const pct=()=>Math.round(Object.keys(sv.got).filter(k=>DEF[k]).length/Object.keys(DEF).length*100);
 function award(id,img){if(sv.got[id])return false;sv.got[id]=img||1;const d=DEF[id];sv.tok+=PAY[d[0]];say(`${d[1]} added to the album. +${PAY[d[0]]} film`);
- for(const[k,q,z]of[['lights','lights',5],['candy','candy',5],['gifts','gift',18]])if(!sv.coats.includes(k)&&Array.from({length:z},(_,n)=>q+(n+1)).every(n=>sv.got[n])){sv.coats.push(k);setTimeout(()=>say(`${COATS[k][0]} unlocked in Skins`),3200)}save();hud();chime();return true}
+ save();hud();chime();return true}
 
 // ---------- Sound ----------
 
@@ -207,7 +207,7 @@ function floorAt(x,z,y,step,h,rad=.28){let g=-99;for(const[a,b]of[[-rad,-rad],[r
  for(const b of L.boxes){if(x+rad<=b.x0||x-rad>=b.x1||z+rad<=b.z0||z-rad>=b.z1)continue;if(b.y1<=y+step){g=Math.max(g,b.y1);continue}if(b.y0<y+h)return null}
  for(const d of L.doors)if(d.o<.6&&Math.abs(x-d.x)<(d.ax==='x'?.1:.5)+rad&&Math.abs(z-d.z)<(d.ax==='x'?.5:.1)+rad&&Math.abs(y-d.y)<1.5)return null;
  if(liftShut()&&Math.abs(x-L.lift.x)<.5+rad&&z>L.lift.z0-1&&z<L.lift.z1+1)return null;return g}
-function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.ceil(d/.25);for(let k=1;k<n;k++){const t=k/n;if(d*(1-t)<skip)break;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t,i=cell(x,z);if(i<0||y<L.f[i]||y>L.c[i])return false}
+function sight(x0,y0,z0,x1,y1,z1,skip=1.1){const d=Math.hypot(x1-x0,y1-y0,z1-z0),n=Math.ceil(d/.25);for(let k=1;k<n;k++){const t=k/n;if(d*(1-t)<skip)break;const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t,z=z0+(z1-z0)*t,i=cell(x,z);if(i<0||y<L.f[i]||y>L.c[i]&&!(L.s[i].roofed&&y>L.c[i]+.9))return false}
  // a shut door blocks the view
  for(const o of L.doors){if(o.o>.4)continue;const X=o.ax==='x',a=X?x0:z0,b=X?x1:z1,t=((X?o.x:o.z)-a)/(b-a||1e-6);if(t>0&&t<1&&Math.abs((X?z0+(z1-z0)*t-o.z:x0+(x1-x0)*t-o.x))<.5&&y0+(y1-y0)*t<o.y+2.2&&y0+(y1-y0)*t>o.y)return false}return true}
 // Festive Rooms is part of the Lobby's map, but it has its own teleport: [level, x, z, facing]
@@ -235,7 +235,7 @@ const wrap=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
 const cam={x:0,y:0,z:0,d:0};
 function camera(){const cy=Math.cos(pl.pitch),dx=-Math.sin(pl.yaw)*cy,dy=Math.sin(pl.pitch),dz=-Math.cos(pl.yaw)*cy,ey=pl.y+(pl.lift||0)+pl.h-.13+(view||tool===1?Math.sin(pl.walk*2)*.025*Math.min(1,pl.sp/3):0);
  cam.dx=dx;cam.dy=dy;cam.dz=dz;const first=view===1||tool===1;let d=0;
- if(!first){const rx=Math.cos(pl.yaw)*.42,rz=-Math.sin(pl.yaw)*.42;for(let k=.15;k<3.5;k+=.12){const s=Math.min(1,k),x=pl.x+rx*s-dx*k,y=ey+.12-dy*k,z=pl.z+rz*s-dz*k,q=.22;let ok=true;for(const[a,b]of[[q,0],[-q,0],[0,q],[0,-q]]){const i=cell(x+a,z+b);if(i<0||y<L.f[i]+.12||y>L.c[i]-.12)ok=false}if(liftShut()&&Math.abs(x-L.lift.x)<.6)ok=false;if(!ok)break;d=k}
+ if(!first){const rx=Math.cos(pl.yaw)*.42,rz=-Math.sin(pl.yaw)*.42;for(let k=.15;k<3.5;k+=.12){const s=Math.min(1,k),x=pl.x+rx*s-dx*k,y=ey+.12-dy*k,z=pl.z+rz*s-dz*k,q=.22;let ok=true;for(const[a,b]of[[q,0],[-q,0],[0,q],[0,-q]]){const i=cell(x+a,z+b);if(i<0||y<L.f[i]+.12||y>L.c[i]-.12&&!(L.s[i].roofed&&y>L.c[i]+1.1))ok=false}if(liftShut()&&Math.abs(x-L.lift.x)<.6)ok=false;if(!ok)break;d=k}
   cam.d=d<cam.d?d:lerp(cam.d,d,.1);d=cam.d;const s=Math.min(1,d);cam.x=pl.x+rx*s-dx*d;cam.y=ey+.12-dy*d;cam.z=pl.z+rz*s-dz*d}
  else{cam.x=pl.x;cam.y=ey;cam.z=pl.z;cam.d=0}
  cam.first=first||d<.7}
@@ -350,7 +350,7 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
  if(rolling){rolling.t+=dt;if(rolling.t>1.7){const n=rolling.n;rolling=null;if(n===1)return lose('dice');sv.tok+=n===6?40:n*3;save();hud();say(n===6?'A six. +40 film':`You rolled a ${n}. +${n*3} film`);chime()}}
  if(mode!=='play'||busy)return;let fear=0;const safe=inLift();
  for(const e of[...mobs,...own]){if(hidden(e))continue;const q=KIND[e.k],d=near(e);
-  if(d<16&&q.kill){const lv=e.walk-(e.lw||0);e.lw=e.walk;e.stp=(e.stp||0)+Math.max(0,lv);if(e.stp>2.2){e.stp=0;const v=.4*(1-d/17);e.k==='caroler'?tone(2600+Math.random()*500,v*.3,.3):e.k==='misprint'?burst(1900,5,v,.06):e.k==='giant'?burst(170,1,v*1.4,.2,'lowpass'):burst(260,1,v,.12,'lowpass')}}
+  if(d<16&&q.kill){const lv=e.walk-(e.lw||0);e.lw=e.walk;e.stp=(e.stp||0)+Math.max(0,lv);if(e.stp>2.2){e.stp=0;const v=.4*(1-d/17);e.k==='caroler'?0:e.k==='misprint'?burst(1900,5,v,.06):e.k==='giant'?burst(170,1,v*1.4,.2,'lowpass'):burst(260,1,v,.12,'lowpass')}}
   if(e.hot&&!e.was&&d<20&&q.kill){if(e.k==='still'){}else if(q.ai!=='watched'){tone(98,.25,1.6,0,'sawtooth');tone(104,.2,1.6,0,'sawtooth')}}e.was=e.hot;
   if(q.kill&&(e.hot||q.ai==='watched'))fear=Math.max(fear,e.hot?1.05-d/17:.6-d/16);
   if(q.kill&&e.hot&&d<.95&&Math.abs(e.y-pl.y)<1.6&&!safe&&(e.k!=='bellhop'||e.tgt===me()))return lose(e.k,e);
@@ -435,10 +435,10 @@ function blocky(o,k,held=true){const u=.335,low=1-clamp(((o.h||1.7)-1.05)/.65,0,
  if(o.sm){({la,ra,ll,rl,ls,rs,head,tilt,roll,dy}=o.sm);spin=0}
  // ease every joint towards its pose, so walking, stopping, jumping and emotes flow into each other
  if(o.J){const j=o.J.jt||(o.J.jt={v:[la,ra,ll,rl,ls,rs,dy,tilt,roll,spin,head],t:time,em}),d2=clamp(time-j.t,0,.1),w=[la,ra,ll,rl,ls,rs,dy,tilt,roll,spin,head];if(j.em!==em){j.v[7]=wrap(j.v[7]);j.v[9]=wrap(j.v[9]);j.em=em;j.c=time}const fl=em==='Backflip'||em==='Spin',r=1-Math.exp(-d2*(time-(j.c??-9)<.35?11:26));for(let k=0;k<11;k++)j.v[k]=(k===7||k===9)&&fl&&time-j.c>.3?w[k]:lerp(j.v[k],w[k],r);j.t=time;[la,ra,ll,rl,ls,rs,dy,tilt,roll,spin,head]=j.v}
- const m=mul(T(o.x,o.y+(o.lift||0)+dy,o.z),RY(o.face+Math.PI+spin)),b=mul(m,mul(T(0,u*2,0),mul(RZ(roll),RX(tilt)))),B=(q,x,y,z,w,h,d,c,mt)=>part('box',mul(q,mul(T(x,y,z),S(w,h,d))),c,mt);
- for(const s of[1,-1]){const g=mul(em==='Lie down'?b:m,mul(T(s*u*.5,em==='Lie down'?0:u*2,0),RX(s>0?ll:rl))),w=u*.985;if(k.rb){rbPart(k,'g',g);continue}B(g,0,-u*.27,0,w,u*.54,w,k.s);B(g,0,-u*.575,0,w*1.004,u*.09,w*1.004,k.t);B(g,0,-u*1.31,0,w,u*1.38,w,k.l)}
- const hm=mul(b,mul(T(0,u*2.62,0),RX(em||o.wet||o.sm?head:-(o.pitch||0)*.35-tilt*.6)));if(k.rb){rbPart(k,'t',b);if(!k.nh)rbPart(k,'h',hm)}else{B(b,0,u*1,0,u*2,u*2,u,k.t);if(!k.nh)part('head',mul(hm,S(u*1.2,u*1.24,u*1.2)),k.h)}
- for(const s of[1,-1]){const g=mul(b,mul(T(s*u*1.5,u*1.72,0),mul(RZ(s>0?ls:rs),RX(s>0?la:ra))));k.rb?rbPart(k,s>0?'l':'r',g):B(g,0,-u*.72,0,u*.99,u*1.99,u*.99,k.l);
+ const HP=k.rig?k.rig.hip:u*2,m=mul(T(o.x,o.y+(o.lift||0)+dy,o.z),RY(o.face+Math.PI+spin)),b=mul(m,mul(T(0,HP,0),mul(RZ(roll),RX(tilt)))),B=(q,x,y,z,w,h,d,c,mt)=>part('box',mul(q,mul(T(x,y,z),S(w,h,d))),c,mt);
+ for(const s of[1,-1]){const g=mul(em==='Lie down'?b:m,mul(T(s*(k.rig?k.rig.hx:u*.5),em==='Lie down'?0:HP,k.rig?k.rig.hz:0),RX(s>0?ll:rl))),w=u*.985;if(k.rb){rbPart(k,k.rig?(s>0?'gl':'gr'):'g',g);continue}B(g,0,-u*.27,0,w,u*.54,w,k.s);B(g,0,-u*.575,0,w*1.004,u*.09,w*1.004,k.t);B(g,0,-u*1.31,0,w,u*1.38,w,k.l)}
+ const hm=mul(b,mul(T(0,k.rig?k.rig.neck-HP:u*2.62,k.rig?k.rig.nz:0),RX(em||o.wet||o.sm?head:-(o.pitch||0)*.35-tilt*.6)));if(k.rb){rbPart(k,'t',b);if(!k.nh)rbPart(k,'h',hm)}else{B(b,0,u*1,0,u*2,u*2,u,k.t);if(!k.nh)part('head',mul(hm,S(u*1.2,u*1.24,u*1.2)),k.h)}
+ for(const s of[1,-1]){const g=mul(b,mul(k.rig?T(s*k.rig.ax,k.rig.ay-HP,k.rig.az):T(s*u*1.5,u*1.72,0),mul(RZ(s>0?ls:rs),RX(s>0?la:ra))));k.rb?rbPart(k,s>0?'l':'r',g):B(g,0,-u*.72,0,u*.99,u*1.99,u*.99,k.l);
   if(s<0&&main&&!em){if(TL===0){const f=mul(g,mul(T(0,-u*1.78,-u*.1),RX(pl.pitch*.0)));part('cyl',mul(f,mul(T(0,-.08,-.02),S(.085,.34,.085))),[.012,.012,.012]);part('cyl',mul(f,mul(T(0,-.28,-.02),S(.15,.12,.15))),[.015,.015,.015]);part('cyl',mul(f,mul(T(0,-.345,-.02),S(.12,.015,.12))),ON?[1,.97,.85]:[.2,.2,.2],ON?M.glow:0)}
    if(TL===1){part('box',mul(g,mul(T(0,-u*1.85,0),S(.2,.12,.15))),[.03,.03,.03]);part('cyl',mul(g,mul(T(0,-u*1.85-.1,0),S(.1,.1,.1))),[.1,.1,.12]);if(o.pf&&time-o.pf<.16)part('sphere',mul(g,mul(T(0,-u*1.85-.2,.05),S(.5,.5,.5))),[3,3,2.8],M.glow)}
    if(TL===3){part('cyl',mul(g,mul(T(0,-u*1.9,0),S(.02,.5,.02))),[.3,.3,.3]);if(o===pl?spk>0:ON)for(let q=0;q<9;q++)part('sphere',mul(g,mul(T((Math.random()-.5)*.3,-u*1.9-.25+(Math.random()-.5)*.3,(Math.random()-.5)*.3),S(.035,.035,.035))),[1,.8,.35],M.glow)}}}}
@@ -465,7 +465,7 @@ function render(){size();if(smash)smashCam();if(L.fogAt)L.fog=L.fogAt(cam.x,cam.
  gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,cam.x,cam.y,cam.z);gloom=lerp(gloom,mode!=='menu'&&redCell(L.i(cam.x,cam.z))?1:0,.07);const gm=(a,b)=>a.map((v,i)=>lerp(v,b[i],gloom));gl.uniform3f(u.uFog,...gm(L.fog,[.005,.001,.001]));gl.uniform3f(u.uAmb,...gm(L.amb,[.0045,.0025,.002]));gl.uniform1f(u.uDen,lerp(L.dens,.05,gloom));gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,uw);gl.uniform1f(u.uShot,shotLight);gl.uniform1f(u.uDim,smash?smash.hurt:dim);gl.uniform1f(u.uSelf,0);
  const on=mode!=='menu'&&torch&&tool!==1;gl.uniform1f(u.uFl,on&&tool===0?1:0);const sk=mode!=='menu'&&tool===3&&spk>0?.8+Math.random()*.35:0;gl.uniform4f(u.uSpk,pl.x-Math.sin(pl.face)*.6+Math.cos(pl.face)*.4,pl.y+1.45,pl.z-Math.cos(pl.face)*.6-Math.sin(pl.face)*.4,sk);if(smash)gl.uniform4f(u.uSpk,smash.g[0]+(cam.x-smash.g[0])*.4,smash.y+1.9,smash.g[1]+(cam.z-smash.g[1])*.4,.34);let nf=null,nd=26;if(mode!=='menu')for(const p of others())if(p.l===L.key&&!p.z&&p.t===0&&p.o){const d=Math.hypot(p.x-cam.x,p.zz-cam.z);if(d<nd){nd=d;nf=p}}if(nf){const c=Math.cos(nf.p);gl.uniform4f(u.uQP,nf.x,nf.y+1.35,nf.zz,1);gl.uniform3f(u.uQD,-Math.sin(nf.a)*c,Math.sin(nf.p),-Math.cos(nf.a)*c)}else gl.uniform4f(u.uQP,0,0,0,0);gl.uniform3f(u.uFP,pl.x+Math.cos(pl.yaw)*.25,pl.y+pl.h-.35,pl.z-Math.sin(pl.yaw)*.25);const dy=cam.dy+.02,dl=Math.hypot(cam.dx,dy,cam.dz);gl.uniform3f(u.uFD,cam.dx/dl,dy/dl,cam.dz/dl);gl.uniform3f(u.uPl,mode==='menu'?-99:pl.x,pl.y,pl.z);
  bind(L.mesh.b);bind.last=null;gl.uniformMatrix4fv(u.uM,false,ID);gl.uniform3f(u.uTint,1,1,1);gl.uniform1f(u.uMO,-1);const far=L.day?260:2.1/L.dens,fl2=Math.hypot(cam.dx,cam.dz),hfov=Math.atan(Math.tan(f/2)*w/h)*1.12+.12;for(const c of L.mesh.parts){const x=c.x-cam.x,z=c.z-cam.z,d=Math.hypot(x,z);if(d-c.r>far)continue;if(fl2>.92&&d>c.r*1.2&&Math.acos(clamp((x*cam.dx+z*cam.dz)/fl2/d,-1,1))>hfov+Math.asin(c.r/d))continue;if(fl2>.75&&d>c.r+2&&(x*cam.dx+z*cam.dz)/fl2<-c.r)continue;gl.drawArrays(gl.TRIANGLES,c.s,c.n)}
- drawEnts();if(smash)drawSmash();if(mode!=='menu'&&!cam.first&&!smash){gl.uniform1f(u.uSelf,1);blocky(Object.assign(pl,{J:pl}),rbSkin(sv.rb,sv.coat));gl.uniform1f(u.uSelf,0)}
+ drawEnts();if(smash)drawSmash();if(mode!=='menu'&&!cam.first&&!smash){gl.uniform1f(u.uSelf,1);blocky(Object.assign(pl,{J:pl}),mySkin());gl.uniform1f(u.uSelf,0)}
  if(mode!=='menu')for(const p of others())if(p.l===L.key&&!p.z&&Math.hypot(p.x-cam.x,p.zz-cam.z)<70)friendly(p);
  floorShadows();lastVP=VP;if(L.water){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);bind(L.water.b);bind.last=null;gl.uniformMatrix4fv(u.uM,false,ID);gl.uniform3f(u.uTint,1,1,1);gl.uniform1f(u.uMO,-1);gl.drawArrays(gl.TRIANGLES,0,L.water.n);gl.depthMask(true)}
  for(const k in P1.a)gl.disableVertexAttribArray(P1.a[k]);gl.useProgram(P2.p);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,L.gb);
@@ -502,7 +502,7 @@ const release=()=>{inp.x=inp.y=0;inp.jump=false;for(const k in keys)keys[k]=fals
 // pages inside Claude cannot reach other sites, so avatars only load on the website
 const RB_WEB=typeof WEB==='undefined'||WEB,rbSay=a=>!RB_WEB?'This only works on the website version of the game':!sv.rb?'Type your username. It is looked up through roproxy.com, and other players can see it':!a?'That is not a Roblox username':a.state==='ok'?`Wearing ${esc(a.name)}`:a.state==='wait'?`Looking for ${esc(a.name)}...`:a.why==='none'?`No Roblox player is called ${esc(a.name)}`:a.why==='blocked'?'Roblox will not show that avatar':'Could not reach Roblox. Try again in a moment';
 RB.on=a=>{if(sv.rb&&rbKey(sv.rb)===rbKey(a.name)&&mode==='panel'&&draw.v==='shop'){const m=$('rb-msg');if(m)m.innerHTML=rbSay(a)}};
-function rbWear(){const n=$('s-rbx').value.trim().replace(/^@/,'');if(!RB.ok(n)){$('rb-msg').textContent='That is not a Roblox username';return}const old=RB.list.get(rbKey(n));if(old&&old.state==='bad')RB.list.delete(rbKey(n));sv.rb=n;save();push();draw('shop')}
+function rbWear(){const n=$('s-rbx').value.trim().replace(/^@/,'');if(!RB.ok(n)){$('rb-msg').textContent='That is not a Roblox username';return}const old=RB.list.get(rbKey(n));if(old&&old.state==='bad')RB.list.delete(rbKey(n));sv.rb=n;rigDrop();save();push();draw('shop')}
 let back='menu',tab='Festive';const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function open(v){if(mode!=='panel')back=mode;mode='panel';release();$('pan').hidden=false;draw(v)}
 function close(){$('pan').hidden=true;mode=back;save()}
@@ -520,17 +520,21 @@ function draw(v){const h=$('in'),t=$('pt');h.scrollTop=0;
   ${l.map(p=>`<div class="row"><i class="sw" style="background:rgb(${COATS[p.s][1].map(q=>Math.pow(q,.45)*255|0)})"></i><span>${esc(p.n)}<small>${esc((LV.find(q=>q[0]===p.l)||['','In the menu'])[1])}</small></span>${p.l&&back==='play'?`<button class="act" data-to="${esc(p.id)}">Go to</button>`:''}</div>`).join('')}
   <div class="row"><span></span><span>Play alone<small>No other players</small></span><button class="act" data-mp="solo">Play alone</button></div>`;const f=$('cf');f.addEventListener('submit',e=>{e.preventDefault();const c=$('s-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){$('cm').textContent='A code has 5 letters or numbers';return}goRoom(c)})}
  else if(v==='emote'){t.textContent='Emotes';h.innerHTML=`<div class="quick">${EMOTES.map(e=>`<button class="act" data-em="${e}">${e}</button>`).join('')}</div>`}
- else if(v==='shop'){t.textContent=`Skins, ${sv.tok} film`;const a=sv.rb&&rbWant(sv.rb);h.innerHTML=`<div class="row rbx"><span>Your Roblox avatar<small id="rb-msg">${rbSay(a)}</small></span>${RB_WEB?`<input type="text" id="s-rbx" maxlength="20" placeholder="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sv.rb||'')}"><button class="act" id="rb-go">Wear</button>${sv.rb?'<button class="act" id="rb-off">Take off</button>':''}`:''}</div>`+Object.entries(COATS).map(([k,c])=>{const own=sv.coats.includes(k),e=typeof c[2]==='string';return`<div class="row"><i class="sw" style="background:rgb(${c[1].map(q=>Math.pow(q,.45)*255|0)})"></i><span>${c[0]}<small>${own?'Yours':e?`Collect every ${k==='gifts'?'golden gift':k==='lights'?'box of lights':'box of candy canes'}`:c[2]+' film'}</small></span><button class="act" data-coat="${k}" ${!own&&(e||sv.tok<c[2])||sv.coat===k&&!sv.rb?'disabled':''}>${sv.coat===k&&!sv.rb?'Wearing':own?'Wear':e?'Locked':'Buy'}</button></div>`}).join('')}
+ else if(v==='shop'){t.textContent='Skins';const R=myRig(),a=sv.rb&&!R&&rbWant(sv.rb);h.innerHTML=`<div class="row"><i class="sw" style="background:rgb(${COATS.green[1].map(q=>Math.pow(q,.45)*255|0)})"></i><span>My skin<small>The original</small></span><button class="act" id="rb-off" ${sv.rb||R?'':'disabled'}>${sv.rb||R?'Wear':'Wearing'}</button></div>`+
+  (RB_WEB?`<div class="row rbx"><span>Your Roblox avatar<small id="rb-msg">${R?'Wearing your 3D model':rbSay(a)}</small></span><input type="text" id="s-rbx" maxlength="20" placeholder="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sv.rb||'')}"><button class="act" id="rb-go">Wear</button></div>`:'')+
+  `<div class="row rbx"><span>Your real 3D model<small id="rig-msg">${rigMsg||(R?'Loaded and rigged. It stays on this device':'Every side exact, hats and all')}</small></span><a class="act" id="rig-get" href="https://avatar-obj--vantablues.on.websim.com/" target="_blank" rel="noopener">1. Get it</a><label class="act" for="s-rig">2. Load it</label><input type="file" id="s-rig" accept=".zip,.obj,application/zip,model/obj"></div><p class="hint">Get it opens an avatar site made by someone else${sv.rb?' and copies your profile link':''}. Paste your Roblox profile link there, choose <b>Download OBJ + textures (.ZIP)</b>, then come back and press Load it.</p>`}
  else{t.textContent='Settings';h.innerHTML=[['sens','Look speed',.3,2.5],['vol','Volume',0,1],['q','Picture sharpness',.5,1]].map(a=>`<label class="row"><span></span><span>${a[1]}</span><input type="range" id="s-${a[0]}" min="${a[2]}" max="${a[3]}" step=".05" value="${sv[a[0]]}"></label>`).join('')+`<label class="row"><span></span><span>Calm mode<small>No entities. Just the empty rooms.</small></span><input type="checkbox" id="s-calm" ${sv.calm?'checked':''}></label>
   <label class="row"><span></span><span>Shadows<small>Turn off if the game feels slow.</small></span><input type="checkbox" id="s-shadow" ${sv.shadow!==false?'checked':''}></label>
   <label class="row"><span></span><span>Flickering lights<small>Off makes them fade slowly instead.</small></span><input type="checkbox" id="s-flick" ${sv.flick!==false?'checked':''}></label>
   <label class="row"><span></span><span>Jumpscares<small>Loud and sudden. Turn off for a quiet fade.</small></span><input type="checkbox" id="s-scares" ${sv.scares!==false?'checked':''}></label>
   <div class="row"><span></span><span>Start over<small id="rs">Clears the album, film and skins.</small></span><button class="act" id="s-wipe">Erase</button></div>`}
  draw.v=v}
-$('in').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;draw('album')}if(d.go){if(draw.v==='floors'&&!ZONES[d.go]){close();ride={t:0,to:d.go,done:0};burst(200,1,.4,.8,'lowpass')}else play(d.go)}if(d.q){close();sendChat(QUICK[d.q|0])}if(d.link!==undefined){const u=location.origin+location.pathname+'#'+net.code;const done=()=>{b.textContent='Copied'};navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt2(u)):prompt2(u)}if(d.mp==='go')goPlay();else if(d.mp){if(d.mp==='solo'){leaveRoom();solo=true;goPlay()}else goRoom(d.mp==='new'?newCode():'public',d.mp==='new')}if(d.to){const p=net.peers.get(d.to);if(p&&p.l){close();const at=[p.x,p.zz,p.a];load(p.l,at);pl.y=p.y;cam.d=0;hud();push()}}if(d.em){close();pl.emote=d.em;pl.et=time;view=0;if(tool===1)tool=0;hud()}if(b.id==='rb-go'){rbWear();return}if(b.id==='rb-off'){sv.rb='';save();push();draw('shop');return}if(d.coat)sv.rb='';if(d.coat){const c=COATS[d.coat];if(!sv.coats.includes(d.coat)){sv.tok-=c[2];sv.coats.push(d.coat)}sv.coat=d.coat;save();hud();draw('shop')}
- if(b.id==='s-wipe'){if(b.textContent==='Erase')b.textContent='Sure?';else{sv={...sv,got:{},pics:[],tok:0,spk:0,coats:['green'],coat:'green'};if(tool===3)tool=0;save();hud();b.textContent='Erased'}}});
+$('in').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;draw('album')}if(d.go){if(draw.v==='floors'&&!ZONES[d.go]){close();ride={t:0,to:d.go,done:0};burst(200,1,.4,.8,'lowpass')}else play(d.go)}if(d.q){close();sendChat(QUICK[d.q|0])}if(d.link!==undefined){const u=location.origin+location.pathname+'#'+net.code;const done=()=>{b.textContent='Copied'};navigator.share?navigator.share({url:u}).catch(()=>{}):navigator.clipboard?navigator.clipboard.writeText(u).then(done,()=>prompt2(u)):prompt2(u)}if(d.mp==='go')goPlay();else if(d.mp){if(d.mp==='solo'){leaveRoom();solo=true;goPlay()}else goRoom(d.mp==='new'?newCode():'public',d.mp==='new')}if(d.to){const p=net.peers.get(d.to);if(p&&p.l){close();const at=[p.x,p.zz,p.a];load(p.l,at);pl.y=p.y;cam.d=0;hud();push()}}if(d.em){close();pl.emote=d.em;pl.et=time;view=0;if(tool===1)tool=0;hud()}if(b.id==='rb-go'){rbWear();return}if(b.id==='rb-off'){sv.rb='';rigDrop();save();push();draw('shop');return}
+ if(b.id==='s-wipe'){if(b.textContent==='Erase')b.textContent='Sure?';else{sv={...sv,got:{},pics:[],tok:0,spk:0,coat:'green'};if(tool===3)tool=0;save();hud();b.textContent='Erased'}}});
+$('in').addEventListener('click',e=>{const a=e.target.closest('#rig-get');if(a&&sv.rb)try{navigator.clipboard.writeText('https://www.roblox.com/users/profile?username='+sv.rb).catch(()=>{})}catch(x){}});
+$('in').addEventListener('change',e=>{if(e.target.id==='s-rig'&&e.target.files[0])rigFile(e.target.files[0])});
 $('in').addEventListener('keydown',e=>{if(e.target.id==='s-rbx'&&e.key==='Enter'){e.preventDefault();rbWear()}});
-$('in').addEventListener('input',e=>{const i=e.target,k=i.id.slice(2);if(k==='name'){sv.name=clean(i.value,16)||'Player';}else if(k==='code'||k==='rbx'){return}else if(i.type==='range'){sv[k]=+i.value;if(k==='vol'&&master)master.gain.value=sv.vol}else if(i.type==='checkbox')sv[k]=i.checked;save()});
+$('in').addEventListener('input',e=>{const i=e.target,k=i.id.slice(2);if(k==='name'){sv.name=clean(i.value,16)||'Player';}else if(k==='code'||k==='rbx'||k==='rig'){return}else if(i.type==='range'){sv[k]=+i.value;if(k==='vol'&&master)master.gain.value=sv.vol}else if(i.type==='checkbox')sv[k]=i.checked;save()});
 function hud(){$('tok').textContent=sv.tok;$('pct').textContent=`${placeName()}, ${pct()}% found`;$('i3').hidden=!sv.spk;[0,1,3].forEach(k=>$('i'+k).classList.toggle('on',tool===k&&(k||torch)));$('shot').hidden=$('finder').hidden=tool!==1;$('run').classList.toggle('on',pl.run);$('duck').classList.toggle('on',pl.duck);$('zoom').classList.toggle('on',view===1)}
 function play(k){if(!net.code&&!solo)connect(invite||'public');audio();$('pan').hidden=true;$('menu').hidden=true;$('hud').hidden=false;ride=null;L&&(L.liftOpen=1);dark(1,'');setTimeout(()=>{load(k||(L&&L.key)||'lobby');cam.d=0;mode='play';hud();dark(0);say(zoneWas=placeName());cv.focus()},520)}
 function menu(){release();mode='menu';$('menu').hidden=false;$('hud').hidden=true;$('m-play').textContent='Continue';tool=0;keep=[pl.x,pl.z,pl.yaw]}
@@ -566,9 +570,9 @@ let last=0,slow=0,tvv=$('tvc').getContext('2d');
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(raw>.5||document.hidden)return;tick(Math.min(raw,.05));slow=slow*.97+raw*.03;if(slow>.034&&scale>.55){scale-=.1;slow=.02}}
 function tick(dt){if(mode==='panel'&&(!net.on||back!=='play')){if(net.on){time+=dt;netTick(dt)}return}time+=dt;netTick(dt);drawTV(time);
  if(mode==='menu'){const q=L.menu,a=Math.sin(time*.07)*1.6;cam.x=q[0]+a;cam.y=q[1];cam.z=q[2];const dx=q[3]-cam.x,dy=q[4]-cam.y,dz=q[5]-cam.z,d=Math.hypot(dx,dy,dz);cam.dx=dx/d;cam.dy=dy/d;cam.dz=dz/d;dim=.7}
- else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){step(dt);for(const d of L.doors){if(!d.want&&!noGo(L.i(d.x,d.z))&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}doRide(dt);camera();think(dt);stillVoice(dt);bellSteps(dt);powerTick(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
+ else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){step(dt);for(const d of L.doors){if(!d.want&&!noGo(L.i(d.x,d.z))&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}doRide(dt);camera();think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);powerTick(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
    $('sta').style.width=pl.sta*100+'%';$('sta').style.background=pl.tired?'#e0342c':'';if([...mobs,...own].some(e=>e.hot&&KIND[e.k].kill&&near(e)<16))dim=.72+Math.sin(time*9)*.1}
-  else{if(net.on&&!busy)think(dt);stillVoice(dt);bellSteps(dt);if(mode!=='menu')powerTick(dt);camera()}}
+  else{if(net.on&&!busy)think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);if(mode!=='menu')powerTick(dt);camera()}}
  tags();
  render();if(shotReq){shotReq=false;snap();$('flash').style.transition='none';$('flash').style.opacity=.75;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0}))}shotLight=Math.max(0,shotLight-dt*4);
  if(mode==='tv')tvv.drawImage(tv,0,0);

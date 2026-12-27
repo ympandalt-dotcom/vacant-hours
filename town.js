@@ -48,7 +48,7 @@ function town(L){const s=STY,W=[1,.8,.5],R=rng(77),y=.14;
  {const x=24.4,z=126.2,c=[.05,.08,.07];L.add(G.cyl,mul(T(x,y+1.7,z),S(.2,3.4,.2)),c,M.metal);L.add(G.cyl,mul(T(x,y+.2,z),S(.6,.4,.6)),c,M.metal);L.box(x,3.95,z,.95,.95,.4,c,M.metal);for(const q of[-1,1]){L.add(G.cyl,mul(mul(T(x,3.95,z+q*.21),RX(1.571)),S(.78,.03,.78)),[1,.93,.74],M.glow);L.box(x+.0,4.07,z+q*.24,.05,.3,.02,[.02,.02,.02]);L.box(x+.1*q,3.95,z+q*.24,.24,.05,.02,[.02,.02,.02])}L.glow(x,3.95,z+.5,W,1.1,-1);L.solid(x-.3,z-.3,x+.3,z+.3,y,4);L.subject('clock',x,3.9,z,18)}
  L.box(22.8,y+.65,122,.5,1.1,.45,[.1,.16,.36],M.metal);L.solid(22.5,121.7,23.1,122.3,y,y+1.2);L.add(G.cyl,mul(T(10.3,y+.35,116),S(.28,.7,.28)),[.5,.07,.05]);L.add(G.sphere,mul(T(10.3,y+.72,116),S(.3,.26,.3)),[.5,.07,.05]);L.solid(10.1,115.8,10.5,116.2,y,y+.8);
  for(const[x,z]of[[10.4,127],[21.8,139.2]]){L.add(G.cyl,mul(T(x,y+1.5,z),S(.12,3,.12)),[.05,.05,.05],M.metal);L.box(x,3.5,z,.36,1,.36,[.05,.05,.05]);for(const[k,c]of[[.3,[.12,.02,.02]],[0,[1,.55,.08]],[-.3,[.02,.1,.04]]])for(const q of[-1,1]){L.box(x,3.5+k,z+q*.19,.2,.2,.03,c,k?0:M.glow);L.box(x+q*.19,3.5+k,z,.03,.2,.2,c,k?0:M.glow)}L.lights.push({x,z,col:[1,.5,.1],I:.35,r:5});L.solid(x-.1,z-.1,x+.1,z+.1,0,4)}
- L.subject('fountain',39.5,1.6,112.5,20)}
+ L.subject('park',39.5,1.6,112.5,20)}
 
 // The real way to Liminal Home, from the recording: out of the red rooms, down the wide stairs past the lit tree,
 // right, through the pillars, and up to a blue house standing indoors. Its front door is an ordinary door: open it and walk in.
