@@ -1,5 +1,0 @@
-<!doctype html><meta name=robots content=noindex><title>check</title><body style="background:#888"><pre id=o></pre><script src="math.js?v=46"></script><script>
-const RB_WEB=true,DG={},modTex=0,st01=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},skinOf=()=>0,sheets=[],gl=new Proxy({},{get:(t,k)=>k==='texImage2D'?(...a)=>{const c=document.createElement('canvas');c.width=1024;c.height=512;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a[8]),1024,512),0,0);c.style.width='760px';document.body.append(c)}:()=>0}),mesh=v=>{if(v.some(x=>!Number.isFinite(x)))document.getElementById('o').textContent+='NaN!';return{b:0,n:v.length/12}},texture=()=>1,part=()=>0;
-</script><script src="avatar.js?v=46"></script><script>
-(async()=>{const o=document.getElementById('o');for(const n of(new URLSearchParams(location.search).get('u')).split(',')){const t=performance.now(),a=rbWant(n);if(a)await a.job;o.textContent+=n+' '+(a?a.state+' '+(a.why||'')+' '+a.name+' '+(performance.now()-t|0)+'ms '+(a.dbg?[a.dbg.neck,a.dbg.tl,a.dbg.tr,a.dbg.tb,DG['rb_'+n.toLowerCase()+'_h'].n]:''):'invalid')+'\n'}o.textContent+='DONE'})()
-</script>
