@@ -1,6 +1,0 @@
-<!doctype html><meta name=robots content=noindex><title>pics</title><body style="margin:0;background:#f0f;font:9px monospace"><div id=o style="display:flex;flex-wrap:wrap"></div><pre id=t style="position:absolute;left:0;top:0;margin:0"></pre><script>
-const r='.roproxy.com',j=async(u,o)=>(await fetch(u,o)).json();
-(async()=>{const us=new URLSearchParams(location.search).get('u').split(',');const n=await j('https://users'+r+'/v1/usernames/users',{method:'POST',body:JSON.stringify({usernames:us})});
-for(const k of['avatar','avatar-bust']){const t=await j('https://thumbnails'+r+'/v1/users/'+k+'?userIds='+n.data.map(d=>d.id)+'&size='+(k==='avatar'?'720x720':'420x420')+'&format=Png');for(const d of n.data){const i=new Image();i.width=i.height=480;i.src=t.data.find(x=>x.targetId===d.id).imageUrl;await i.decode().catch(()=>{});o.append(i)}}
-for(const d of n.data){const a=await j('https://avatar'+r+'/v2/avatar/users/'+d.id+'/avatar');t.textContent+=d.name+' '+a.playerAvatarType+' '+JSON.stringify(a.scales)+' '+a.assets.map(x=>x.assetType.name).join()+'\n'}document.title='DONE'})()
-</script>

@@ -106,7 +106,7 @@ const DRAW={
  headhunter(e){const g=gait(e,1.5,e.scare?0:.34,.6),R=g.R,n=g.an,sn=Math.sin;e.cr=lerp(e.cr||0,e.st===1&&!e.scare?1:0,Math.min(1,g.dt*4));e.lk=lerp(e.lk||0,e.st===3&&!e.scare?1:0,Math.min(1,g.dt*3));const c=e.cr,k=e.lk;
   const B=rig('headhunter',{hip:[g.hip[0]+c*.55,g.hip[1]+c*.55],knee:[g.knee[0]+c*.95,g.knee[1]+c*.95],lean:[lerp(.2+c*.4+k*.12,.62,R)+sn(n*1.1)*.03,-g.s*lerp(.14,.22,R)+k*sn(n*1.5)*.8,sn(n*.8)*.04],neck:[lerp(.15,.45,R)+sn(n*3.1)*.07,sn(n*1.7)*.2,sn(n*2.3)*.12],
    arm:[-1,1].map((s,i)=>[e.scare?1.95+s*sn(time*13)*.12:lerp(.18+s*g.s*.34+c*.55+k*.25,1.75+s*sn(n*8)*.28,R),e.scare?-.12:lerp(.1+c*.18,.34,R),e.scare?.75+sn(time*17+i*2)*.12:lerp(.3+c*1.05+k*.5+sn(n*1.3+i)*.06,.55+Math.max(0,s*sn(n*8))*.5,R),e.scare?-.8:lerp(.15+c*.3,-.45,R)+sn(n*4+i*2)*.1,e.scare?.36+sn(time*11)*.05:R*.14])},e.scare);
-  const m=mul(at0(e),T(0,g.y,0));model('headhunter','man',m,e.scare?[2.1,2,1.85]:[1.15,1.12,1.05],B);faceM=mul(m,mul(B.m[2],T(0,2.44,0)));const w=trophy(e.scare?sv.hh.head:e.no);if(w){const q=mul(m,mul(B.m[2],mul(T(0,2.55,.03),mul(RY(Math.PI+.12),RZ(.14))))),b=e.scare?1.7:1;part('head',mul(q,S(.4,.42,.4)),w.map(v=>v*b));part('cyl',mul(q,mul(T(0,-.2,0),S(.27,.09,.27))),[.3*b,.012,.015]);for(let i=0;i<5;i++)part('cyl',mul(q,mul(T(Math.cos(i*1.3)*.12,-.24-.03*(i%3),Math.sin(i*1.3)*.12),S(.03,.12+.05*(i%2),.03))),[.26*b,.01,.012])}},
+  const m=mul(at0(e),T(0,g.y,0));model('headhunter','man',m,e.scare?[2.1,2,1.85]:[1.15,1.12,1.05],B);faceM=mul(m,mul(B.m[2],T(0,2.44,0)));const w=trophy(e.scare?sv.hh.head:e.no);if(w){const q=mul(m,mul(B.m[2],mul(T(0,2.55,.03),mul(RY(Math.PI+.12),RZ(.14))))),b=e.scare?1.7:1;const hr=RB_WEB&&rbWant(e.scare?sv.hh.rb:e.hn);if(hr&&hr.k)rbPart(hr.k,'h',q,b);else part('head',mul(q,S(.4,.42,.4)),w.map(v=>v*b));part('cyl',mul(q,mul(T(0,-.2,0),S(.27,.09,.27))),[.3*b,.012,.015]);for(let i=0;i<5;i++)part('cyl',mul(q,mul(T(Math.cos(i*1.3)*.12,-.24-.03*(i%3),Math.sin(i*1.3)*.12),S(.03,.12+.05*(i%2),.03))),[.26*b,.01,.012])}},
  // Clarkitect's model (caroler.js). Its own clock only runs while it moves, so when it freezes it holds that exact pose.
  caroler(e){const sm=t=>t*t*(3-2*t);if(e.pa===undefined)Object.assign(e,{pa:0,pb:1,mx:0,ph:0,an:0,tt:time,lw2:e.walk,run:0,lx2:e.x,lz2:e.z});
   const dt=clamp(time-e.tt,0,.1),mv=Math.hypot(e.x-e.lx2,e.z-e.lz2);e.tt=time;e.lx2=e.x;e.lz2=e.z;
@@ -169,7 +169,7 @@ const DRAW={
 // ---------- Jumpscares ----------
 // When something catches you its face fills the screen for about a second and a half.
 let scare=null;
-const SCARE={still:{d:.56,s:'still'},headhunter:{d:1.6,s:'deep',y:.1},caroler:{d:.62,s:'wood'},bacterium:{d:.66,s:'deep',y:.05},bellhop:{d:.62,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
+const SCARE={still:{d:.56,s:'still',len:5100},headhunter:{d:1.6,s:'deep',y:.1},caroler:{d:.62,s:'wood'},bacterium:{d:.66,s:'deep',y:.05},bellhop:{d:.62,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
 // The Bellhop does not jump at the screen. You watch him from outside: he grabs you, throws you down and slams your head into the floor.
 let smash=null;
 // Timed to the recording, whose sound is the kill clip: he grabs you from behind, throws you on your face, slams three times, hauls you up, turns you round, and slams you once more.
@@ -203,18 +203,23 @@ function smashCam(){const s=smash,t=time-s.t0,ez=v=>v*v*(3-2*v),sg=(a,b)=>clamp(
  const j=kick*.045,C=[s.eye[0]+Math.sin(time*90)*j,s.eye[1]+Math.sin(time*77)*j,s.eye[2]+Math.cos(time*83)*j],drift=ez(sg(0,SMASH_END))*.1,knock=ez(sg(HIT[3],HIT[3]+.2));for(const i of[0,1,2])C[i]=lerp(C[i],s.mid[i],drift);C[1]-=knock*.3;
  let l,d=[s.mid[0]-C[0],s.mid[1]+up*.36-C[1],s.mid[2]-C[2]];l=Math.hypot(...d);d=d.map(v=>v/l);
  [cam.x,cam.y,cam.z]=C;[cam.dx,cam.dy,cam.dz]=d;cam.first=false;s.roll=kick*.035*(s.n%2?1:-1)+knock*.13;s.hurt=since<.05?.5:1-kick*.2;s.t=t}
-function drawSmash(){const s=smash;DRAW.bellhop(s.e);gl.uniform1f(P1.u.uSelf,1);blocky(s.you,skinOf(sv.coat),false);gl.uniform1f(P1.u.uSelf,0);for(const b of s.bits){const t=s.t-HIT[b.h];if(t<0)continue;const T1=(b.u+Math.sqrt(b.u*b.u+2*6*.1))/6,k=Math.min(t,T1),x=s.g[0]+Math.cos(b.a)*(.12+b.v*k),z=s.g[1]+Math.sin(b.a)*(.12+b.v*k),y=s.y+(t<T1?.1+b.u*k-3*k*k:.012+b.s*.002);if(!L.open(x,z))continue;part('box',mul(mul(T(x,y,z),mul(RY(b.s+b.r*k),RX(t<T1?b.r*2*k:0))),S(.3*b.z,.014,.22*b.z)),b.c)}}
+function drawSmash(){const s=smash;DRAW.bellhop(s.e);gl.uniform1f(P1.u.uSelf,1);blocky(s.you,rbSkin(sv.rb,sv.coat),false);gl.uniform1f(P1.u.uSelf,0);for(const b of s.bits){const t=s.t-HIT[b.h];if(t<0)continue;const T1=(b.u+Math.sqrt(b.u*b.u+2*6*.1))/6,k=Math.min(t,T1),x=s.g[0]+Math.cos(b.a)*(.12+b.v*k),z=s.g[1]+Math.sin(b.a)*(.12+b.v*k),y=s.y+(t<T1?.1+b.u*k-3*k*k:.012+b.s*.002);if(!L.open(x,z))continue;part('box',mul(mul(T(x,y,z),mul(RY(b.s+b.r*k),RX(t<T1?b.r*2*k:0))),S(.3*b.z,.014,.22*b.z)),b.c)}}
 // Every death ends on the blue screen
 const LOST=1300;
 function noSignal(){scare=null;smash=null;$('nosig').hidden=false;burst(3000,.5,.12,.5);dark(1,'')}
 function lose(k,by){if(busy)return;busy=true;const q=SCARE[k],on=sv.scares!==false&&!!q,dest=inFestive()?'festive':L.key;if(k==='headhunter')headTaken();let end=0;
- if(on&&k==='bellhop'&&by){end=SMASH_END*1000;startSmash(by)}else if(on){end=1450;scare={k,q,t0:time};scareSound(q.s)}else burst(90,1,.8,1.2,'lowpass');document.body.classList.add('scared');
+ if(on&&k==='bellhop'&&by){end=SMASH_END*1000;startSmash(by)}else if(on){end=q.len||1450;scare={k,q,t0:time};scareSound(q.s)}else burst(90,1,.8,1.2,'lowpass');document.body.classList.add('scared');
  setTimeout(noSignal,end);setTimeout(()=>{$('nosig').hidden=true;document.body.classList.remove('scared');load(dest);cam.d=0;dark(0);busy=false},end+LOST)}
+// Still Life, timed to the kill recording: he grabs you and shakes you twice, pulls you to his face and roars, then slams you until it goes dark
+const SLAM=[.08,.84,3.95,4.2,4.44,4.86];
+function stillScare(t){const last=SLAM.filter(a=>t>=a).pop(),k=last===undefined?0:Math.exp(-(t-last)*9),n=SLAM.indexOf(last),roar=st01(1.7,1.95,t)*(1-st01(3.2,3.7,t)),side=n%2?1:-1;
+ const d=t<.12?lerp(3,1.05,t/.12):t<1.7?.8+.25*k:t<3.7?lerp(.85,.5,roar)+.04*Math.sin(t*9):0.72+.6*st01(0,.13,t-last)*(1-st01(.13,.24,t-last))-.18*k;
+ return{d,sk:.7+roar*2.4+k*3,x:side*k*.05,y:(t>3.8?-.1:-.05)*k,roll:side*k*.24+roar*.03*Math.sin(t*41),dim:t>4.86?Math.max(0,1-(t-4.86)*5):1-.45*k}}
 function renderScare(){const u=P1.u,w=cv.width,h=cv.height,s=scare,t=time-s.t0,q=s.q,C=[-40,1.6,-40],j=(a,b)=>Math.sin(time*a+b);
- const d=t<.14?lerp(q.d*3.2,q.d*.92,t/.14):t<1.05?q.d*(1+.05*Math.sin(t*6)):lerp(q.d,q.d*.55,clamp((t-1.05)/.35,0,1)),e={k:s.k,x:0,y:0,z:0,yaw:Math.PI,scare:1,hot:1,walk:time*9,t:9,st:2,turned:1,stun:0,rage:1,skin:'green',wm:time};
- part.dry=1;DRAW[s.k](e);part.dry=0;const X=C[0]+j(71,0)*.012*q.d,Y=C[1]+(q.y||0)+j(83,2)*.014*q.d,Z=C[2]+d;e.x=X-faceM[12];e.y=Y-faceM[13];e.z=Z-faceM[14];
+ const KO=s.k==='still'?stillScare(t):null;const d=KO?q.d*KO.d:t<.14?lerp(q.d*3.2,q.d*.92,t/.14):t<1.05?q.d*(1+.05*Math.sin(t*6)):lerp(q.d,q.d*.55,clamp((t-1.05)/.35,0,1)),e={k:s.k,x:0,y:0,z:0,yaw:Math.PI,scare:1,hot:1,walk:time*9,t:9,st:2,turned:1,stun:0,rage:1,skin:'green',wm:time};
+ part.dry=1;DRAW[s.k](e);part.dry=0;const sk=KO?KO.sk:1,X=C[0]+(KO?KO.x:0)+j(71,0)*.012*q.d*sk,Y=C[1]+(q.y||0)+(KO?KO.y:0)+j(83,2)*.014*q.d*sk,Z=C[2]+d;e.x=X-faceM[12];e.y=Y-faceM[13];e.z=Z-faceM[14];
  gl.viewport(0,0,w,h);gl.clearColor(.012,.003,.003,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(P1.p);
- const VP=mul(persp(w<h?1.3:1.12,w/h,.05,40),mul(RZ(j(37,1)*.03),mul(RY(-Math.PI),T(-C[0],-C[1],-C[2]))));gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1i(u.uL,0);gl.uniform1i(u.uTV,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.lm);
- gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,...C);gl.uniform3f(u.uFog,.004,0,0);gl.uniform3f(u.uAmb,.03,.02,.02);gl.uniform1f(u.uDen,.12);gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,0);gl.uniform1f(u.uShot,.035);gl.uniform1f(u.uDim,1);gl.uniform1f(u.uSelf,1);gl.uniform1f(u.uFl,0);
+ const VP=mul(persp(w<h?1.3:1.12,w/h,.05,40),mul(RZ(j(37,1)*.03+(KO?KO.roll:0)),mul(RY(-Math.PI),T(-C[0],-C[1],-C[2]))));gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform1i(u.uL,0);gl.uniform1i(u.uTV,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.lm);
+ gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,...C);gl.uniform3f(u.uFog,.004,0,0);gl.uniform3f(u.uAmb,.03,.02,.02);gl.uniform1f(u.uDen,.12);gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,0);gl.uniform1f(u.uShot,.035);gl.uniform1f(u.uDim,KO?KO.dim:1);gl.uniform1f(u.uSelf,1);gl.uniform1f(u.uFl,0);
  gl.uniform4f(u.uSpk,C[0]+q.d*1.1,C[1]+q.d*.9,C[2]+q.d*.35,.32);const lx=-q.d*.75,ly=-q.d*.85,lz=-.45,l=Math.hypot(lx,ly,q.d-lz);gl.uniform4f(u.uQP,C[0]+lx,C[1]+ly,C[2]+lz,.4);gl.uniform3f(u.uQD,-lx/l,-ly/l,(q.d-lz)/l);gl.uniform3f(u.uPl,-99,0,0);gl.uniform3f(u.uFP,0,0,0);gl.uniform3f(u.uFD,0,0,1);
  bind.last=null;powerUniforms(u,0);gl.uniform1f(u.uFS,0);DRAW[s.k](e);for(const k in P1.a)gl.disableVertexAttribArray(P1.a[k])}
