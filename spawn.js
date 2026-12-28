@@ -1,9 +1,9 @@
 // ---------- Where you wake up ----------
 // Every level has many possible starting places: any floor you can walk to, away from the entities, with space around it. People in one private room land close together.
 const spawnSets=new Map();
-function spawnList(k,from){if(spawnSets.has(k))return spawnSets.get(k);const W=L.W,z=k==='festive'?redCell:k==='home'&&L.key==='lobby'?homeCell:L.key==='lobby'?j=>!noGo(j):()=>true,seen=new Uint8Array(W*L.H),q=[L.i(from[0],from[1])],out=[];seen[q[0]]=1;
+function spawnList(k,from){if(spawnSets.has(k))return spawnSets.get(k);const W=L.W,z=k==='festive'?redCell:k==='home'&&L.key==='lobby'?homeCell:k==='lower'?j=>j%W>=LOWX&&L.f[j]<0:k==='red'?j=>j%W<146:L.key==='lobby'?j=>!noGo(j):()=>true,seen=new Uint8Array(W*L.H),q=[L.i(from[0],from[1])],out=[];seen[q[0]]=1;
  const bad=L.mobs.filter(m=>KIND[m.k].kill||m.k==='nutcracker').flatMap(m=>[[m.x,m.z,20]]),box=L.boxes;const near2=(x,y,z2)=>box.some(b=>b.x1>x-.7&&b.x0<x+.7&&b.z1>z2-.7&&b.z0<z2+.7&&b.y1>y+.1&&b.y0<y+1.8);
- for(let h=0;h<q.length;h++){const i=q[h],x=i%W+.5,zz=(i/W|0)+.5,y=L.f[i];let ok=y>-1.2&&!L.s[i].water&&L.c[i]-y>2.05;for(let b=-1;b<2&&ok;b++)for(let a=-1;a<2&&ok;a++){const j=i+a+b*W;ok=!!L.s[j]&&!L.s[j].opaque&&Math.abs(L.f[j]-y)<.05}
+ for(let h=0;h<q.length;h++){const i=q[h],x=i%W+.5,zz=(i/W|0)+.5,y=L.f[i];let ok=(y>-1.2||k==='lower')&&!L.s[i].water&&L.c[i]-y>2.05;for(let b=-1;b<2&&ok;b++)for(let a=-1;a<2&&ok;a++){const j=i+a+b*W;ok=!!L.s[j]&&!L.s[j].opaque&&Math.abs(L.f[j]-y)<.05}
   if(ok&&!bad.some(m=>Math.hypot(m[0]-x,m[1]-zz)<m[2])&&!L.doors.some(d=>Math.hypot(d.x-x,d.z-zz)<1.6))out.push(i);
   for(const j of[i+1,i-1,i+W,i-W])if(j>=0&&j<seen.length&&!seen[j]&&L.s[j]&&!L.s[j].opaque&&Math.abs(L.f[j]-y)<=.5&&L.c[j]-L.f[j]>1.7&&z(j)){seen[j]=1;q.push(j)}}
  const r=out.filter(i=>!near2(i%W+.5,L.f[i],(i/W|0)+.5));spawnSets.set(k,r);return r}

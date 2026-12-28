@@ -6,12 +6,18 @@ const RB={list:new Map(),host:'.roproxy.com',ok:n=>typeof n==='string'&&/^[A-Za-
 const rbKey=n=>n.toLowerCase();
 async function rbGet(u,o){let e;for(let k=0;k<3;k++){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(u,{...o,signal:c.signal});clearTimeout(t);if(r.ok)return r;e=r.status;if(r.status<429&&r.status!==408)break}catch(x){e='net'}await new Promise(r=>setTimeout(r,900*(k+1)))}throw e}
 async function rbPic(kind,id,size){for(let k=0;k<6;k++){const d=(await(await rbGet(`https://thumbnails${RB.host}/v1/users/${kind}?userIds=${id}&size=${size}&format=Png&isCircular=false`)).json()).data[0];if(d&&d.state==='Completed')return rbPixels(await createImageBitmap(await(await rbGet(d.imageUrl)).blob()));if(d&&d.state==='Blocked')throw'blocked';await new Promise(r=>setTimeout(r,1500))}throw'net'}
+// the small round picture for the menu
+async function rbFace(id){for(let k=0;k<5;k++){const d=(await(await rbGet(`https://thumbnails${RB.host}/v1/users/avatar-headshot?userIds=${id}&size=100x100&format=Png&isCircular=false`)).json()).data[0];if(d&&d.state==='Completed'){const c=document.createElement('canvas');c.width=c.height=100;const x=c.getContext('2d');x.drawImage(await createImageBitmap(await(await rbGet(d.imageUrl)).blob()),0,0,100,100);return c.toDataURL('image/png')}await new Promise(r=>setTimeout(r,1200))}return''}
 const rbPixels=(im,n=420)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);return x.getImageData(0,0,n,n).data};
 // asks for an avatar. Until it is ready (or if it fails) the ordinary skin is used
 function rbWant(name){if(!RB_WEB||!RB.ok(name))return null;const k=rbKey(name);let a=RB.list.get(k);if(a){if(a.state==='bad'&&a.why==='net'&&performance.now()-a.at>30000){RB.list.delete(k);return rbWant(name)}a.used=performance.now();return a}
  a={name,state:'wait',used:performance.now()};RB.list.set(k,a);
- a.job=(async()=>{const n=(await(await rbGet(`https://users${RB.host}/v1/usernames/users`,{method:'POST',body:JSON.stringify({usernames:[name],excludeBannedUsers:true})})).json()).data[0];if(!n)throw'none';a.name=n.name;
-  const[bust,full,info]=await Promise.all([rbPic('avatar-bust',n.id,'420x420'),rbPic('avatar',n.id,'420x420'),rbGet(`https://avatar${RB.host}/v2/avatar/users/${n.id}/avatar`).then(r=>r.json())]);rbBuild(a,k,bust,full,info);a.state='ok'})()
+ a.job=(async()=>{const mine=()=>sv.rb&&rbKey(sv.rb)===k,c=mine()&&!RB.fresh?await boxGet('rb:'+k):null;RB.fresh=false;let on=false;
+  // your own avatar is kept on this device, so it is there at once next time, even without a connection
+  if(c&&c.bust&&c.full&&c.info)try{a.name=c.name;rbBuild(a,k,c.bust,c.full,c.info);a.state='ok';on=true;if(RB.on)RB.on(a);if(Date.now()-c.at<864e5)return}catch(e){on=false}
+  try{const n=(await(await rbGet(`https://users${RB.host}/v1/usernames/users`,{method:'POST',body:JSON.stringify({usernames:[name],excludeBannedUsers:true})})).json()).data[0];if(!n)throw'none';a.name=n.name;
+   const[bust,full,info,face]=await Promise.all([rbPic('avatar-bust',n.id,'420x420'),rbPic('avatar',n.id,'420x420'),rbGet(`https://avatar${RB.host}/v2/avatar/users/${n.id}/avatar`).then(r=>r.json()),mine()?rbFace(n.id).catch(()=>''):'']);
+   if(!on){rbBuild(a,k,bust,full,info);a.state='ok'}if(mine()){if(face)sv.rbp=face;save();boxPut('rb:'+k,{at:Date.now(),name:n.name,bust,full,info})}}catch(e){if(!on)throw e}})()
   .catch(e=>{a.state='bad';a.why=e==='none'||e==='blocked'?e:'net';a.at=performance.now()}).then(()=>{if(RB.on)RB.on(a)});
  // keep only the last dozen in memory
  if(RB.list.size>14){const old=[...RB.list].filter(([q,v])=>v.k&&q!==k&&performance.now()-v.used>20000).sort((x,y)=>x[1].used-y[1].used)[0];if(old){gl.deleteTexture(old[1].tex);for(const m of Object.values(old[1].k.rb))if(DG[m]){gl.deleteBuffer(DG[m].b);delete DG[m]}RB.list.delete(old[0])}}

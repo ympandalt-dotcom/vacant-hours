@@ -110,15 +110,18 @@ let myMad=0;
 // your own stare, measured on your own screen: the closer he is to shooting, the darker it gets
 const DRAW={
  // The owner's Nutcracker. His hand is a ball joint: the gun stands upright while he marches and swings level when he aims
- nutcracker(e){const g=NUT.j,scare=e.scare,G=gait(e,.7,.34,.42),aim=e.chase>0||scare?1:0,dt=G.dt;
-  if(e.aq===undefined)Object.assign(e,{aq:0,kick:-9,wasA:0});if(e.wasA&&!aim&&e.aq>.5)e.kick=time;e.wasA=aim;e.aq+=(aim-e.aq)*(1-Math.exp(-dt*(aim?9:3.2)));const k=scare?0:time-e.kick,rec=k>0&&k<.6?Math.exp(-k*9):0,q=e.aq,mv=e.gs*(1-q*.75);
+ // Marches as in the recording: rifle sloped over the shoulder with the hand at the belt, free arm swinging stiffly, straight leg out in front and the back heel
+ // kicked up. To fire he swings the rifle down level at the waist and the free hand comes across to hold the barrel
+ nutcracker(e){const g=NUT.j,scare=e.scare,G=gait(e,.7,.4,.44),aim=e.chase>0||scare?1:0,dt=G.dt;
+  if(e.aq===undefined)Object.assign(e,{aq:0,kick:-9,wasA:0});e.wasA=aim;e.aq+=(aim-e.aq)*(1-Math.exp(-dt*(aim?7:3.4)));const k=scare?0:time-e.kick,rec=k>0&&k<.7?Math.exp(-k*8):0,q=e.aq,w=e.gs*(1-q),sw=q*q*(3-2*q),lift=Math.sin(q*Math.PI);
   const tick=Math.floor(e.ga*.55),t2=clamp((e.ga*.55-tick)*7,0,1),lk=n=>[0,.55,0,-.55,0,.3,-.3][(n*5+(e.home?e.home[0]|0:0))%7],look=lerp(lk(tick),lk(tick+1),t2)*(1-e.gs)*(1-q);
-  const at=(p,R)=>mul(T(p[0],p[1],p[2]),mul(R,T(-p[0],-p[1],-p[2]))),B=[];
-  B[0]=mul(RZ(G.s*.035),RX(.05*e.gs-rec*.1));B[1]=mul(B[0],at(g.neck,mul(RY(scare?Math.sin(time*37)*.05:look),RX(scare?-.05:q*.04))));
+  const at=(p,R)=>mul(T(p[0],p[1],p[2]),mul(R,T(-p[0],-p[1],-p[2]))),B=[],st=Math.sign(G.s)*Math.pow(Math.abs(G.s),.7);
+  B[0]=mul(RY(-G.s*.09-q*.16),mul(RZ(st*.055),RX(.03*w-rec*.12)));B[1]=mul(B[0],at(g.neck,mul(RY(scare?Math.sin(time*37)*.05:look+G.s*.07+q*.16),mul(RZ(-st*.04),RX(scare?-.05:q*.05)))));
   // gun arm
-  const a=-G.s*.22*(1-q)+q*.62+rec*.16,b=q*.8-rec*.3;B[2]=mul(B[0],at(g.gs,RX(-a)));B[3]=mul(B[2],at(g.ge,RX(-b)));{const h=mul(B[3],T(...g.gh)),up=lerp(.05*G.s,1.571,q)-rec*.2;B[4]=mul(T(h[12],h[13],h[14]),mul(mul(RY(q*.1),RX(up)),T(-g.gh[0],-g.gh[1],-g.gh[2])))}
-  B[5]=mul(B[0],at(g.ls,RX(G.s*.5*mv-q*.25)));B[6]=mul(B[5],at(g.le,RX(-.12-.25*mv-q*.2)));B[7]=mul(B[6],T(0,0,0));
-  for(const[s,n,i]of[[-1,8,0],[1,10,1]]){const h=[s*g.hip[0],g.hip[1],g.hip[2]];B[n]=at(h,RX(-clamp(G.hip[i],-.38,.42)));B[n+1]=mul(B[n],at([h[0],g.knee[1],g.knee[2]],RX(G.knee[i]*(e.gs>.05?1:0))))}
+  const a=lerp(-.12-G.s*.05,.3,sw)+rec*-.2,b=lerp(1.12+Math.abs(G.s)*.05,1.12,sw)+lift*.2;B[2]=mul(B[0],at(g.gs,RX(-a)));B[3]=mul(B[2],at(g.ge,RX(-b)));{const h=mul(B[3],T(...g.gh)),up=lerp(-.52+st*.03,1.56,sw)-rec*.16;B[4]=mul(T(h[12],h[13],h[14]),mul(mul(RY(q*.05),RX(up)),T(-g.gh[0],-g.gh[1],-g.gh[2])))}
+  // free arm: swings from the shoulder, a little away from the coat
+  B[5]=mul(B[0],at(g.ls,mul(RZ(.16*(1-q)),mul(RY(-q*.75),RX(st*.55*w-q*.85)))));B[6]=mul(B[5],at(g.le,RX(-.1-.12*w-q*.62)));B[7]=mul(B[6],T(0,0,0));
+  for(const[s,n,i]of[[-1,8,0],[1,10,1]]){const h=[s*g.hip[0],g.hip[1],g.hip[2]],sp=q*.13*(i?1:-1);B[n]=at(h,mul(RZ(s*q*.05),RX(-clamp(G.hip[i],-.42,.5)-sp)));B[n+1]=mul(B[n],at([h[0],g.knee[1],g.knee[2]],RX(Math.max(0,G.knee[i]-.06)*1.35*(e.gs>.05?1:0))))}
   const m=mul(at0(e),T(0,scare?0:Math.abs(G.s)*.035-.01*e.gs,0));nutTexOn();model('nutcracker','man',m,scare?[1.5,1.4,1.35]:[1,1,1],{m:B});nutTexOff();faceM=mul(m,mul(B[1],T(0,1.66,.2)));
   if(!part.dry&&!scare&&e.spT!==time){e.spT=time;const M0=B.map(b=>mul(m,b)),f=Math.floor(time*2.2);nutBulbs.forEach(([b,x,y,z,c],i)=>{const q=M0[b],k=(i+f)%4===3?.35:1;sparks.push(q[0]*x+q[4]*y+q[8]*z+q[12],q[1]*x+q[5]*y+q[9]*z+q[13],q[2]*x+q[6]*y+q[10]*z+q[14],-1,c[0]*k,c[1]*k,c[2]*k,.2)});
    const dx=e.x-cam.x,dz=e.z-cam.z,l=Math.hypot(dx,dz)||1,k=mode==='menu'?.5:clamp(.3+myMad*.5+(e.chase>0?.6:0),0,1.4);for(let i=0;i<9;i++)shade.push(e.x+dx/l*.42+Math.cos(e.yaw)*((i%3)-1)*.13,e.y+.25+i*.27,e.z+dz/l*.42-Math.sin(e.yaw)*((i%3)-1)*.13,-1,k*2.6,k*2.7,k*2.7,1.25)}
