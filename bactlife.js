@@ -28,17 +28,17 @@ function decoyDraw(){if(L.decoys&&cam.x>LOWX-2)for(const e of L.decoys)if(Math.h
 // st: 0 hidden in a nest, 1 letting go, 2 chasing, 3 lost you and listening, 4 walking to another nest
 function nestThink(e,q,P,dt){const i=L.i(e.x,e.z);P=P.filter(p=>p.x>=LOWX&&p.y<1);const set=st=>{e.st=st;e.t=0;e.gf=null;e.lost=0};
  let S=null,sd=1e9,H=null,hd=1e9;for(const p of P){const f=flows.get(p.id),v=f?f[i]:-1,d=Math.hypot(p.x-e.x,p.z-e.z);if(v<0||v>70)continue;const reach=e.st===2?34:e.st===0?p.low?4:p.sp>4.4?12:8.5:17;if(d<sd&&spy(e,p,reach)&&(e.st!==4||d<7||((p.x-e.x)*Math.sin(e.yaw)+(p.z-e.z)*Math.cos(e.yaw))/d>-.1)){S=p;sd=d}if(d<hd&&p.sp>4.4&&!p.low&&d<18){H=p;hd=d}}
- const nest=()=>{const f=flow(e.x,e.z),c=L.nests.filter(n=>f[L.i(n[0],n[1])]>6),nr=c.filter(n=>P.some(p=>{const d=Math.hypot(p.x-n[0],p.z-n[1]);return d>9&&d<42})),l=nr.length&&Math.random()<.75?nr:c,n=l[Math.random()*l.length|0];if(!n){e.left=20;set(0);return}set(4);e.gf=flow(n[0]|0,n[1]|0);e.to=n};
+ const nest=()=>{const f=flow(e.x,e.z),c=L.nests.filter(n=>f[L.i(n[0],n[1])]>6),nr=c.filter(n=>P.some(p=>{const d=Math.hypot(p.x-n[0],p.z-n[1]);return d>13&&d<32})),l=nr.length&&Math.random()<.92?nr:c,n=l[Math.random()*l.length|0];if(!n){e.left=20;set(0);return}set(4);e.gf=flow(n[0]|0,n[1]|0);e.to=n};
  const go=sp=>{if(!e.gf||!(e.gf[i]>0))return true;const x=e.x,z=e.z;follow(e,e.gf,sp,dt);e.jam=Math.hypot(e.x-x,e.z-z)<sp*dt*.2?(e.jam||0)+dt:0;if(e.jam>1){e.jam=0;return true}return false};
  e.hot=0;
  if(e.st===0){e.left=(e.left??9)-dt;if(S){e.who=S.id;turnTo(e,S.x-e.x,S.z-e.z,.2);set(1)}else if(e.left<0&&P.length)nest();return}
  if(e.st===1){const p=S||P.find(p=>p.id===e.who);if(p){turnTo(e,p.x-e.x,p.z-e.z,dt);e.lx=p.x;e.lz=p.z}if(e.t>1.1)set(2);return}
  if(e.st===2){e.hot=1;if(S){e.lost=0;e.lx=S.x;e.lz=S.z;e.gf=null;follow(e,flows.get(S.id),q.sp,dt)}else{e.lost+=dt;if(!e.gf)e.gf=flow(e.lx,e.lz);if(go(q.sp)||e.lost>2)set(3)}return}
  if(e.st===3){if(S&&e.t>1.2&&sd<15){set(2);return}if(H&&e.t>1.8){e.gf=flow(H.x,H.z);e.st=4;e.t=0;e.to=null;return}if(e.t>3)nest();return}
- if(S){e.who=S.id;set(1);e.t=.35;return}if(go(q.walk)){if(e.to&&e.gf&&e.gf[i]===0){e.x=e.to[0];e.z=e.to[1];e.left=14+Math.random()*22;set(0)}else set(3)}}
+ if(S){e.who=S.id;set(1);e.t=.35;return}if(go(q.walk)){if(e.to&&e.gf&&e.gf[i]===0){e.x=e.to[0];e.z=e.to[1];e.left=7+Math.random()*10;set(0)}else set(3)}}
 
 // ----- sound -----
-const bactB={},bactG={};let bactF=null,bactP=null,bactAsk=false,bactCry=null,bactCryEnd=0,bactCallT=14,bactN=0;
+const bactB={},bactG={};let bactF=null,bactP=null,bactAsk=false,bactCry=null,bactCryEnd=0,bactCallT=7,bactN=0;
 function bactLoad(){bactAsk=true;bactP=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();bactF=ac.createBiquadFilter();bactF.type='lowpass';bactF.frequency.value=6000;bactF.connect(bactP);bactP.connect(master);for(const k in BACT_FILES)mySound(BACT_FILES[k],b=>{bactB[k]=b;if(k==='run'){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=.05+BACT_RUN;g.gain.value=0;s.connect(g);g.connect(bactF);s.start();bactG.run=[g,s]}})}
 function bactPlay(k,v,out=bactF){if(!bactB[k]||v<.01)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bactB[k];g.gain.value=v;s.connect(g);g.connect(out);s.start();return{g,len:s.buffer.duration}}
 const bactKill=()=>!!(ac&&bactB.kill&&bactPlay('kill',1.1,master));
@@ -47,10 +47,10 @@ function bactSound(dt){if(!ac)return;const e=mobs.find(m=>m.k==='bacterium');if(
  if(quiet){if(bactG.run)bactG.run[0].gain.setTargetAtTime(0,t,.05);if(bactCry){bactCry.g.gain.setTargetAtTime(0,t,.1);bactCry=null}bactCryEnd=0;if(e)e.sst=e.st;return}
  const d=near(e),clear=sight(cam.x,cam.y,cam.z,e.x,e.y+1.9,e.z),m=Math.hypot(e.x-(e.bx??e.x),e.z-(e.bz??e.z));e.bx=e.x;e.bz=e.z;const sp=m/Math.max(dt,.001);e.bs=lerp(e.bs||0,Math.min(sp,9),Math.min(1,dt*6));
  bactF.frequency.setTargetAtTime(clear?9000:1100+1400*Math.max(0,1-d/25),t,.15);if(bactP.pan)bactP.pan.setTargetAtTime(clamp(((e.x-pl.x)*Math.cos(pl.yaw)-(e.z-pl.z)*Math.sin(pl.yaw))/(d+2),-.85,.85),t,.1);
- const v=Math.max(0,1-d/38)**1.4,run=e.st===2?clamp((e.bs-2.5)/2,0,1):0;if(bactG.run){bactG.run[0].gain.setTargetAtTime(v*run,t,.07);bactG.run[1].playbackRate.setTargetAtTime(clamp(e.bs/6.8,.85,1.15),t,.2)}
+ const v=Math.max(0,1-d/46)**1.3,run=e.st===2?clamp((e.bs-2.5)/2,0,1):0;if(bactG.run){bactG.run[0].gain.setTargetAtTime(v*run,t,.07);bactG.run[1].playbackRate.setTargetAtTime(clamp(e.bs/6.8,.85,1.15),t,.2)}
  if(run<.3&&m<1){e.ft2=(e.ft2||0)+m;if(e.ft2>1.55){e.ft2=0;bactPlay(++bactN%2?'step1':'step2',v*.85)}}
  // it screams as it lets go, and again and again while it runs
  const loud=Math.max(0,1-d/60)**1.2;if((e.st===1&&e.sst!==1||e.st===2&&t>bactCryEnd)&&d<60){if(e.st===1&&bactCry)bactCry.g.gain.setTargetAtTime(0,t,.05);let k;do k=1+(Math.random()*4|0);while(k===e.lastCry);e.lastCry=k;bactCry=bactPlay('cry'+k,loud);if(bactCry)bactCryEnd=t+bactCry.len+.3+Math.random()*.9}
  if(bactCry&&e.st!==1&&e.st!==2){bactCry.g.gain.setTargetAtTime(0,t,.35);bactCry=null;bactCryEnd=0}else if(bactCry)bactCry.g.gain.setTargetAtTime(loud,t,.15);e.sst=e.st;
  // the long whistle that tells you it is somewhere near
- if(e.st===0||e.st===4||e.st===3){bactCallT-=dt;if(bactCallT<0){bactCallT=22+Math.random()*26;if(d<48)bactPlay('call',Math.max(.12,1-d/50)*.7)}}}
+ if(e.st===0||e.st===4||e.st===3){bactCallT-=dt;if(bactCallT<0){bactCallT=12+Math.random()*13;if(d<62)bactPlay('call',Math.max(.16,1-d/64)*.8)}}}

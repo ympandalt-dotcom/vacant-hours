@@ -2,8 +2,8 @@
 // Way 1: a small room off the south edge of the Backrooms, through its door, down the pit with the blue tape, out of a tunnel into a street
 //        where everything is lit red, into the last house on the left, along the corridor and over the edge.
 // Way 2: the Northeast Wing of the Dead Mall.
-// The only way out of the Lower Lobby is a green glow. Three rooms have it at a time, and every so often it moves. The rest of the Lower Lobby is in depths.js
-const LOWX=160,GREEN_T=100,GREEN_ON=97;
+// The only way out of the Lower Lobby is a green glow. Five rooms have it at a time, and every three minutes it moves. The rest of the Lower Lobby is in depths.js
+const LOWX=160,GREEN_T=180,GREEN_ON=177;
 // the wall under a roof: a triangle on top of a house front
 function gable(L,x,n,z0,z1,h,rg,st){const m=(z0+z1)/2;quad(L.v,[x,h-.02,z0],[x,h-.02,z1],[x,h+rg,m],[x,h+rg,m],[n,0,0],st.w,st.wm)}
 // tall trees with the red light in them
@@ -111,11 +111,24 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
 // ----- the green glow -----
 // Which room it is in comes from the clock, so everybody sees it in the same place
 let greenK=-1,greenS=0;const arcs=[];
-function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON)return null;const c=L.greens.length,h=Math.abs(Math.imul(n^n>>>7,2654435761)>>>9);let g=null,b=1e9;for(let k=0;k<3;k++){const q=L.greens[(h+k*Math.max(1,Math.floor(c/3)))%c],d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d<b){b=d;g=q}}return{g,t,k:n}}
+function greenOn(n){const c=L.greens.length,h=Math.abs(Math.imul(n^n>>>7,2654435761)>>>9);return Array.from({length:Math.min(5,c)},(_,k)=>L.greens[(h+k*2)%c])}
+function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON)return null;let g=null,b=1e9;for(const q of greenOn(n)){const d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d<b){b=d;g=q}}return{g,t,k:n}}
+// ----- the arrows -----
+// Somebody drew arrows beside the doors. They point the way to the nearest green room, whichever that is now. Some rooms have none
+let trail=null;
+function trailMake(n){const F=-4.2,W=L.W,f=new Int16Array(W*L.H).fill(-1);for(const g of greenOn(n)){const d=flow(g.x,g.z);for(let i=0;i<f.length;i++)if(d[i]>=0&&(f[i]<0||d[i]<f[i]))f[i]=d[i]}
+ const hall={x0:LOWX,z0:112,x1:228,z1:172,n:1,doors:[['N',220,5],['N',161,5],['E',118,5],['E',148,4],['S',181,2],['S',211,2],['E',133,2],['E',159,2],['N',169,2]].map(([side,p,w])=>({side,p,w}))},A=[];
+ for(const r of[hall,...L.rooms]){if(r.small||r!==hall&&(r.n*7+3)%5===0)continue;let b=null,bd=1e9;for(const o of r.doors){if(o.kind==='crawl')continue;const c=o.p+(o.w>>1),i=o.side==='E'?c*W+r.x1:o.side==='W'?c*W+r.x0-1:o.side==='S'?r.z1*W+c:(r.z0-1)*W+c;if(f[i]>=0&&f[i]<bd){bd=f[i];b=o}}
+  if(!b||r!==hall&&L.greens.some(g=>g.x>r.x0&&g.x<r.x1&&g.z>r.z0&&g.z<r.z1&&f[L.i(g.x,g.z)]===0))continue;const w=wallOf(r,b.side,F),v=b.side==='E'||b.side==='W',mid=v?(r.z0+r.z1)/2:(r.x0+r.x1)/2,dir=v?-w.nx:w.nz,lo=v?r.z0:r.x0,hi=v?r.z1:r.x1,after=hi-(b.p+b.w)>1.7,c=after?b.p+b.w+.95:b.p-.95;if(!after&&b.p-lo<1.7)continue;A.push({w,u:(c-mid)*dir,s:(after?-1:1)*dir,at:w.at((c-mid)*dir,1.55),far:bd})}
+ return{L,n,A}}
+function trailDraw(){if(part.dry||!L.rooms||cam.x<LOWX-2)return;const n=Math.floor(Date.now()/1000/GREEN_T);if(!trail||trail.L!==L||trail.n!==n)trail=trailMake(n);const c=[.16,.42,.12],line=(a,u0,v0,u1,v1)=>{const p=a.w.at(a.u+(u0+u1)/2*a.s,1.55+(v0+v1)/2,.03),l=Math.hypot(u1-u0,v1-v0)+.03;part('box',mul(mul(T(...p),mul(RY(a.w.ry),RZ(Math.atan2(v1-v0,(u1-u0)*a.s)))),S(l,.045,.012)),c,M.glow)};
+ for(const a of trail.A)if(Math.hypot(a.at[0]-cam.x,a.at[2]-cam.z)<30&&seenAt(a.at[0],a.at[2])){line(a,-.5,0,.45,0);line(a,.5,0,.2,.24);line(a,.5,0,.2,-.24)}}
 function greenTick(dt){if(!L.greens){greenS=0;return}const q=mode==='play'&&pl.x>=LOWX?greenNow():null;greenS+=((q?clamp(q.t/2,0,1)*clamp((GREEN_ON-q.t)/2,0,1):0)-greenS)*Math.min(1,dt*3);if(!q)return;const g=q.g,d=Math.hypot(g.x-pl.x,g.z-pl.z);
- if(q.k!==greenK&&d<45){greenK=q.k;if(!busy)say('Something green is glowing close by')}
- L.gz=(L.gz||0)-dt;if(L.gz<0&&d<40){L.gz=.35+Math.random()*.5;const v=(1-d/40)**2;burst(2600+Math.random()*1800,5,.16*v,.09);tone(96+Math.random()*9,.12*v,.6,0,'sawtooth')}
- if(d<1.9&&!busy&&greenS>.4){L.gz=9;const f=$('flash');f.style.transition='none';f.style.background='#b9ff9a';f.style.opacity=1;setTimeout(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0;setTimeout(()=>f.style.background='',1300)},700);tone(220,.3,1.1);tone(660,.2,1.1,.1);burst(5200,1,.5,.6);portal('lobby')}}
+ if(q.k!==greenK&&d<60){greenK=q.k;if(!busy)say('Something green is glowing close by')}
+ L.gz=(L.gz||0)-dt;if(L.gz<0&&d<60){L.gz=.35+Math.random()*.5;const v=(1-d/60)**1.8;burst(2600+Math.random()*1800,5,.16*v,.09);tone(96+Math.random()*9,.12*v,.6,0,'sawtooth')}
+ // it gathers strength before it strikes
+ if(d<2.4&&!busy&&greenS>.4){if(!L.zap){L.zap=1.35;tone(58,.5,1.4,0,'sawtooth');tone(230,.16,1.3,.1,'sawtooth')}}
+ if(L.zap>0){L.zap-=dt;greenS=Math.min(2.6,greenS+dt*2.4);if(Math.random()<dt*16)burst(1800+Math.random()*3500,3,.3,.07);if(L.zap>0||busy)return;L.zap=0;burst(70,.6,1.4,1.6,'lowpass');burst(1100,.4,1.1,.3);award('breakfree');L.gz=9;const f=$('flash');f.style.transition='none';f.style.background='#b9ff9a';f.style.opacity=1;setTimeout(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0;setTimeout(()=>f.style.background='',1300)},700);tone(220,.3,1.1);tone(660,.2,1.1,.1);burst(5200,1,.5,.6);portal('lobby')}}
 function greenLight(u){const q=L.greens&&greenS>.02&&cam.x>LOWX-2?greenNow():null;q?gl.uniform4f(u.uGn,q.g.x-q.g.dx*.6,q.g.y+1.9,q.g.z-q.g.dz*.6,2.6*greenS*(.88+.12*Math.sin(time*9)*Math.sin(time*5.3))):gl.uniform4f(u.uGn,0,0,0,0)}
 function greenDraw(){if(!L.greens||greenS<.03||cam.x<LOWX-2)return;const q=greenNow();if(!q)return;const g=q.g,k=greenS*(.86+.14*Math.sin(time*9)*Math.sin(time*5.3)),c=(a,b=1)=>[.1*a*k*b,.95*a*k*b,.06*a*k*b],sp=(x,y,z,a,s,b)=>sparks.push(x,y,z,-1,...c(a,b),s),nx=g.dz,nz=g.dx;
  sp(g.x+g.dx*1.6,g.y+1.7,g.z+g.dz*1.6,.7,9);for(let i=0;i<8;i++){const a=i/8*6.283;sp(g.x+Math.cos(a)*2.1,g.y+.35+(i%3)*1.2,g.z+Math.sin(a)*2.1,.3,5)}for(let i=0;i<4;i++)sp(g.mx-g.dx*(i*1.5-1.5),g.y+1.2,g.mz-g.dz*(i*1.5-1.5),.42-.06*i,5);sp(g.mx-g.dx*4.4,g.y+1.4,g.mz-g.dz*4.4,.5,9);

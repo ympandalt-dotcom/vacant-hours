@@ -13,7 +13,7 @@ function saveClean(o){if(!o||typeof o!=='object'||Array.isArray(o))throw'bad';co
  n.got={};for(const k in o.got||{})if(Object.hasOwn(DEF,k)&&o.got[k])n.got[k]=pic(o.got[k])?o.got[k]:1;n.pics=Array.isArray(o.pics)?o.pics.filter(pic).slice(-24):[];
  num('tok',0,1e6);num('spk',0,1);num('slots',4,8);num('sens',.3,2.5);num('vol',0,1);num('q',.5,1);for(const k of['calm','skip','direct','scares','shadow','flick'])if(typeof o[k]==='boolean')n[k]=o[k];
  if(typeof o.name==='string')n.name=clean(o.name,16)||'Player';if(Object.hasOwn(COATS,o.coat))n.coat=o.coat;if(o.rb===''||RB.ok(o.rb))n.rb=o.rb;for(const k of['em','slot'])if(Array.isArray(o[k]))n[k]=o[k].filter(e=>EMOTES.includes(e));
- const l=o.last;if(Array.isArray(l)&&Object.hasOwn(build,l[0])&&[1,2,3].every(i=>Number.isFinite(l[i])))n.last=[l[0],+l[1],+l[2],+l[3]];if(o.hh&&o.hh.t>=0&&o.hh.t<=1200)n.hh={t:+o.hh.t,head:0};return n}
+ const l=o.last;if(Array.isArray(l)&&Object.hasOwn(build,l[0])&&[1,2,3].every(i=>Number.isFinite(l[i])))n.last=[l[0],+l[1],+l[2],+l[3]];if(o.hh&&o.hh.t>=0&&o.hh.t<=2400)n.hh={t:+o.hh.t,head:0};return n}
 function saveUse(o){const n=saveClean(o);for(const k of['em','slot','last'])if(!(k in n))delete sv[k];Object.assign(sv,n);save();hud();contShow();push();if(typeof meShow==='function')meShow()}
 const saveText=small=>{const o={...sv};delete o.code;delete o.rbp;if(small){o.pics=[];o.got=Object.fromEntries(Object.keys(sv.got).map(k=>[k,1]))}return JSON.stringify({game:'not-unseen-liminality',v:1,sv:o})};
 const b64u=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))),u64b=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));

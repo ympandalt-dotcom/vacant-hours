@@ -128,4 +128,4 @@ function depths(L){const s=STY,F=-4.2,R=rng(771204),pick=a=>a[R()*a.length|0],Y=
  const O={x0:LOWX,x1:228,z0:112,z1:172};for(const[w,u]of[['N',-24],['N',18],['S',-26],['S',0],['S',22],['W',-22],['E',4],['E',-24]])creep(L,wallOf(O,w,F),u,R,7,4);
  L.decoys.push({k:'bacterium',decoy:1,x:224.4,y:F,z:115.6,yaw:-1,st:0,hd:1,walk:0});{const r=by('pillars');if(r)L.decoys.push({k:'bacterium',decoy:1,x:r.x0+1.4,y:F,z:r.z0+1.4,yaw:.8,st:0,hd:1,walk:0})}
  for(const e of L.decoys)rootPillar(L,e.x,e.z,{R,n:5,m:9,w:.35,len:1.5,soft:1});
- const far=L.nests.map(n=>[Math.hypot(n[0]-188,n[1]-136),n]).filter(q=>q[0]>40&&q[0]<80)[0];const h=far?far[1]:L.nests[0];L.mobs=[{k:'bacterium',x:h[0],z:h[1],left:6}];L.rooms=rooms}
+ const far=L.nests.map(n=>[Math.hypot(n[0]-188,n[1]-136),n]).filter(q=>q[0]>24&&q[0]<60)[0];const h=far?far[1]:L.nests[0];L.mobs=[{k:'bacterium',x:h[0],z:h[1],left:6}];L.rooms=rooms}
