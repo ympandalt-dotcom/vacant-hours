@@ -8,7 +8,10 @@ const CAR_FILES={step:'car_step.mp3',kill:'car_kill.mp3',music:'car_music.mp3'};
 let ac,master,noise,humG,wat,tvG,heart=0;
 let slF,slP,slCry;const stillCry=[];
 // Loads one of the files
-function mySound(path,use){const fail=()=>console.warn('Could not load Still Life sound');const dec=a=>ac.decodeAudioData(a,b=>{let top=.001;for(let c=0;c<b.numberOfChannels;c++)for(const v of b.getChannelData(c))top=Math.max(top,Math.abs(v));for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]/top*1.5)*.8}use(b)},fail);
+// one at a time, with a breath in between, so the game does not stop when sound starts
+let sndQ=Promise.resolve();
+function mySound(path,use){sndQ=sndQ.then(()=>new Promise(ok=>{const go=()=>setTimeout(ok,45);setTimeout(go,4000);mySound1(path,b=>{use(b);go()},go)}))}
+function mySound1(path,use,done){const fail=()=>{console.warn('Could not load a sound');done()};const dec=a=>ac.decodeAudioData(a,b=>{let top=.001;for(let c=0;c<b.numberOfChannels;c++)for(const v of b.getChannelData(c))top=Math.max(top,Math.abs(v));for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]/top*1.5)*.8}use(b)},fail);
  try{if(path.startsWith('data:')){const t=atob(path.slice(path.indexOf(',')+1)),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);dec(u.buffer)}else fetch(path).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec).catch(fail)}catch(e){fail()}}
 function audio(){if(ac){ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();ac.resume();master=ac.createGain();master.gain.value=sv.vol;master.connect(ac.destination);
  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;

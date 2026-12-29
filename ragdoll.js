@@ -1,7 +1,7 @@
 // ---------- Shot ----------
 // The Nutcracker does not jump at the screen. The shot throws you and your body goes limp: a small loose-joint simulation of the block figure.
 let rag=null;
-function shotDown(s){if(busy)return;busy=true;pl.emote=null;const u=.335,l=Math.hypot(s.vx,s.vz)||1,d=[s.vx/l,s.vz/l],m=mul(T(pl.x,pl.y+(pl.lift||0),pl.z),RY(pl.face+Math.PI)),pt=(x,y,z)=>{const p=[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];return{p,o:p.slice()}};
+function shotDown(s){if(busy)return;busy=true;pl.emote=null;const u=.335,l=Math.hypot(s.vx,s.vz)||1,d=[s.vx/l,s.vz/l];tellDeath('nutcracker',null,d);const m=mul(T(pl.x,pl.y+(pl.lift||0),pl.z),RY(pl.face+Math.PI)),pt=(x,y,z)=>{const p=[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];return{p,o:p.slice()}};
  const hip=u*2,sh=u*3.72,P=[pt(u,hip,0),pt(-u,hip,0),pt(u,sh,0),pt(-u,sh,0),pt(0,u*2.9,-u),pt(0,u*4.62,0),pt(u*1.5,sh-u*1.6,.05),pt(-u*1.5,sh-u*1.6,-.05),pt(u*.5,.06,-.08),pt(-u*.5,.06,.1)],D=(a,b,k=1,min=0)=>[a,b,Math.hypot(...P[a].p.map((v,i)=>v-P[b].p[i])),k,min];
  // 0-1 hips, 2-3 shoulders, 4 chest front, 5 head, 6-7 hands, 8-9 feet
  const J=[];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)J.push(D(a,b));J.push(D(5,2),D(5,3),D(5,4,.35),[6,2,u*1.75,1,0],[7,3,u*1.75,1,0],[8,0,u*2,1,0],[9,1,u*2,1,0],[6,1,u*1.2,.5,1],[7,0,u*1.2,.5,1],[8,9,u*.7,.6,1],[8,3,u*2.3,.5,1],[9,2,u*2.3,.5,1],[6,7,u*1.1,.5,1]);
