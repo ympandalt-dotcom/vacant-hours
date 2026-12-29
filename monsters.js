@@ -78,7 +78,7 @@ function modelMesh(k,n){const id='M'+k+n;if(DG[id])return DG[id];const g=MODELS[
  for(let i=0,o=0;i<I.length;i++,o+=12){const a=I[i]*3;v[o]=p[a]/5000;v[o+1]=p[a+1]/5000;v[o+2]=p[a+2]/5000;v[o+3]=q[a]/127;v[o+4]=q[a+1]/127;v[o+5]=q[a+2]/127;v[o+6]=v[o+7]=v[o+8]=k==='headhunter'?1-.97*clamp((v[o+1]-2.385)/.05,0,1):1;v[o+9]=mt;v[o+10]=u[I[i]*2]/65535;v[o+11]=u[I[i]*2+1]/65535;if(J){J[i*4]=w[a];J[i*4+1]=w[a+1];J[i*4+2]=w[a+2]}}
  const d=DG[id]={b:buffer(v),n:I.length};if(J)d.j=buffer(J);return d}
 const GIANT_H=4.6,GIANT_CALM=90;
-const prepModel=k=>{if(k==='giant')giantLoad();if(k==='nutcracker'&&!nutTex)nutLoad();const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
+const prepModel=k=>{if(k==='giant')giantLoad();if(k==='nutcracker'&&!nutTex)nutLoad();if(k==='captain')capTexOn(false);const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
 function model(k,n,m,tint,B){const d=modelMesh(k,n);if(part.dry)return;const u=P1.u,J=P1.a.aJ;if(B){for(let i=0;i<B.m.length;i++)SKN.set(B.m[i],i*16);gl.bindBuffer(gl.ARRAY_BUFFER,d.j);gl.enableVertexAttribArray(J);gl.vertexAttribPointer(J,3,gl.UNSIGNED_BYTE,false,4,0);gl.uniformMatrix4fv(u['uB[0]'],false,SKN);gl.uniform1f(u.uSkin,1)}
  part('M'+k+n,m,tint,-1);if(B){gl.uniform1f(u.uSkin,0);gl.disableVertexAttribArray(J)}}
 // ---------- A full skeleton with recorded animations (the Bellhop) ----------
@@ -251,3 +251,15 @@ function renderScare(){const u=P1.u,w=cv.width,h=cv.height,s=scare,t=time-s.t0,q
  gl.uniform2f(u.uSz,L.W,L.H);gl.uniform2f(u.uRes,w,h);gl.uniform3f(u.uE,...C);gl.uniform3f(u.uFog,.004,0,0);gl.uniform3f(u.uAmb,.03,.02,.02);gl.uniform1f(u.uDen,.12);gl.uniform1f(u.uT,time%600);gl.uniform1f(u.uUW,0);gl.uniform1f(u.uShot,.035);gl.uniform1f(u.uDim,KO?KO.dim:1);gl.uniform1f(u.uSelf,1);gl.uniform1f(u.uFl,0);
  gl.uniform4f(u.uSpk,C[0]+q.d*1.1,C[1]+q.d*.9,C[2]+q.d*.35,.32);const lx=-q.d*.75,ly=-q.d*.85,lz=-.45,l=Math.hypot(lx,ly,q.d-lz);gl.uniform4f(u.uQP,C[0]+lx,C[1]+ly,C[2]+lz,.4);gl.uniform3f(u.uQD,-lx/l,-ly/l,(q.d-lz)/l);gl.uniform3f(u.uPl,-99,0,0);gl.uniform3f(u.uFP,0,0,0);gl.uniform3f(u.uFD,0,0,1);
  bind.last=null;powerUniforms(u,0);gl.uniform1f(u.uFS,0);DRAW[s.k](e);for(const k in P1.a)gl.disableVertexAttribArray(P1.a[k])}
+// ---------- The Captain ----------
+// Jacxx2's model (captain.js), with its own picture. A stiff limp on the wooden leg. When he has seen you he reaches out with both arms.
+// Hit him with a coat hanger and the wooden leg comes off: he drags himself over the floor until he has put it back
+MODEL_OF.captain='captain';let capTex=null;
+function capTexOn(on){if(!capTex){capTex=texture();const put=im=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,capTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);im?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,80,40,255]));gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=CAPTAIN_TEX}
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,on?capTex:modTex);gl.activeTexture(gl.TEXTURE0)}
+SCARE.captain={d:.62,s:'scream'};
+DRAW.captain=e=>{const g=gait(e,1.26,e.scare?0:.3,.42),R=g.R,n=g.an,sn=Math.sin,want=e.stun>0&&!e.scare?1:0;e.dn=lerp(e.dn||0,want,1-Math.exp(-g.dt*5));const d=e.dn,u=1-d,tw=Math.max(0,sn(n*2.1)*sn(n*1.3)-.6)*2,cr=sn(e.walk*1.6),limp=Math.max(0,-g.s);
+ const B=rig('captain',{hip:[g.hip[0]*u+d*(-.1+cr*.12),g.hip[1]*.8*u-d*.1],knee:[g.knee[0]*u+d*.25,0],lean:[lerp(.05,.26,R)*u-d*.35+limp*.05*u,-g.s*.13*u+d*cr*.12,limp*.13*u+sn(n*.8)*.02],neck:[lerp(.06,-.18,R)*u-d*.75,sn(n*.7)*.3*(1-R)*u+tw*.3,.12*sn(n*.5)+tw*.25+(e.scare?sn(time*37)*.07:0)],
+  arm:[[lerp(.05-g.s*.4,1.35+sn(n*5)*.14,R)*u+d*(2.2+cr*.5),lerp(.12,.24,R)*u+d*.3,lerp(.25,.3+sn(n*6)*.1,R)*u+d*(.35-cr*.3),lerp(.1,-.35,R)*u],[lerp(.05+g.s*.4,1.5-sn(n*4.4)*.14,R)*u+d*(2.2-cr*.5),lerp(.12,.2,R)*u+d*.3,lerp(.3,.25-sn(n*7)*.1,R)*u+d*(.35+cr*.3),lerp(.1,-.4,R)*u]]});
+ if(d>.5)B.m[10]=mul(B.m[9],mul(T(.16,.62,0),S(.001,.001,.001)));
+ const m=mul(at0(e),mul(T(0,(g.y-limp*.05)*u,0),d>.01?mul(T(0,.24*d,-.9*d),RX(1.42*d)):ID));capTexOn(true);model('captain','man',m,e.scare?[1.5,1.4,1.3]:[1,1,1],B);capTexOn(false);faceM=mul(m,mul(B.m[2],T(0,2.16,.12)))};
