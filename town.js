@@ -1,54 +1,92 @@
-// ---------- The Town, at the south end of the street, and the way down to Liminal Home ----------
-// An ordinary little town with nobody in it. The lamps are on, the shops are lit, the bus never leaves.
+// ---------- The Neighborhood, at the south end of the street, and the way down to Liminal Home ----------
 // a round, leafy tree
 function leafy(L,x,z,y,h){const R=rng((x*31+z*17|0)+5);L.add(G.cyl,mul(T(x,y+h*.24,z),S(.3,h*.5,.3)),[.2,.14,.09],M.wood);for(let k=0;k<15;k++){const a=k*2.4,r=k?h*.2*Math.sqrt(k/12):0,g=.75+R()*.5;L.add(G.sphere,mul(T(x+Math.cos(a)*r,y+h*(.62+R()*.2),z+Math.sin(a)*r),S(h*.34,h*.3,h*.34)),[.07*g,.16*g,.05*g],M.grass)}L.solid(x-.2,z-.2,x+.2,z+.2,y,y+h)}
 // like prop.grp, but every box is placed by its middle
 const midGrp=(L,x,y,z,d)=>{const g=prop.grp(L,x,y,z,d),b=(px,py,pz,w,h,t,c,mt)=>g(px,py-h/2,pz,w,h,t,c,mt);b.s=g.s;return b};
-function town(L){const s=STY,W=[1,.8,.5],R=rng(77),y=.14;
- s.t_lawn=sty([.34,.24,.19],M.siding,[.12,.2,.07],M.grass,[.012,.012,.014],M.plain);const B=(w,m)=>sty(w,m,[.13,.12,.115],M.concrete,[.012,.012,.014],M.plain,{opaque:1});
- const T1=B([.46,.2,.14],M.siding),T2=B([.6,.55,.44],M.plaster),T3=B([.36,.42,.44],M.siding),T4=B([.52,.47,.4],M.concrete),T5=B([.4,.3,.2],M.siding);
- // roads and pavements
- L.carve(11,87,21,97,s.road,0,16);L.carve(8,87,11,97,s.walk,y,16);L.carve(21,87,24,97,s.walk,y,16);
- L.carve(3,97,62,146,s.walk,y,24);L.carve(11,97,21,138,s.road,0,24);L.carve(21,128,57,138,s.road,0,24);L.carve(26,101,53,124,s.t_lawn,y,24);L.carve(38,101,41,124,s.walk,y,24);L.carve(26,111,53,114,s.walk,y,24);
- const line=(x,z,w,d)=>L.box(x,.012,z,w,.02,d,[.62,.44,.1]);for(let z=97;z<126;z+=2.4)line(16,z+.6,.14,1.2);for(let x=23;x<56;x+=2.4)line(x+.6,133,1.2,.14);
- for(const[x,z,ax]of[[16,126,1],[23,133,0]])for(let k=0;k<9;k++)ax?L.box(x-4.4+k*1.1,.012,z,.6,.02,2.4,[.6,.58,.52]):L.box(x,.012,z-4.4+k*1.1,2.4,.02,.6,[.6,.58,.52]);
- for(const[a,b,c,d]of[[11,97,.22,82],[21,112.5,.22,31],[11,117.5,.22,41]].slice(1))L.box(a,.08,b,c,.2,d,[.45,.42,.36],M.concrete);L.box(39,.08,128,36,.2,.22,[.45,.42,.36],M.concrete);L.box(34,.08,138,46,.2,.22,[.45,.42,.36],M.concrete);
- // buildings: [x0,z0,x1,z1,style,height,awning colour,lit]
- const shop=(a,b,c,d,st,h,aw,lit)=>{L.carve(a,b,c,d,st,h,24);const w=c-a,l=d-b,mx=(a+c)/2,mz=(b+d)/2,ax=w<l,n=ax?(a<30?1:-1):-1,f=ax?(a<30?c:a):b,len=ax?l:w,mid=ax?mz:mx,tr=st.w.map(v=>v*1.25);
-  // o: metres in front of the wall, u: along it
-  const P=(o,Y,u,t,hh,ww,col,m,tilt=0)=>ax?L.box(f+n*o,Y,mid+u,t,hh,ww,col,m,0,tilt?-n*tilt:0):L.box(mid+u,Y,f+n*o,ww,hh,t,col,m,0,0,tilt?n*tilt:0);
-  P(.05,h-.2,0,.3,.5,len+.1,tr,M.concrete);P(-.2,h+.25,0,.35,.6,len,tr,M.concrete);P(.04,.36,0,.1,.5,len,[.2,.19,.18],M.concrete);
-  const g=lit?[1,.72,.38]:[.03,.04,.05],gm=lit?M.glow:M.plain;for(const q of[-1,1]){P(.03,1.65,q*len*.29,.05,1.7,len*.3,g,gm);for(const e of[-.5,0,.5])P(.07,1.65,q*len*.29+e*len*.3,.08,1.8,.09,[.1,.09,.08]);for(const e of[.76,2.54])P(.07,e,q*len*.29,.1,.1,len*.3+.1,[.1,.09,.08]);
-   if(lit)for(let k=0;k<5;k++)P(.06,1.05+R()*.2,q*len*.29+(k-2)*len*.055,.03,.4+R()*.5,.22+R()*.2,[.14+R()*.2,.08+R()*.1,.05]);
-   for(let k=0;k<9;k++)P(.62,2.86,q*len*.29+(k-4)*len*.034,1.25,.06,len*.034,k%2?[.72,.69,.6]:aw,0,.38)}
-  ax?prop.door(L,f+n*.05,y,mid,'x',[.16,.2,.18]):prop.door(L,mid,y,f+n*.05,'z',[.16,.2,.18]);P(.1,3.35,0,.12,.55,len*.62,aw.map(v=>v*.55));P(.17,3.35,0,.04,.12,len*.4,[.78,.72,.55]);
-  for(let Y=4.75;Y<h-1;Y+=2.5)for(let u=-len/2+1.6;u<len/2-1;u+=2.3){const on=R()<.22;P(.04,Y,u,.06,1.35,.95,on?[.8,.58,.3]:[.03,.04,.05],on?M.glow:M.plain);P(.08,Y-.74,u,.18,.1,1.2,tr);P(.07,Y,u,.07,.07,.95,[.6,.57,.48]);P(.07,Y,u,.07,1.35,.06,[.6,.57,.48])}
-  if(lit)L.lights.push({x:ax?f+n*1.4:mid,z:ax?mid:f+n*1.4,col:W,I:.95,r:9})};
- shop(3,100,8,110,T1,6.6,[.1,.24,.16],1);shop(3,112,8,121,T2,4.4,[.42,.09,.07],0);shop(3,123,8,134,T3,7,[.12,.2,.36],1);
- shop(57,99,62,111,T4,7.2,[.4,.3,.08],0);shop(57,113,62,123,T1,4.6,[.12,.2,.36],1);
- shop(12,141,22,146,T5,4.4,[.1,.24,.16],0);shop(24,141,37,146,T2,7.2,[.42,.09,.07],1);shop(39,141,50,146,T3,4.6,[.4,.3,.08],1);
- // the park: a fountain where the paths cross, benches, round trees
- {const x=39.5,z=112.5,c=[.42,.4,.35];for(let k=0;k<20;k++){const a=k/20*6.283;L.box(x+Math.cos(a)*2.5,y+.3,z+Math.sin(a)*2.5,.34,.6,.84,c,M.concrete,-a)}L.add(G.cyl,mul(T(x,y+.4,z),S(4.8,.04,4.8)),[.12,.26,.3],M.tile);L.add(G.cyl,mul(T(x,y+.7,z),S(.5,1.4,.5)),c,M.concrete);L.add(G.cyl,mul(T(x,y+1.45,z),S(2,.16,2)),c,M.concrete);L.add(G.cyl,mul(T(x,y+1.8,z),S(.26,.7,.26)),c,M.concrete);L.add(G.sphere,mul(T(x,y+2.25,z),S(.42,.42,.42)),c,M.concrete);L.solid(x-2.4,z-1.6,x+2.4,z+1.6,y,y+2.4);L.solid(x-1.6,z-2.4,x+1.6,z+2.4,y,y+2.4);L.lights.push({x,z:z-3.4,col:[.8,.9,.95],I:.7,r:9},{x,z:z+3.4,col:[.8,.9,.95],I:.7,r:9})}
- const tree=(x,z,h)=>leafy(L,x,z,y,h),
-  bench=(x,z,d)=>{const b=midGrp(L,x,y,z,d),w=[.32,.19,.1];for(const q of[-.16,0,.16])b(0,.46,q,1.7,.05,.13,w,M.wood);for(const q of[.68,.86])b(0,q,-.27,1.7,.13,.05,w,M.wood);for(const q of[-.7,.7]){b(q,.23,0,.07,.46,.4,[.05,.05,.05]);b(q,.66,-.25,.07,.5,.05,[.05,.05,.05])}b.s(1.7,.9,.6)},
-  bin=(x,z)=>{L.add(G.cyl,mul(T(x,y+.42,z),S(.5,.84,.5)),[.07,.13,.09],M.metal);L.solid(x-.25,z-.25,x+.25,z+.25,y,y+.9)};
- for(const[x,z,h]of[[29,104,5.4],[34.6,107,4.4],[31,118.4,5],[28.4,122,4.2],[45,104.4,5],[50.4,107,5.8],[46,118.6,4.6],[50.6,121.4,5.2],[5.4,137.6,4.4],[58.6,127,4.6]])tree(x,z,h);
- for(const[x,z,d]of[[36.8,108.4,1],[42.2,108.4,3],[36.8,116.6,1],[42.2,116.6,3],[30,110.3,0],[48,114.7,2]])bench(x,z,d);bin(37,102);bin(42,123);bin(9.4,122);
- for(const[a,b,c]of[[26.1,101.1,37.6],[41.4,101.1,52.9]].map(v=>[v[0],v[1],v[2]]))prop.rail(L,a,b,c,b,y-.35);
- for(const[x,z,a]of[[9.6,103,1],[22.6,112,-1],[9.6,125,1],[30,126.4,1],[46,126.4,1],[34,139.6,1],[54.6,139.8,-1],[55.4,118,-1],[55.4,104,-1]]){L.add(G.cyl,mul(T(x,y+2.1,z),S(.12,4.2,.12)),[.06,.07,.07],M.metal);L.add(G.cyl,mul(T(x,y+.15,z),S(.34,.3,.34)),[.06,.07,.07],M.metal);L.light(x,z,[1,.72,.4],1.15,13,'bulb',4.5);L.add(G.cone,mul(T(x,4.72,z),S(.6,.24,.6)),[.06,.07,.07],M.metal);L.solid(x-.12,z-.12,x+.12,z+.12,0,5)}
- for(const[x,z]of[[33,113],[46,112.6],[39.5,103]])L.lights.push({x,z,col:[1,.74,.45],I:.6,r:9});
- // cars, parked where people left them. along: 1 runs with z
- const wheels=(b,l,w,r)=>{for(const p of[-1,1])for(const q of[-1,1])b(p*w*.5,r,q*l*.31,.2,r*2,r*2,[.02,.02,.02])},
- car=(x,z,d,c)=>{const b=midGrp(L,x,0,z,d),g=[.03,.04,.05];b(0,.55,0,1.76,.5,4.2,c,M.metal);b(0,.98,-.15,1.5,.5,2.2,g);b(0,1.25,-.15,1.52,.07,1.9,c,M.metal);for(const p of[-.72,.72])for(const q of[-1.2,-.1,.9])b(p,.98,q,.09,.52,.09,c);wheels(b,4.2,1.7,.32);b(0,.36,2.1,1.7,.2,.12,[.3,.3,.3],M.metal);b(0,.36,-2.1,1.7,.2,.12,[.3,.3,.3],M.metal);for(const p of[-.62,.62]){b(p,.62,2.11,.34,.17,.04,[.7,.68,.6]);b(p,.62,-2.11,.34,.17,.04,[.35,.03,.03])}b.s(1.8,1.3,4.2)};
- car(12.2,106,0,[.34,.07,.06]);car(12.2,113,0,[.13,.2,.3]);car(19.8,119,2,[.5,.48,.42]);car(40,129.2,1,[.14,.26,.18]);car(29,136.8,3,[.42,.34,.14]);
- // the bus stop, and the bus
- {const x=48,z=136.4,b=midGrp(L,x,0,z,1),c=[.62,.5,.16],g=[.03,.04,.05];b(0,.62,0,2.4,.7,9.6,c,M.metal);b(0,2.7,0,2.4,.5,9.6,c,M.metal);b(0,1.7,0,2.2,1.5,9.3,[1,.8,.5],M.glow);for(let k=0;k<9;k++)for(const p of[-1,1])b(p*1.14,1.7,-4.6+k*1.15,.12,1.5,.12,c);for(const p of[-1,1])b(p*1.16,1.02,0,.1,.12,9.6,[.1,.09,.08]);for(let k=0;k<7;k++)for(const p of[-1,1])b(p*1.115,1.2,-3.6+k*1.1,.03,.5,.5,[.1,.06,.05]);wheels(b,9.6,2.3,.46);for(const p of[-.85,.85]){b(p,.7,4.82,.36,.26,.05,[1,.9,.65],M.glow);b(p,.7,-4.82,.3,.26,.05,[.5,.03,.02],M.glow)}b(0,2.7,4.83,1.6,.28,.04,[.9,.45,.08],M.glow);b.s(2.4,2.9,9.6);L.lights.push({x:48,z:134,col:W,I:.9,r:8},{x:48,z:139,col:W,I:.8,r:7});L.subject('bus',48,1.7,136.4,20)}
- {const c=[.1,.12,.12];for(const x of[42.2,44.8])L.box(x,1.4,140.2,.08,2.5,.08,c,M.metal);L.box(43.5,2.65,139.8,3,.08,1.4,c,M.metal);L.box(43.5,1.5,140.3,2.6,1.6,.03,[.12,.2,.22]);L.solid(42.1,140.1,44.9,140.4,y,2.6);bench(43.5,139.9,2)}
- // town clock, letter box, fire hydrant, traffic lights stuck on amber
- {const x=24.4,z=126.2,c=[.05,.08,.07];L.add(G.cyl,mul(T(x,y+1.7,z),S(.2,3.4,.2)),c,M.metal);L.add(G.cyl,mul(T(x,y+.2,z),S(.6,.4,.6)),c,M.metal);L.box(x,3.95,z,.95,.95,.4,c,M.metal);for(const q of[-1,1]){L.add(G.cyl,mul(mul(T(x,3.95,z+q*.21),RX(1.571)),S(.78,.03,.78)),[1,.93,.74],M.glow);L.box(x+.0,4.07,z+q*.24,.05,.3,.02,[.02,.02,.02]);L.box(x+.1*q,3.95,z+q*.24,.24,.05,.02,[.02,.02,.02])}L.glow(x,3.95,z+.5,W,1.1,-1);L.solid(x-.3,z-.3,x+.3,z+.3,y,4);L.subject('clock',x,3.9,z,18)}
- L.box(22.8,y+.65,122,.5,1.1,.45,[.1,.16,.36],M.metal);L.solid(22.5,121.7,23.1,122.3,y,y+1.2);L.add(G.cyl,mul(T(10.3,y+.35,116),S(.28,.7,.28)),[.5,.07,.05]);L.add(G.sphere,mul(T(10.3,y+.72,116),S(.3,.26,.3)),[.5,.07,.05]);L.solid(10.1,115.8,10.5,116.2,y,y+.8);
- for(const[x,z]of[[10.4,127],[21.8,139.2]]){L.add(G.cyl,mul(T(x,y+1.5,z),S(.12,3,.12)),[.05,.05,.05],M.metal);L.box(x,3.5,z,.36,1,.36,[.05,.05,.05]);for(const[k,c]of[[.3,[.12,.02,.02]],[0,[1,.55,.08]],[-.3,[.02,.1,.04]]])for(const q of[-1,1]){L.box(x,3.5+k,z+q*.19,.2,.2,.03,c,k?0:M.glow);L.box(x+q*.19,3.5+k,z,.03,.2,.2,c,k?0:M.glow)}L.lights.push({x,z,col:[1,.5,.1],I:.35,r:5});L.solid(x-.1,z-.1,x+.1,z+.1,0,4)}
- L.subject('park',39.5,1.6,112.5,20)}
+// ---------- The Neighborhood, after the pictures on the Unseen Liminality wiki ----------
+// A street at night, indoors: a dropped ceiling with dead panels and huge fans, houses pushed into the walls, garages with
+// two small lamps, picket fences, a crossing with a stop sign, and a road that carries on up the wall.
+function town(L){const s=STY,y=.14,top=11,R=rng(1977),sodium=[1,.6,.22],WL=[1,.93,.78],wh=[.74,.71,.58],bk=[.05,.045,.04],wd=[.2,.1,.055],roof=[.075,.065,.055],Cc=[.105,.1,.062],WW=[.2,.19,.125];
+ const Z=(w,f,fm,o)=>sty(w,M.plaster,f,fm,Cc,M.ceil,o);s.n_road=Z(WW,[.36,.27,.19],M.asphalt);s.n_walk=Z(WW,[.5,.4,.28],M.concrete);s.n_yard=Z(WW,[.13,.12,.07],M.carpet);
+ const H=c=>sty(c,M.siding,[.12,.1,.09],M.concrete,Cc,M.ceil,{opaque:1}),cream=H([.6,.55,.42]),olive=H([.4,.38,.25]),grey=H([.4,.4,.36]),brown=H([.42,.29,.2]);s.n_tall=sty([.31,.31,.25],M.siding,[.1,.1,.08],M.plain,Cc,M.ceil,{opaque:1});s.n_shell=sty([.6,.55,.42],M.siding,[.1,.1,.08],M.plain,Cc,M.ceil,{opaque:1,roofed:1});
+ // the old end of the street gets the same ceiling
+ for(let z=3;z<97;z++)for(let x=2;x<24;x++){const i=z*L.W+x,q=L.s[i];if(!q||L.c[i]!==16)continue;L.c[i]=top;if(q===s.road)L.s[i]=s.n_road;else if(q===s.walk)L.s[i]=s.n_walk;else if(q===s.yard)L.s[i]=s.n_yard}
+ // ----- roads and pavements -----
+ L.carve(8,87,11,97,s.n_walk,y,top);L.carve(21,87,24,97,s.n_walk,y,top);L.carve(3,97,62,146,s.n_walk,y,top);L.carve(11,87,21,146,s.n_road,0,top);L.carve(21,116,62,126,s.n_road,0,top);
+ L.carve(24,97,62,113,s.n_yard,y,top);L.carve(24,129,62,146,s.n_yard,y,top);L.carve(3,97,8,146,s.n_yard,y,top);
+ const yel=[.66,.45,.1],pale=[.6,.52,.36],kerb=[.56,.45,.29];
+ for(const q of[-.17,.17]){for(let z=87;z<143;z+=1)if(z<115||z>126)L.box(16+q,.012,z+.5,.13,.02,1,yel);for(let x=22;x<62;x+=1)L.box(x+.5,.012,121+q,1,.02,.13,yel)}
+ for(let k=0;k<9;k++){L.box(11.6+k*1.1,.013,113.6,.6,.02,2.4,pale);L.box(22.8,.013,116.6+k*1.1,2.4,.02,.6,pale)}
+ for(const[x,z,w,d]of[[11,116.5,.22,59],[21,101.5,.22,29],[21,136,.22,20],[41.5,116,41,.22],[41.5,126,41,.22]])L.box(x,.08,z,w,.2,d,kerb,M.concrete);
+ // the street does not stop at the wall: it bends and goes up it
+ for(let k=0;k<7;k++){const a=(k+.5)/7*1.5708,r=2.6,Y=r-Math.cos(a)*r,zz=143.3+Math.sin(a)*r;L.box(16,Y,zz,10,.06,.64,[.3,.225,.16],M.asphalt,0,0,-a);for(const q of[-.17,.17])L.box(16+q,Y+Math.cos(a)*.04,zz-Math.sin(a)*.04,.13,.02,.62,yel,0,0,0,-a)}
+ L.box(16,6.8,145.93,10,8.6,.06,[.3,.225,.16],M.asphalt);for(const q of[-.17,.17])L.box(16+q,6.8,145.88,.13,8.6,.04,yel);for(const q of[-5.1,5.1])L.box(16+q,5.5,145.85,.3,11,.3,kerb,M.concrete);L.solid(11,145,21,146,0,4);
+ // ----- things on the pavement -----
+ const lampPost=(x,z,dx,dz,on=1)=>{const c=[.075,.07,.06];L.add(G.cyl,mul(T(x,3.4,z),S(.15,6.8,.15)),c,M.metal);for(let k=0;k<4;k++){const u=.35+k*.68;L.box(x+dx*u,6.78+Math.sin((k+.5)/4*1.57)*.24,z+dz*u,dx?.72:.07,.07,dx?.07:.72,c,0,0,dx*(.24-k*.07),-dz*(.24-k*.07))}
+   const X=x+dx*2.7,Zz=z+dz*2.7;L.box(X,6.92,Zz,dx?.6:.26,.14,dx?.26:.6,c);if(on){L.box(X,6.83,Zz,dx?.48:.2,.05,dx?.2:.48,[1,.96,.84],M.glow);L.glow(X,6.78,Zz,[1,.9,.66],1.3,-1);L.lights.push({x:X,z:Zz,col:sodium,I:1.75,r:15})}L.solid(x-.12,z-.12,x+.12,z+.12,0,7)},
+  mailbox=(x,z,d,c=[.17,.12,.08])=>{const b=midGrp(L,x,y,z,d);b(0,.5,0,.12,1,.12,wd,M.wood);b(0,1.12,.05,.26,.24,.5,c);b(0,1.24,.05,.2,.1,.5,c);b(.15,1.24,-.06,.03,.2,.08,[.5,.06,.05]);L.solid(x-.12,z-.12,x+.12,z+.12,y,y+1.3)},
+  hydrant=(x,z)=>{const c=[.6,.045,.03];L.add(G.cyl,mul(T(x,y+.33,z),S(.27,.66,.27)),c);L.add(G.sphere,mul(T(x,y+.68,z),S(.3,.26,.3)),c);for(const q of[0,1.571])L.add(G.cyl,mul(mul(T(x,y+.42,z),mul(RY(q),RZ(1.571))),S(.13,.46,.13)),c);L.add(G.cyl,mul(T(x,y+.06,z),S(.38,.1,.38)),c);L.solid(x-.2,z-.2,x+.2,z+.2,y,y+.8)},
+  pole=(x,z,sink=0,tilt=0,h=8.6)=>{const m=mul(T(x,y-sink,z),RZ(tilt)),a=(X,Y,Zz,w,hh,d,c,mt)=>L.add(G.box,mul(m,mul(T(X,Y,Zz),S(w,hh,d))),c,mt);L.add(G.cyl,mul(m,mul(T(0,h/2,0),S(.32,h,.32))),wd,M.wood);a(0,h-.5,0,.16,.16,2.5,wd,M.wood);for(const q of[-1.1,-.6,.6,1.1])L.add(G.cyl,mul(m,mul(T(0,h-.34,q),S(.1,.2,.1))),[.3,.28,.24]);L.add(G.cyl,mul(m,mul(T(.42,h-1.9,0),S(.52,1,.52))),[.42,.42,.36],M.metal);a(.18,h-1.7,0,.3,.08,.1,bk);a(.18,h-2.1,0,.3,.08,.1,bk);L.solid(x-.2,z-.2,x+.2,z+.2,y,y+Math.max(.6,h-sink))},
+  stop=(x,z,ry)=>{L.add(G.cyl,mul(T(x,1.35,z),S(.07,2.7,.07)),[.3,.3,.27],M.metal);for(let k=0;k<3;k++)L.add(G.box,mul(mul(T(x,2.5,z),mul(RY(ry),RZ(k*.7854))),S(.8,.332,.04)),[.5,.03,.03]);L.add(G.box,mul(mul(T(x,2.5,z),RY(ry)),mul(RZ(-.7854),S(.8,.332,.041))),[.5,.03,.03]);for(const q of[0,3.1416])sign3(L,mul(mul(T(x,2.5,z),RY(ry+q)),T(0,0,.03)),'STOP',.19,[.72,.7,.64]);L.solid(x-.07,z-.07,x+.07,z+.07,0,2.8)},
+  tree=(x,z,h)=>{const r=rng((x*31+z*17|0)+5);L.add(G.cyl,mul(T(x,y+h*.28,z),S(.3,h*.6,.3)),[.13,.09,.06],M.wood);for(let k=0;k<34;k++){const a=k*2.4,q=h*.27*Math.sqrt(k/34),g=.45+r()*.6;L.add(G.sphere,mul(T(x+Math.cos(a)*q,y+h*(.55+r()*.4),z+Math.sin(a)*q),S(h*.15*(1+r()),h*.1*(1+r()),h*.15*(1+r()))),[.085*g,.11*g,.045*g],M.grass)}L.solid(x-.2,z-.2,x+.2,z+.2,y,y+h)},
+  shrub=(x,z,w,d,h=1)=>{const r=rng((x*7+z*13|0)+3);for(let k=0;k<w*d*7;k++)L.add(G.sphere,mul(T(x+(r()-.5)*w,y+r()*h,z+(r()-.5)*d),S(.55,.42,.55)),[.07+r()*.03,.1+r()*.05,.04],M.grass)},
+  // a low red slatted fence with a hedge behind it
+  slats=(x0,x1,z,d)=>{for(const h of[.2,.45,.7])L.box((x0+x1)/2,y+h,z,x1-x0,.17,.06,[.4,.13,.07],M.wood);for(let x=x0;x<=x1+.01;x+=(x1-x0)/2)L.box(x,y+.45,z,.12,.95,.12,[.34,.11,.06],M.wood);shrub((x0+x1)/2,z+d*.8,x1-x0-.4,.9,1.1);L.solid(x0,Math.min(z,z+d*1.3),x1,Math.max(z,z+d*1.3),y,y+1.6)};
+ // ----- houses. The front faces f: 'n' -z, 's' +z, 'e' +x. Each has a gable, a garage and two lamps -----
+ const house=(x0,z0,x1,z1,st,h,f,door=1,lit=1)=>{L.carve(x0,z0,x1,z1,st,h,top);const ax=f==='e',n=f==='n'?-1:1,F=ax?x1:f==='n'?z0:z1,w=ax?z1-z0:x1-x0,l=ax?x1-x0:z1-z0,mid=ax?(z0+z1)/2:(x0+x1)/2,rg=Math.min(w*.3,top-h-.5),sl=Math.hypot(w/2,rg)+.5,an=Math.atan2(rg,w/2);
+  // o: out from the front, u: along it
+  const P=(o,Y,u,t,hh,ww,c,m,tl=0)=>ax?L.box(F+n*o,Y,mid+u,t,hh,ww,c,m,0,0,tl):L.box(mid+u,Y,F+n*o,ww,hh,t,c,m,0,-tl);
+  for(const q of[-1,1])P(-l/2+.25,h+rg/2+.14,q*w/4,l+.9,.2,sl,roof,M.siding,q*an);
+  {const a=ax?[F,h-.02,z0]:[x0,h-.02,F],b=ax?[F,h-.02,z1]:[x1,h-.02,F],c=ax?[F,h+rg,mid]:[mid,h+rg,F];quad(L.v,a,b,c,c,ax?[n,0,0]:[0,0,n],st.w,st.wm)}
+  for(const q of[-1,1]){P(.72,h+rg/2+.02,q*w/4,.08,.24,sl,wh,0,q*an);P(.03,(h+y)/2,q*(w/2-.08),.08,h-y,.18,wh)}
+  const g=door?-w*.2:0,gw=Math.min(door?w*.5:w*.7,4.8),gc=st===cream||st===brown?[.6,.55,.43]:[.5,.48,.36];P(.04,1.32,g,.1,2.4,gw,gc);for(let k=0;k<4;k++)P(.1,y+.32+k*.58,g,.03,.035,gw,gc.map(v=>v*.55));for(let k=0;k<4;k++)P(.1,2.2,g+(k-1.5)*gw/4.4,.03,.24,gw/6,[.02,.02,.018]);for(const q of[-1,1])P(.06,1.36,g+q*(gw/2+.08),.12,2.6,.16,wh);P(.06,2.62,g,.12,.16,gw+.32,wh);
+  for(const q of[-1,1]){P(.14,2.15,g+q*(gw/2+.42),.14,.34,.16,bk);if(lit){P(.2,2.12,g+q*(gw/2+.42),.12,.22,.13,[1,.97,.88],M.glow);const X=ax?F+n*.35:mid+g+q*(gw/2+.42),zz=ax?mid+g+q*(gw/2+.42):F+n*.35;L.glow(X,2.12,zz,WL,.95,-1);L.lights.push({x:ax?X+n*.5:X,z:ax?zz:zz+n*.5,col:WL,I:.5,r:5})}}
+  if(door){const u=w*.3;ax?prop.door(L,F+n*.06,y,mid+u,'x',[.42,.4,.3]):prop.door(L,mid+u,y,F+n*.06,'z',[.42,.4,.3])}
+  P(1.7,y+.012,g,3,.02,gw+.5,[.44,.36,.26],M.concrete)};
+ house(3,99,8,109,cream,3.3,'e',0);house(3,127,8,138,olive,3.4,'e',0);
+ house(37,97,47,107,cream,3.4,'s',1);house(48.6,97,56,106,grey,3.2,'s',0);house(48,136,58,146,olive,3.4,'n',0);
+ // two tall blank walls with barred, lit windows high up: nothing is behind them
+ L.carve(26,97,35.4,108,s.n_tall,top-.02,top);L.carve(57,97,62,109,s.n_tall,top-.02,top);L.carve(3,111,6,124,s.n_tall,top-.02,top);
+ const bars=(x,Y,z,ax,n)=>{const B=(o,u,v,t,h,w,c,m)=>ax==='x'?L.box(x+n*o,Y+v,z+u,t,h,w,c,m):L.box(x+u,Y+v,z+n*o,w,h,t,c,m);B(.02,0,0,.03,1.5,1.7,[.62,.68,.56],M.glow);for(let k=0;k<6;k++)B(.07,-.8+k*.32,0,.05,1.6,.06,[.2,.2,.16]);for(const q of[-.78,.78])B(.07,0,q,.07,.08,1.8,[.2,.2,.16])};
+ for(const x of[28.4,32.4])bars(x,6.3,108,'z',1);bars(35.4,6.3,100.4,'x',1);bars(57,6.4,103,'x',-1);for(const z of[114.5,118,121.5])bars(6,6.6,z,'x',1);
+ // ----- the corner with the crossing -----
+ prop.fence(L,24.4,97.4,24.4,112.6,wh,y);prop.fence(L,24.4,112.6,36.2,112.6,wh,y);tree(25.4,110.6,7.4);tree(30.6,110.6,6.2);tree(34.2,110.4,5);shrub(28,110,6,2,.8);stop(23.2,114.8,0);lampPost(22.4,103,-1,0);lampPost(33,115.2,0,1);pole(37.4,114.4);
+ // the other side: hedges behind red slats, a loose piece of white fence, a mailbox
+ slats(49.2,53.6,108.6,-1);prop.fence(L,55.6,110.4,55.6,113,wh,y);prop.fence(L,36.4,108.4,36.4,112.4,wh,y);mailbox(47.6,113.6,0);mailbox(9.4,109.6,1);mailbox(9.4,126.4,1);mailbox(47.2,128.6,2);tree(59.4,111.2,5.6);tree(6.4,141.6,6);shrub(5.4,141,3,6,.8);prop.fence(L,8,110.4,8,111,wh,y);prop.fence(L,8,139,8,145.6,wh,y);prop.fence(L,8,97.4,8,98.8,wh,y);
+ for(const a of[[10,118,1,0],[50,115.2,0,1],[42,126.8,0,-1],[22.4,136,-1,0],[58,126.8,0,-1,0],[9.8,99,1,0,0]])lampPost(...a);hydrant(9.6,111.4);hydrant(25.4,128);pole(10.2,133);pole(22.8,130.6);
+ // ----- the house you can walk into -----
+ const top2=3.4,I=(w,wm,f,fm,c=[.52,.47,.3])=>sty(w,wm,f,fm,c,M.ceil,{own:1,roofed:1});s.n_yel=I([.66,.58,.3],M.paper??M.plaster,[.46,.37,.2],M.carpet);s.n_wood=I([.6,.56,.36],M.plaster,[.5,.27,.1],M.wood);s.n_hall=I([.6,.53,.28],M.plaster,[.42,.34,.19],M.carpet);s.n_drop=I([.4,.35,.18],M.plaster,[.05,.045,.03],M.plain);
+ L.carve(26,130,47,146,s.n_shell,top2,top);
+ L.carve(28,131,35,139,s.n_yel,y,2.95);L.carve(36,131,46,139,s.n_wood,y,3.05);L.carve(35,134,36,137,s.n_wood,y,2.5);L.carve(32,130,33,131,s.n_yel,y,2.45);openDoor(L,32.5,130.5,'z',[.55,.52,.42],y);
+ // back way: a yellow passage beside a long drop, with a wooden fence along the edge and a white door at the end
+ L.carve(43,139,44,140,s.n_hall,y,2.45);openDoor(L,43.5,139.5,'z',[.5,.48,.38],y);L.carve(28,140,46,145,s.n_hall,y,3.1);L.carve(29,143,46,145,s.n_drop,-4.6,3.1);prop.fence(L,29.1,142.96,45.9,142.96,[.17,.07,.045],y,1.15);
+ L.carve(27,141,28,142,s.n_hall,y,2.4);prop.door(L,27.12,y,141.5,'x',[.8,.79,.72]);L.glow(27.6,1.9,141.5,[.5,.48,.36],1,-1);way(L,28.4,141.5,'studio','Go through the white door',[16,111,0]);
+ for(const x of[31,38,44])L.light(x,141.5,[1,.9,.55],x===31?.75:.45,7,'panel');L.box(34,1,140.06,11,.1,.05,[.24,.13,.07],M.wood);prop.lamp(L,45.2,140.7,y);prop.table(L,30.4,y,140.5,1,.6);
+ // the outside of it: a gable over everything, a garage door, the lamp that sticks out of the wall
+ {const F=130,mid=36.5,w=21,rg=4.6,an=Math.atan2(rg,w/2),sl=Math.hypot(w/2,rg)+.6;for(const q of[-1,1])L.box(mid+q*w/4,top2+rg/2+.14,F+8.1,sl,.2,17,roof,M.siding,0,-q*an);quad(L.v,[26,top2-.02,F],[47,top2-.02,F],[mid,top2+rg,F],[mid,top2+rg,F],[0,0,-1],[.6,.55,.42],M.siding);for(const q of[-1,1])L.box(mid+q*w/4,top2+rg/2+.02,F-.45,sl,.24,.08,wh,0,0,-q*an);
+  L.box(36.5,top-.03,138,21,.02,16,Cc,M.ceil);L.box(32.5,2.9,130.5,1,.92,1,[.6,.55,.42],M.siding);for(const q of[-.57,.57])L.box(32.5+q,1.3,F-.05,.14,2.4,.14,wh);L.box(32.5,2.52,F-.05,1.3,.14,.14,wh);prop.win(L,29.3,1.7,F-.05,'z',1.5,1.4);
+  const g=41,gw=5.6;L.box(g,1.32,F-.04,gw,2.4,.1,[.6,.55,.43]);for(let k=0;k<4;k++){L.box(g,y+.32+k*.58,F-.1,gw,.035,.03,[.33,.3,.23]);L.box(g+(k-1.5)*1.3,2.2,F-.1,.95,.24,.03,[.02,.02,.018])}for(const q of[-1,1]){L.box(g+q*(gw/2+.4),2.12,F-.2,.13,.22,.12,[1,.97,.88],M.glow);L.glow(g+q*(gw/2+.4),2.12,F-.35,WL,.95,-1)}L.lights.push({x:g,z:F-1,col:WL,I:.8,r:7},{x:34.4,z:F-.9,col:[1,.86,.55],I:1,r:6});
+  const m=mul(T(35.1,1.75,F-.3),RX(-1.05));L.add(G.cyl,mul(m,mul(T(0,-.4,0),S(.05,1.2,.05))),bk);L.add(G.cyl,mul(m,mul(T(0,.32,0),S(.46,.4,.46))),[1,.92,.7],M.glow);L.glow(35.1,1.95,F-.65,[1,.85,.5],1.8,-1);L.box(g,y+.012,F-1.6,6,.02,3,[.44,.36,.26],M.concrete);prop.fence(L,26.2,129.4,31,129.4,wh,y);shrub(28.6,129.85,4,.4,.6)}
+ // inside: yellow paper, half a fence, a lamp grown into the wall, a crooked picture
+ L.light(31.5,135,[1,.88,.5],.8,8,'panel');prop.fence(L,28.1,136.6,31,136.6,[.62,.57,.42],y,.95);prop.lamp(L,34.7,131.5,y);prop.pic(L,30.2,1.7,131.06,'z',[.16,.2,.15],.8,1);prop.sofa(L,29.2,y,132.6,1,[.24,.2,.1],1.7);
+ prop.chair(L,37.6,y,138.1,2,[.26,.06,.035]);prop.chair(L,38.4,y,138,2,[.26,.06,.035]);L.fill(39,135,40,136);prop.lamp(L,45.2,138.1,y);prop.door(L,37,y,131.07,'z',[.36,.34,.26]);
+ {const m=mul(T(44.2,y+.24,132.6),mul(RY(.7),RZ(1.42)));L.add(G.cyl,mul(m,mul(T(0,.75,0),S(.05,1.5,.05))),bk);L.add(G.cyl,mul(m,mul(T(0,-.02,0),S(.42,.07,.42))),[.12,.05,.03]);L.add(G.cyl,mul(m,mul(T(0,1.6,0),S(.46,.4,.46))),[1,.95,.8],M.glow);L.glow(42.8,.5,133.8,[1,.88,.6],1.9,-1);L.lights.push({x:42.9,z:133.8,col:[1,.86,.52],I:1.15,r:8},{x:38,z:136.5,col:[1,.8,.45],I:.35,r:6})}
+ // three stop signs hanging out of the ceiling, upside down
+ for(let k=0;k<3;k++){const m=mul(T(41.6+k*.62,3.05,136.9-k*.42),mul(RY(.5),RZ(3.1416+.28)));L.add(G.cyl,mul(m,mul(T(0,.35+k*.13,0),S(.06,1+k*.2,.06))),[.16,.16,.14]);const c=mul(m,T(0,.86+k*.24,0));for(let q=0;q<4;q++)L.add(G.box,mul(c,mul(RZ(q*.7854),S(.74,.307,.04))),[.36,.02,.025]);sign3(L,mul(c,T(0,0,.03)),'STOP',.17,[.55,.5,.42]);sign3(L,mul(c,mul(RY(3.1416),T(0,0,.03))),'STOP',.17,[.55,.5,.42])}
+ // three power poles in a row, each one deeper in the ground
+ for(let k=0;k<3;k++)pole(58.6-k*1.9,131.6+k*.3,[.6,3.6,5.6][k],-.12-k*.04);
+ // the plain white door at the end of the pavement
+ L.box(61.9,1.5,128,.1,3,2.4,[.5,.46,.28],M.plaster);prop.door(L,61.84,y,128,'x',[.78,.77,.7]);L.lights.push({x:60.4,z:128,col:[1,.85,.5],I:.4,r:5});way(L,60.6,128,'studio','Go through the white door',[16,111,0]);
+ // fans (they turn: see fanDraw) and more dead panels
+ L.fans=[[16,top,24,3],[16,top,66,3],[16,top,108,3.4],[30,top,121,3.4],[50,top,121,3.4],[16,top,134,3]];for(let k=0;k<40;k++){const x=4+R()*56,z=97+R()*48;if(L.s[L.i(x,z)]&&L.c[L.i(x,z)]===top)L.box(x|0,top-.01,(z|0)+.5,1.9,.02,.95,[.025,.024,.018])}
+ // a little light so you can find the pavement
+ for(const[x,z,i]of[[28,121,.35],[45,121,.4],[58,121,.25],[16,143,.35],[52,132,.3]])L.lights.push({x,z,col:sodium,I:i,r:11});
+ L.subject('stops',42.4,2.2,136.5,9);L.subject('wallroad',16,4,145.8,20);L.subject('poles',56.6,2.4,132,16)}
+// letters on anything: m puts the middle of the word on a surface facing +z
+const GLYPH3={S:['111','100','111','001','111'],T:['111','010','010','010','010'],O:['111','101','101','101','111'],P:['111','101','111','100','100']};
+function sign3(L,m,t,h,c){const u=h/5,w=t.length*4-1;[...t].forEach((q,i)=>GLYPH3[q].forEach((r,j)=>[...r].forEach((b,k)=>{if(b==='1')L.add(G.box,mul(m,mul(T((i*4+k-(w-1)/2)*u,(2-j)*u,0),S(u,u,.012))),c)})))}
+// the big fans turn slowly
+function fanDraw(){if(L.fans)for(const[x,y,z,r]of L.fans){if(Math.hypot(x-cam.x,z-cam.z)>46)continue;const m=mul(T(x,y,z),RY(time*.55+x)),c=[.045,.042,.036];part('cyl',mul(m,mul(T(0,-.65,0),S(.13,1.3,.13))),c);part('cyl',mul(m,mul(T(0,-1.35,0),S(.6,.34,.6))),c);for(let k=0;k<5;k++)part('box',mul(m,mul(RY(k*1.2566),mul(T(r/2+.2,-1.38,0),mul(RX(.2),S(r,.04,.38))))),[.075,.055,.04])}}
 
 // The real way to Liminal Home, from the recording: out of the red rooms, down the wide stairs past the lit tree,
 // right, through the pillars, and up to a blue house standing indoors. Its front door is an ordinary door: open it and walk in.

@@ -16,7 +16,7 @@ function bakeShade(L){const R=4,v=L.v;L.shade=texture();gl.pixelStorei(gl.UNPACK
 // 2. Figures: whatever moves is drawn once more, flattened onto the floor away from the lamps around it.
 const shAt=new WeakMap();
 function lampAt(e,x,y,z){let wx=0,wz=0,w=0;for(const l of L.lights){const dx=l.x-x,dz=l.z-z,d=Math.hypot(dx,dz);if(d>=l.r||!sight(x,y+1.2,z,l.x,y+1.2,l.z,.6))continue;const q=1-(d/l.r)**2,k=l.I*q*q/(1+d*d*.06);w+=k;wx+=dx*k;wz+=dz*k}if(w){wx/=w;wz/=w}const o=shAt.get(e)||{x:wx,z:wz,w};const k=.12;o.x+=(wx-o.x)*k;o.z+=(wz-o.z)*k;o.w+=(w-o.w)*k;shAt.set(e,o);return o}
-const friendly=p=>blocky({x:p.x,y:p.y,z:p.zz,face:p.face,walk:p.walk,sp:p.sp,h:p.h,wet:p.wet,ground:p.ground,emote:p.emote,et:p.et,pitch:p.pitch,t:p.t,o:p.o,friend:1,J:p,pf:p.pf},rbSkin(p.rb,p.s));
+const friendly=p=>blocky({x:p.x,y:p.y,z:p.zz,face:p.face,walk:p.walk,sp:p.sp,h:p.h,wet:p.wet,ground:p.ground,emote:p.emote,et:p.et,pitch:p.pitch,t:p.t,o:p.o,friend:1,J:p,pf:p.pf},peerSkin(p));
 function floorShadows(){if(sv.shadow===false||L.day||mode==='menu')return;const u=P1.u,list=[];
  const add=(k,x,y,z,f)=>{const i=cell(x,z);if(i<0||Math.hypot(x-cam.x,z-cam.z)>26||L.s[i].water)return;const o=lampAt(k,x,y,z),s=Math.min(.68,o.w*1.25)*power*(gh?1-gh.s*Math.max(0,1-Math.hypot(gh.x-x,gh.z-z)/13):1);if(s>.04)list.push([o,x,y,z,L.c[i],f,s])};
  if(!sv.calm&&!smash)for(const e of[...mobs,...own])if(e.k!=='looker'&&!hidden(e))add(e,e.x,e.y,e.z,()=>DRAW[e.k](e));if(smash){add(smash.e,smash.e.x,smash.e.y,smash.e.z,()=>DRAW[smash.e.k](smash.e));add(smash.you,smash.you.x,smash.you.y,smash.you.z,()=>blocky(smash.you,mySkin(),false))}

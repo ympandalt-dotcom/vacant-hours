@@ -1,0 +1,34 @@
+// ---------- Your 3D model, for your friends ----------
+// In a private room, the players in it can see your 3D model. It is packed small and goes from your device to theirs, only when they are
+// in the room with you. It is never sent on the public server.
+const AV={list:new Map(),mine:null};
+const hexOf=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)).slice(0,12),v=>v.toString(16).padStart(2,'0')).join('');
+const squash=async(b,S,cap)=>{const r=new Blob([b]).stream().pipeThrough(new S('deflate-raw')).getReader(),o=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>cap){r.cancel();throw'big'}o.push(value)}const a=new Uint8Array(n);let p=0;for(const c of o){a.set(c,p);p+=c.length}return a};
+const AVP=['h','t','l','r','gl','gr'];
+// raw: the six pieces as the game draws them (12 numbers per corner), cv: the sheet with all pictures
+async function avPack(raw,cv,rig){const bufs=[],parts=[];for(const p of AVP){const v=raw[p]||[],seen=new Map(),keep=[],idx=[];for(let i=0;i<v.length;i+=12){const k=v.slice(i,i+3).map(q=>Math.round(q*2e3)).join()+'/'+v.slice(i+3,i+6).map(q=>Math.round(q*20)).join()+'/'+v.slice(i+6,i+9).map(q=>Math.round(q*60)).join()+'/'+v.slice(i+10,i+12).map(q=>Math.round(q*4096)).join();let j=seen.get(k);if(j===undefined){j=keep.length;seen.set(k,j);keep.push(i)}idx.push(j)}
+  const n=keep.length,P=new Int16Array(n*3),U=new Uint16Array(n*2),B=new Int8Array(n*3),C=new Uint8Array(n*3);let m=.01;for(const i of keep)for(let q=0;q<3;q++)m=Math.max(m,Math.abs(v[i+q]));keep.forEach((i,j)=>{for(let q=0;q<3;q++){P[j*3+q]=v[i+q]/m*32767;B[j*3+q]=clamp(v[i+3+q],-1,1)*127;C[j*3+q]=clamp(v[i+6+q],0,1)*255}U[j*2]=clamp(v[i+10],0,1)*65535;U[j*2+1]=clamp(v[i+11],0,1)*65535});
+  parts.push([n,idx.length,m]);bufs.push(P,U,n<65536?new Uint16Array(idx):new Uint32Array(idx),B,C)}
+ const Q=1024,c=document.createElement('canvas');c.width=c.height=Q;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,Q,Q);const d=x.getImageData(0,0,Q,Q),a=new ImageData(Q,Q);let cut=false;for(let i=0;i<d.data.length;i+=4){const t=d.data[i+3];if(t<250)cut=true;a.data[i]=a.data[i+1]=a.data[i+2]=t;a.data[i+3]=d.data[i+3]=255}
+ const jpg=async(im,q)=>{x.putImageData(im,0,0);return new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',q))).arrayBuffer())},pic=await jpg(d,.82),al=cut?await jpg(a,.7):new Uint8Array(0);
+ const head=new TextEncoder().encode(JSON.stringify({v:1,rig,parts,pic:pic.length,al:al.length})),all=[head,...bufs,pic,al];let n=4;for(const b of all)n+=b.byteLength;const out=new Uint8Array(n);new DataView(out.buffer).setUint32(0,head.length,true);let p=4;for(const b of all){out.set(new Uint8Array(b.buffer,b.byteOffset,b.byteLength),p);p+=b.byteLength}
+ const z=await squash(out,CompressionStream,18e5);return{h:await hexOf(z),z}}
+// everything that arrives is checked before it is used
+async function avOpen(z,h){if(await hexOf(z)!==h)throw'hash';const b=await squash(z,DecompressionStream,16e6),hl=new DataView(b.buffer).getUint32(0,true);if(hl>4000)throw'head';const H=JSON.parse(new TextDecoder().decode(b.slice(4,4+hl)));if(H.v!==1||!Array.isArray(H.parts)||H.parts.length!==6)throw'head';let p=4+hl;
+ const take=(T,n)=>{const l=n*T.BYTES_PER_ELEMENT;if(!(n>=0)||p+l>b.length)throw'short';const a=new T(b.slice(p,p+l).buffer);p+=l;return a};let tris=0;const M=H.parts.map(q=>{const n=q[0]|0,k=q[1]|0,m=clamp(+q[2]||0,.01,6);tris+=k/3;if(n<0||n>2e5||k<0||k%3||tris>9e4)throw'big';const P=take(Int16Array,n*3),U=take(Uint16Array,n*2),I=take(n<65536?Uint16Array:Uint32Array,k),B=take(Int8Array,n*3),C=take(Uint8Array,n*3),v=new Float32Array(k*12);
+  for(let i=0;i<k;i++){const j=I[i];if(j>=n)throw'index';const o=i*12;for(let q=0;q<3;q++){v[o+q]=P[j*3+q]/32767*m;v[o+3+q]=B[j*3+q]/127;v[o+6+q]=C[j*3+q]/255}v[o+9]=20;v[o+10]=U[j*2]/65535;v[o+11]=U[j*2+1]/65535}return v});
+ const im=async n=>{const i=await createImageBitmap(new Blob([take(Uint8Array,n)],{type:'image/jpeg'}));if(i.width>1024||i.height>1024)throw'pic';return i},Q=1024,c=document.createElement('canvas');c.width=c.height=Q;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(await im(H.pic|0),0,0,Q,Q);
+ if(H.al>0){const d=x.getImageData(0,0,Q,Q);x.drawImage(await im(H.al|0),0,0,Q,Q);const a=x.getImageData(0,0,Q,Q).data;for(let i=0;i<a.length;i+=4)d.data[i+3]=a[i];x.putImageData(d,0,0)}
+ const rb={};AVP.forEach((q,i)=>{const n='av_'+h+q;DG[n]=mesh(M[i]);rb[q]=n});const tex=texture();gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);bind.last=null;const g=H.rig||{},R=(k,a,b,d)=>clamp(Number.isFinite(+g[k])?+g[k]:d,a,b),D=[.3,.3,.3];
+ return{t:D,l:D,h:D,s:D,tex,rb,rig:{hip:R('hip',.1,3,.67),neck:R('neck',.2,4,1.55),nz:R('nz',-1,1,0),ax:R('ax',0,2,.5),ay:R('ay',0,4,1.24),az:0,hx:R('hx',0,1,.17),hz:0}}}
+const AVN=9000,b64=u=>{let s='';for(let i=0;i<u.length;i+=4096)s+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(s)};
+const avOn=()=>net.on&&net.code&&net.code!=='public'&&!!net.rs&&!!net.rs.tell;
+function avHash(){return avOn()&&AV.mine&&RIG.k?AV.mine.h:''}
+// what to draw another player with
+function peerSkin(p){const a=p.av&&avOn()?avWant(p):null;return a&&a.k||rbSkin(p.rb,p.s)}
+function avWant(p){let a=AV.list.get(p.av);if(!a){a={h:p.av,from:p.id,got:[],n:0,ask:new Map(),tries:0};AV.list.set(p.av,a);avTidy()}a.used=performance.now();if(!a.k&&!a.bad&&!a.busy){const now=a.used;if(!net.peers.has(a.from))a.from=p.id;for(const[i,t]of a.ask)if(now-t>3500){a.ask.delete(i);if(++a.tries>25)a.bad=1}
+  const want=i=>{a.ask.set(i,now);net.rs.tell(a.from,{t:'av?',h:a.h,i})};if(!a.n){if(!a.ask.size)want(0)}else for(let i=0;i<a.n&&a.ask.size<5;i++)if(!a.got[i]&&!a.ask.has(i))want(i)}return a}
+function avTidy(){if(AV.list.size<14)return;const old=[...AV.list.values()].filter(a=>!a.busy&&performance.now()-(a.used||0)>15000).sort((x,y)=>x.used-y.used)[0];if(!old)return;AV.list.delete(old.h);if(old.k){gl.deleteTexture(old.k.tex);for(const m of Object.values(old.k.rb))if(DG[m]){gl.deleteBuffer(DG[m].b);delete DG[m]}bind.last=null}}
+function avTell(from,m){if(!avOn())return;if(m.t==='av?'){const a=AV.mine,i=m.i|0;if(!a||m.h!==a.h||i<0||i*AVN>=a.z.length)return;net.rs.tell(from,{t:'av',h:a.h,i,n:Math.ceil(a.z.length/AVN),d:b64(a.z.subarray(i*AVN,(i+1)*AVN))});return}
+ if(m.t!=='av')return;const a=AV.list.get(m.h),i=m.i|0,n=m.n|0;if(!a||a.k||a.bad||a.busy||from!==a.from||typeof m.d!=='string'||m.d.length>AVN*1.4||n<1||n>210||a.n&&n!==a.n||i<0||i>=n)return;a.n=n;a.ask.delete(i);try{a.got[i]=Uint8Array.from(atob(m.d),c=>c.charCodeAt(0))}catch(e){return}
+ for(let q=0;q<n;q++)if(!a.got[q]){return}a.busy=1;const z=new Uint8Array(a.got.reduce((s,c)=>s+c.length,0));let p=0;for(const c of a.got){z.set(c,p);p+=c.length}a.got=[];avOpen(z,a.h).then(k=>{a.k=k}).catch(e=>{console.warn('friend model',e);a.bad=1}).then(()=>{a.busy=0})}

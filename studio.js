@@ -27,4 +27,20 @@ Object.assign(STY.oak,sty([.6,.61,.55],M.plaster,[.46,.3,.16],M.wood,[.5,.5,.46]
  half(12,40,5,'x');rod(12,2,40,'x',4.6,.1);half(17,47.6,5,'z',1.2);rod(17,1.7,47,'z',4,-.07);pillar(10.4,49.6,3.3);hole(8,45,'x',1);
  half(80.4,30.4,5,'x');rod(80.4,2,30.4,'x',4.4,.08);half(103.2,30.6,4,'z',1.2);rod(103.2,1.7,30.6,'z',3.6,.1);pillar(91,33.4,3.2);pillar(98.6,18.6,3.2,[.17,.17,.165]);hole(106,18,'x',-1);hole(80,10,'z',1);
  half(54.6,24.6,4.4,'z',1.2);rod(54.6,1.7,24.6,'z',4,.08);hole(50,34,'x',1,2.5,1.5);
- L.subject('gallery',37,1.6,13,16);L.mobs[0].way.splice(6,0,[60,20],[46,21.8],[43,12],[30,20.6],[22,13.4],[11,13],[13,30],[14,44]);L.menu=[7.6,1.7,14.5,19,1.6,7.4];return L}}
+ // ----- the room you arrive in, from the wiki picture: a long dance hall, mirrors on the left, amplifiers, bare shelves -----
+ {const a=8,b=24,c=78,d=115,h=4.7,cx=(a+b)/2,wl=[.74,.75,.68];s.g_long=sty(wl,M.plaster,[.5,.31,.15],M.wood,[.42,.42,.36],M.ceil);L.carve(a,c,b,d,s.g_long,0,h);
+  for(const[x,z,i]of[[12.4,103,.95],[19.6,103,.95],[12.4,90,.95],[19.6,90,.95],[16,81,.5]])L.light(x,z,[.97,1,.88],i,13,'panel');
+  // mirrors: tall sheets on the west wall that show a dim, brown floor
+  for(let k=0;k<9;k++){const z=106-k*2.62;L.box(a+.05,1.78,z,.05,2.7,2.54,[.4,.42,.4],M.metal);L.box(a+.085,.86,z,.02,.86,2.52,[.27,.18,.1],M.wood);L.box(a+.09,1.32+.03*Math.sin(k*2.1),z,.02,.12,2.52,[.52,.53,.48]);L.box(a+.1,1.78,z+1.3,.04,2.74,.05,[.68,.69,.64])}L.box(a+.12,1.05,95.5,.1,.07,23.6,[.3,.18,.09],M.wood);
+  // the desk with amplifiers on it
+  L.sbox(a+2.1,0,111.2,3.2,1.15,1.5,[.05,.05,.045]);L.box(a+2.1,1.19,111.2,3.4,.08,1.7,top,M.wood);L.box(a+3.75,.58,111.2,.12,1.16,1.5,wt,M.plaster);prop.speaker(L,a+2.9,111.2,0,.9,1.2);L.box(a+1.5,1.5,111.2,1.2,.55,.9,bk);L.box(a+1.5,1.86,111.1,1.3,.1,1,[.03,.03,.03],0,0,0,-.22);for(let k=0;k<5;k++)L.add(G.cyl,mul(mul(T(a+1.1+k*.2,1.4,110.74),RX(1.571)),S(.08,.05,.08)),[.4,.4,.36]);
+  // a deep square pillar on the right with speakers beside it, and their cables
+  L.fill(b-2,107,b,110);L.fill(b-2,91,b,94);prop.speaker(L,b-1.1,105.9,3,1.55);prop.speaker(L,b-2,104.8,3,1.1);prop.speaker(L,a+1.1,82.6,1,1.55);prop.speaker(L,a+2.2,81.4,1,.9);
+  for(const[x0,z0,n,q]of[[b-3,104.6,13,1],[b-2.8,103,10,2.2],[a+2.6,83.4,8,.6]])for(let k=0;k<n;k++){const t=k*.62+q;L.box(x0-k*.34,.015,z0+Math.sin(t)*.5,.4,.025,.03,bk,0,Math.cos(t)*.7)}
+  // bare metal shelving
+  const rack=(x,z,w)=>{const m=[.36,.36,.33];for(const e of[0,w])for(const q of[0,1])L.box(x+q,1.35,z+e,.06,2.7,.06,m,M.metal);for(const y of[.35,1.45,2.6])L.box(x+.5,y,z+w/2,1.05,.05,w,m,M.metal);for(const q of[-1,1])L.box(x+1,1.5,z+w/2,.03,.04,Math.hypot(w,2.2),m,0,0,0,q*Math.atan2(2.2,w));L.solid(x,z,x+1,z+w,0,2.7)};rack(b-1.5,96,2.6);rack(b-1.5,99,1.4);rack(b-1.4,87.6,2.6);
+  L.box(b-.05,.8,85,.06,.12,7,[.4,.25,.12],M.wood);for(let k=0;k<5;k++)L.box(a+2+k%3*.7,.2+(k>2?.36:0),79.4+k%2*.3,.6,.36,.5,[.42,.28,.14],0,k*.2);
+  // the far end: a wide dark opening behind a white half wall, and the passage that leads to the rest of the studio
+  L.carve(14,74,22,78,s.oak,0,2.6);half(19.6,78.3,4,'x',1.05);L.carve(14,70,52,74,s.oak,0,2.9);L.fill(24,70,39,74);L.carve(22,74,42,77,s.oak,0,2.7);L.carve(39,70,42,77,s.oak,0,2.7);L.carve(39,70,52,73,s.oak,0,2.7);for(const x of[29,46])L.light(x,x>40?71.5:75.5,W,.55,9,'panel');rod(30,1.9,76.6,'x',5,.06);
+  L.fans=[[16,h,99,1.7],[16,h,85,1.7]];L.start=[16,111,0];L.subject('spawnroom',16,1.5,94,20)}
+ L.subject('gallery',37,1.6,13,16);L.mobs[0].way.splice(6,0,[60,20],[46,21.8],[43,12],[30,20.6],[22,13.4],[11,13],[13,30],[14,44],[45,71.5],[30,75.5],[17,76],[16,92],[17,76],[30,75.5],[45,71.5]);L.menu=[17.5,1.7,112.6,14.6,1.5,96];return L}}
