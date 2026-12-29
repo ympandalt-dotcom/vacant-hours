@@ -48,3 +48,14 @@ function stillVoice(dt){if(!ac||!slF)return;const e=mobs.find(m=>m.k==='still'),
  if(go&&!e.vo&&d<60)chaseStart();else if(!go&&e.vo)hush();e.vo=go?1:0;
  stillSteps(e,Math.max(0,1-d/34)**1.5,dt);slF.frequency.setTargetAtTime((clear?6500:1500)*(.35+.65*Math.max(0,1-d/48)),t,.2);if(slP.pan)slP.pan.setTargetAtTime(clamp((dx*Math.cos(pl.yaw)-dz*Math.sin(pl.yaw))/(d+2),-.85,.85),t,.1);
  const v=Math.max(0,1-d/60)**1.3*.95;if(go&&d<60){chaseCry(v);if(cryG)cryG.gain.setTargetAtTime(v,t,.15)}}
+// ---------- emote music ----------
+// Plays while you, or a friend near you, do the emote. One loop is 16 beats, and the dance moves on the same beat
+const MATES_FILE='emote_mates.mp3';
+const MATES_LEN=8.89179;let matesBuf=null,matesAsked=false,mates=null;
+function emoteSound(){if(!ac)return;const t=ac.currentTime;
+ if(!matesAsked){matesAsked=true;const dec=a=>ac.decodeAudioData(a,b=>{matesBuf=b},()=>{});try{if(MATES_FILE.startsWith('data:')){const s=atob(MATES_FILE.slice(MATES_FILE.indexOf(',')+1)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);dec(u.buffer)}else fetch(MATES_FILE).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec).catch(()=>{matesAsked=false})}catch(e){}}
+ let who=null,v=0,et=0;if(mode!=='menu'&&mode!=='tv'&&!busy){if(pl.emote==='Best Mates'){who=pl;v=1;et=pl.et}else for(const p of others()){if(p.l!==L.key||p.z||p.emote!=='Best Mates')continue;const k=Math.max(0,1-Math.hypot(p.x-pl.x,p.zz-pl.z)/22)**1.5;if(k>v){v=k;who=p;et=p.et}}}
+ if(mates&&(mates.who!==who||mates.et!==et)){mates.g.gain.setTargetAtTime(0,t,.04);mates.s.stop(t+.25);mates=null}
+ if(!who||!matesBuf)return;
+ if(!mates){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=matesBuf;s.loop=true;s.loopStart=.05;s.loopEnd=.05+MATES_LEN;g.gain.value=0;s.connect(g);g.connect(master);s.start(t,.05+Math.max(0,time-et)%MATES_LEN);mates={who,et,s,g}}
+ mates.g.gain.setTargetAtTime(v*.8,t,.05)}

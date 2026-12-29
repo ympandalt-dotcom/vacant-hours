@@ -21,7 +21,7 @@ const EM={
  'Prince':(t,p)=>K(p,t,.35,kPrince),
  'Follow':(t,p)=>{RA(p,ez(t/.49,[4,-42]),ez(t/.49,[2,26]));LA(p,62,-74);p.spin=-.12;p.head=sn(t*6.4)*.05;st(p,4)},
  'Hypnodance':(t,p)=>{const m=t%6.9<3.45,a=sn(t*5.46);if(m){LA(p,-56+a*6,28);RA(p,28,-6+a*8)}else{RA(p,-56-a*6,28);LA(p,28,-6-a*8)}p.spin=a*.3;p.roll=a*.12;st(p,11,a*9,-a*9)},
- 'Best Mates':(t,p)=>{K(p,t,.12,kMates);p.hr=sn(t*13.1)*.1},
+ 'Best Mates':(t,p)=>{K(p,t,.138934,kMates);p.hr=sn(t*11.306)*.1},
  'AVGN':(t,p)=>K(p,t,.34,kAvgn),
  'Glitter':(t,p)=>K(p,t,.325,kGlit),
  'Angel Sit':(t,p)=>{sit(p);const a=sn(t*2.75);LL(p,42,-4);RL(p,42,-4);LA(p,-28,-62);RA(p,-28,-62);p.roll=a*.13;p.hr=a*.2;p.tilt=.06},
