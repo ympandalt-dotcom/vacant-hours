@@ -7,7 +7,6 @@ const st=(p,s,f=0,g=0,hop=0)=>{p.lo=s*D;p.ro=-s*D;p.ll=-f*D;p.rl=-g*D;p.dy=hop-u
 // key frames: [left out, left up, right out, right up, spin, roll, tilt, feet apart, left leg, right leg, hop, head]
 const mir=k=>[k[2],k[3],k[0],k[1],-k[4],-k[5],k[6],k[7],k[9],k[8],k[10],k[11]],K=(p,t,beat,F)=>{const v=n=>ez(t/beat,F.map(k=>k[n]||0));LA(p,v(0),v(1));RA(p,v(2),v(3));p.spin=v(4)*D;p.roll=v(5)*D;p.tilt=v(6)*D;st(p,v(7),v(8),v(9),v(10));p.head=v(11)*D},both=F=>F.concat(F.map(mir));
 const kPrince=both([[-45,-50,120,-55,-12,0,6,24,18,-10,0,4],[80,-40,80,-40,0,0,0,26,0,0,0,0],[70,-50,125,0,14,4,-3,24,-8,14,0,0]]);
-const kMates=both([[62,-58,82,-22,-6,5,5,12,0,52,0,8],[70,-70,92,-6,-3,3,2,14,0,46,.05,2]]);
 const kAvgn=[[-12,-52,-12,-52,0,0,50,16,8,8,0,-14],[12,-30,-42,-42,14,-6,16,20,42,-12,0,0],[-12,-52,-12,-52,0,0,50,16,8,8,0,-14],[-42,-42,12,-30,-14,6,16,20,-12,42,0,0]];
 const kGlit=both([[42,32,96,-12,-10,6,2,6,0,0,0,0],[90,0,102,-38,0,0,0,4,0,0,0,0],[84,-38,104,-44,8,-3,0,5,0,0,0,0],[90,4,100,-30,0,2,0,4,0,0,.03,0]]);
 const kPara=both([[22,-62,-36,8,-10,0,-2,5,-24,30,0,0],[-58,-16,58,-62,-6,4,4,14,34,0,0,4],[-46,30,50,-72,6,5,0,24,0,0,0,0],[-44,24,42,-78,8,4,0,26,-6,4,.04,0]]);
@@ -21,7 +20,8 @@ const EM={
  'Prince':(t,p)=>K(p,t,.35,kPrince),
  'Follow':(t,p)=>{RA(p,ez(t/.49,[4,-42]),ez(t/.49,[2,26]));LA(p,62,-74);p.spin=-.12;p.head=sn(t*6.4)*.05;st(p,4)},
  'Hypnodance':(t,p)=>{const m=t%6.9<3.45,a=sn(t*5.46);if(m){LA(p,-56+a*6,28);RA(p,28,-6+a*8)}else{RA(p,-56-a*6,28);LA(p,28,-6-a*8)}p.spin=a*.3;p.roll=a*.12;st(p,11,a*9,-a*9)},
- 'Best Mates':(t,p)=>{K(p,t,.138934,kMates);p.hr=sn(t*11.306)*.1},
+ // from his recording: the arm and the leg of one side go out together, the arm to the side and the leg back behind the other one, twice every 2 beats of the music
+ 'Best Mates':(t,p)=>{const c=cs((t-.04)*11.306),k=v=>Math.pow((1+v)/2,1.4),r=k(c),l=k(-c);RA(p,62+c*30,-53+c*43);LA(p,62-c*30,-53-c*43);p.rl=r*34*D;p.ro=r*24*D;p.ll=l*34*D;p.lo=-l*24*D;p.spin=-c*.24;p.roll=c*.1;p.hr=-c*.05;p.dy=(1-c*c)*.035},
  'AVGN':(t,p)=>K(p,t,.34,kAvgn),
  'Glitter':(t,p)=>K(p,t,.325,kGlit),
  'Angel Sit':(t,p)=>{sit(p);const a=sn(t*2.75);LL(p,42,-4);RL(p,42,-4);LA(p,-28,-62);RA(p,-28,-62);p.roll=a*.13;p.hr=a*.2;p.tilt=.06},
