@@ -1,8 +1,8 @@
 // ---------- The Captain's furniture store, inside the Backrooms (south of the arcade room) ----------
 // Laid out after the pictures on the wiki: an indoor car park with the shop front, the big sales floor with a ring of armchairs round a cardboard
 // caveman, the office, and behind the carpet rolls a false bit of Backrooms that leads to the Dead Mall.
-// Change the name on the sign here:
-const STORE_NAME='Captain Farts Furniture',STORE_SIGN=['CAPTAIN FARTS','FURNITURE EMPIRE'];
+// The name shown on screen. The words on the sign itself are a picture, in sign.js
+const STORE_NAME='Cap\'n Farts Kaka Empire';
 const storeCell=j=>!!L&&L.key==='lobby'&&j%L.W>=174&&(j/L.W|0)>=168&&(j/L.W|0)<250;
 // Letters: drawn small in a normal font, then turned into flat strips, so any text works. m puts the middle of the text somewhere, facing +z
 function letters(L,m,t,h,col,mat=0,wide=1){const c=document.createElement('canvas'),R=20,x=c.getContext('2d',{willReadFrequently:true}),F=`900 ${R}px "Arial Black",Impact,Arial,sans-serif`;x.font=F;c.width=Math.ceil(x.measureText(t).width)+4;c.height=R+6;x.font=F;x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,2,c.height/2+1);
@@ -34,9 +34,9 @@ const cable=(L,p)=>{for(let k=0;k+1<p.length;k++){const[a,b]=p[k],[c,d]=p[k+1],n
  // two pillars, a gable, the big sign
  const P=[.5,.42,.27];for(const x of[196.6,209.4]){L.box(x,2.9,186.5,2,5.8,1,P,M.plaster);L.solid(x-1,186,x+1,187,0,6);L.box(x,.25,186.45,2.1,.5,1.1,[.16,.05,.04]);L.box(x,4.3,185.95,.22,.8,.1,[.05,.05,.05]);L.add(G.sphere,mul(T(x,4.4,185.86),S(.2,.34,.16)),[1,.85,.55],M.glow);L.glow(x,4.4,185.7,[1,.75,.4],1.7,-1);L.lights.push({x,z:185,col:[1,.78,.45],I:.55,r:6})}
  L.box(203,4.75,186.7,10.8,3.5,.6,P,M.plaster);for(const q of[-1,1])L.box(203+q*2.9,6.75,186.72,6.3,.9,.5,P,M.plaster,0,-q*.22);L.box(203,6.6,186.75,6,1,.45,P,M.plaster);L.box(203,3.02,186.6,10.8,.14,.8,[.05,.05,.05]);
- L.box(203,4.95,186.3,6.9,2.5,.2,[.05,.03,.02]);L.box(203,5.3,186.2,6.6,1.6,.12,[.75,.36,.05],M.glow);L.box(203,4.12,186.2,6.6,.62,.12,[.02,.018,.015]);
- {const f=(x,y)=>mul(T(x,y,186.13),RY(Math.PI));letters(L,f(203,5.32),STORE_SIGN[0],.74,[.62,.02,.01],M.glow,.79);letters(L,f(203,4.12),STORE_SIGN[1],.34,[1,.82,.5],M.glow,.95)}
- L.glow(203,5.2,185.8,[1,.5,.15],5,-1);L.lights.push({x:203,z:184.6,col:[1,.6,.25],I:.7,r:9});
+ // the sign (sign.js, a real model) is drawn by storeDraw
+ L.sign=mul(T(203,3.09,186.08),mul(RY(Math.PI),S(6.6,6.6,6.6)));storeTexOn(false);signTexOn(false);
+ L.lights.push({x:203,z:184.6,col:[1,.82,.55],I:.8,r:9});
  // glass front: the middle doors stand open
  L.carve(198,187,208,188,s.st_floor,0,3);const FR=[.32,.33,.34];for(const x of[198.05,199.6,201.2,204.8,206.4,207.95])L.box(x,1.5,187.5,.09,3,.12,FR,M.metal);for(const[a,b]of[[198,201.2],[204.8,208]]){L.box((a+b)/2,.06,187.5,b-a,.12,.1,FR);L.box((a+b)/2,2.3,187.5,b-a,.08,.1,FR);L.solid(a,187.4,b,187.6,0,3)}L.box(203,2.45,187.5,3.6,.1,.12,FR);
  for(const q of[-1,1]){L.box(203+q*1.8,1.2,188.3,.07,2.4,1.6,[.12,.15,.17],M.metal);L.solid(203+q*1.8-.05,187.5,203+q*1.8+.05,189.1,0,2.4)}
@@ -107,6 +107,10 @@ let storeTex=null;
 function storeTexOn(on){if(!storeTex){storeTex=texture();const put=im=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,storeTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(im){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([120,110,108,255]));gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=STORE_TEX}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,on?storeTex:modTex);gl.activeTexture(gl.TEXTURE0)}
 function furnDraw(){if(part.dry||!(cam.x>150&&cam.z>140&&cam.z<270))return;storeTexOn(true);for(const f of L.furn){const x=f.x-cam.x,z=f.z-cam.z,d=Math.hypot(x,z);if(d>58||d>3&&x*cam.dx+z*cam.dz<-1.5)continue;model('store',d>13&&f.n!=='caveman'?f.n+'F':f.n,f.m,f.t)}storeTexOn(false)}
-function storeDraw(){if(!L.hangers)return;furnDraw();for(const h of L.hangers)if(!(h.gone>time)&&Math.hypot(h.x-cam.x,h.z-cam.z)<45)rackDraw(T(h.x,0,h.z));
+let signTex;
+function signTexOn(on){if(!signTex){signTex=texture();const put=im=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,signTex);if(im){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([120,100,60,255]));gl.bindTexture(gl.TEXTURE_2D,modTex);gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=SIGN_TEX}
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,on?signTex:modTex);gl.activeTexture(gl.TEXTURE0)}
+function signDraw(){if(part.dry||!L.sign||Math.hypot(203-cam.x,186-cam.z)>60||cam.z>187.5)return;signTexOn(true);model('sign','board',L.sign,[1,1,1]);signTexOn(false)}
+function storeDraw(){if(!L.hangers)return;furnDraw();signDraw();for(const h of L.hangers)if(!(h.gone>time)&&Math.hypot(h.x-cam.x,h.z-cam.z)<45)rackDraw(T(h.x,0,h.z));
  if(hanger&&mode==='play')rackDraw(mul(T(pl.x+Math.cos(pl.face)*.56-Math.sin(pl.face)*.2,pl.y+.62,pl.z-Math.sin(pl.face)*.56-Math.cos(pl.face)*.2),mul(RY(pl.face),mul(RX(-.55),S(.8,.8,.8)))));
  if(gasNow()&&inStore()&&!part.dry)for(const[x,y,z]of L.gas)for(let k=0;k<5;k++){const t=(time*.9+k*.2)%1;sparks.push(x+Math.sin(k*9+time)*t*.6,y+t*1.6,z+Math.cos(k*7+time)*t*.6,-1,.05*(1-t),.08*(1-t),.09*(1-t),.8+t*2.4)}}
