@@ -133,7 +133,7 @@ const DEF={nuthall:['Places','The trail of lights','The Nutcracker\'s halls'],li
  spot15:['Photo spots','By the office tree','Desolate Office'],
  stops:['Places','Three stop signs','The Neighborhood, in the house you can enter'],
  wallroad:['Places','The road up the wall','The Neighborhood'],poles:['Places','Three sinking poles','The Neighborhood'],homedoor:['Places','A house indoors','Down the stairs from Festive Rooms'],
- captain:['Entities','The Captain','Walks round his furniture store. Slow, but he hears you. A coat hanger takes his leg off'],
+ captain:['Entities','The Captain','Walks round his furniture store. He hears you. A coat hanger takes his leg off, but he crawls fast'],
  shopfront:['Places','Captain Farts Furniture','Backrooms, south of the arcade room'],caveman:['Places','The caveman','Captain Farts, between the armchairs'],capoffice:['Places','The Captain\'s office','Captain Farts, back left'],mustgo:['Places','Everything must go','Behind the carpet rolls'],
  spot21:['Photo spots','Among the armchairs','Captain Farts'],gift24:['Festive','Golden gift','The Captain\'s office'],
  window:['Places','Window to nothing','Lobby, far east'],threeslides:['Places','Three slides','Backrooms, south of the low maze'],
@@ -258,7 +258,7 @@ const KIND={
  nutcracker:{ai:'shoot',area:1,see:22,sp:2.3,walk:1.25,eye:1.6,kill:0,stun:3},
  caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
  bellhop:{ai:'ticket',see:15,sp:6.6,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
- captain:{ai:'hunt',see:16,hear:9,sp:4.3,walk:1.3,eye:2.1,kill:1,hit:100},still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
+ captain:{ai:'hunt',see:16,hear:9,sp:4.3,walk:1.3,eye:2.1,kill:1,hit:100,crawl:3.5},still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
  mannequin:{ai:'watched',sp:2.2,eye:1.6,kill:0,gap:2.2},chair:{ai:'watched',sp:2.6,eye:.7,kill:0,gap:1.8},lampman:{ai:'sit',eye:1.3,kill:0},
  mimic:{own:1,eye:1.3,kill:1},misremembered:{own:1,eye:1.3,kill:1},looker:{own:1,eye:1.5,kill:0}};
 function ents(){mobs=L.mobs.map(e=>({...e,y:L.f[L.i(e.x,e.z)],yaw:e.yaw||0,home:[e.x,e.z],hot:0,chase:0,walk:0,wp:0,st:0,t:0,stun:0,still:0,stare:0}));for(const e of mobs){prepModel(e.k);if(e.k==='headhunter'){leave(e);e.no=sv.hh.head;e.hn=sv.hh.rb||''}}own=[];shots=[];spawnT=25+Math.random()*25;ticket=0;fieldT=0;flows.clear()}
@@ -321,7 +321,8 @@ function huntThink(e,q,P,dt){if(e.st===9)return;const i=L.i(e.x,e.z),go=sp=>{if(
 function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fieldT<0){fieldT=.4;const keep=new Set();for(const p of P.slice(0,8)){flows.set(p.id,flow(p.x,p.z,90));keep.add(p.id)}for(const k of flows.keys())if(!keep.has(k))flows.delete(k)}
  for(const p of P){const o=whSeen.get(p.id);if(o!==undefined&&o!==p.wh)for(const e of mobs)if(Math.hypot(e.x-p.x,e.z-p.z)<26&&['hunt','stalk'].includes(KIND[e.k].ai)){e.call=7}whSeen.set(p.id,p.wh);
   if(p.stun&&p.stun[0]!==stunSeen.get(p.id)){stunSeen.set(p.id,p.stun[0]);const e=mobs[p.stun[1]];if(e&&KIND[e.k].stun)e.stun=KIND[e.k].stun;if(e&&KIND[e.k].hit){e.stun=KIND[e.k].hit;e.chase=0}}}
- for(const e of mobs){const q=KIND[e.k],i=L.i(e.x,e.z);e.t+=dt;if(e.stun>0){e.stun-=dt;e.hot=0;e.chase=0;if(q.hit&&e.stun<q.hit-2){const p=P.find(p=>flows.get(p.id)&&flows.get(p.id)[i]>2&&spy(e,p,14));if(p)follow(e,flows.get(p.id),.55,dt)}continue}
+ for(const e of mobs){const q=KIND[e.k],i=L.i(e.x,e.z);e.t+=dt;if(e.stun>0){e.stun-=dt;e.hot=0;e.chase=0;if(q.hit&&e.stun<q.hit-2.5){// on the floor he is still a little faster than you walk, so you have to get out of the gas and run
+    let p=null,b=1e9;for(const o of P){const f=flows.get(o.id),v=f?f[i]:-1;if(v>=0&&v<b&&(spy(e,o,18)||o.id===e.ct&&e.cm>0&&v<45)){b=v;p=o}}if(p){if(spy(e,p,18)){e.ct=p.id;e.cm=5}e.hot=1;follow(e,flows.get(p.id),q.crawl,dt)}e.cm=(e.cm||0)-dt}continue}
   let T=null,r=1e9;for(const p of P){if(q.area&&!inArea(p,e.k))continue;const f=flows.get(p.id),v=f?f[i]:-1;if(v>=0&&v<r){r=v;T=p}}const f=T&&flows.get(T.id),d=T?Math.hypot(e.x-T.x,e.z-T.z):1e9;
   // the Rolling Giant is friendly at first: he stands where he is and does nobody any harm
   if(q.ai==='giant'&&e.t<GIANT_CALM){e.st=0;e.hot=0;continue}
