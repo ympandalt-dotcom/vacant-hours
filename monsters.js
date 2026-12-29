@@ -78,7 +78,7 @@ function modelMesh(k,n){const id='M'+k+n;if(DG[id])return DG[id];const g=MODELS[
  for(let i=0,o=0;i<I.length;i++,o+=12){const a=I[i]*3;v[o]=p[a]/5000;v[o+1]=p[a+1]/5000;v[o+2]=p[a+2]/5000;v[o+3]=q[a]/127;v[o+4]=q[a+1]/127;v[o+5]=q[a+2]/127;v[o+6]=v[o+7]=v[o+8]=k==='headhunter'?1-.97*clamp((v[o+1]-2.385)/.05,0,1):1;v[o+9]=mt;v[o+10]=u[I[i]*2]/65535;v[o+11]=u[I[i]*2+1]/65535;if(J){J[i*4]=w[a];J[i*4+1]=w[a+1];J[i*4+2]=w[a+2]}}
  const d=DG[id]={b:buffer(v),n:I.length};if(J)d.j=buffer(J);return d}
 const GIANT_H=4.6,GIANT_CALM=90;
-const prepModel=k=>{if(k==='giant')giantLoad();if(k==='nutcracker'&&!nutTex)nutLoad();if(k==='captain')capTexOn(false);const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
+const prepModel=k=>{if(k==='giant')giantLoad();if(k==='nutcracker'&&!nutTex)nutLoad();if(k==='captain')capTexOn(false);if(k==='bacterium')bactTexOn(false);const m=MODEL_OF[k];if(m)for(const n of['chair','man','lamp'])if(MODELS[m][n])modelMesh(m,n)};
 function model(k,n,m,tint,B){const d=modelMesh(k,n);if(part.dry)return;const u=P1.u,J=P1.a.aJ;if(B){for(let i=0;i<B.m.length;i++)SKN.set(B.m[i],i*16);gl.bindBuffer(gl.ARRAY_BUFFER,d.j);gl.enableVertexAttribArray(J);gl.vertexAttribPointer(J,3,gl.UNSIGNED_BYTE,false,4,0);gl.uniformMatrix4fv(u['uB[0]'],false,SKN);gl.uniform1f(u.uSkin,1)}
  part('M'+k+n,m,tint,-1);if(B){gl.uniform1f(u.uSkin,0);gl.disableVertexAttribArray(J)}}
 // ---------- A full skeleton with recorded animations (the Bellhop) ----------
@@ -144,8 +144,6 @@ const DRAW={
   for(const[k,s]of[['l',1],['r',-1]])carPut(k,k+'k',S1?0:Math.max(0,Math.cos(e.ph)*s)*lerp(.4,.95,R),mul(m,mul(T(0,1.15,0),mul(RX(-w*s*A),T(0,-1.15,0)))));
   const a=S1?0:e.pa,b=S1?0:e.pb,B=mul(m,mul(T(0,1.15,0),mul(mul(RX(S1?.12:lerp(.07+Math.sin(e.an*2.1)*.04,.27,R)),RY(w*.1)),T(0,-1.15,0))));
   carPut('body'+a,'body'+b,S1?0:sm(e.mx),B,CARPOSE[a],CARPOSE[b]);const f=CAROLER.face;faceM=mul(B,T(f[0],f[1],f[2]))},
- bacterium(e){const k=[.09,.13,.05],k2=[.055,.08,.03];if(!e.st&&!e.scare){const m=at0(e);for(let q=0;q<9;q++){const a=q*.7;part('sphere',mul(m,mul(T(Math.cos(a)*.35,.16+.05*(q%3),Math.sin(a)*.35),S(.6,.34,.5))),q%2?k:k2)}for(let q=0;q<9;q++)limb(m,Math.cos(q)*.4,.3,Math.sin(q)*.4,1.4,.7,.06,k,q*.9);put('skull',mul(m,mul(T(.1,.3,.2),mul(RZ(1.3),RX(.4)))),[.35,.38,.3]);return}
-  const f=ghoul(e,{H:1.15,sh:.75,c:k,t:[.35,.16,.1],al:.95,hs:1.7,lean:.45,hl:.62,aw:.1,lw:.13});for(let q=0;q<20;q++){const a=q*2.1;part('cap',mul(f.b,mul(mul(T(Math.sin(a)*.17,-.05+q*.042,Math.cos(a)*.12),mul(RY(a),RZ(1.1+Math.sin(q)*.5))),S(.05,.2,.05))),q%2?k:k2,18)}for(const h of f.hands)for(let q=0;q<7;q++)part('cap',mul(h,mul(mul(T(0,.05+q*.12,0),mul(RY(q*1.3),RZ(.6))),S(.035,.13,.035))),q%2?k2:k,18);bone(f.n,0,.16,0,.2,.24,.12,k);headOn('skull',mul(f.head(0,.32,.12,-.12),S(1.25,1.25,1.25)))},
  // The Bellhop: his own walk and run, plus tipping his hat, waiting, reading the card and grabbing
  // Poses and timing taken frame by frame from the recording: a bowed walk with limp arms, a loose-armed run, the hat tip and the reading of the card.
  bellhop(e){const s=e.scare,sc=1.27;if(e.gt===undefined)Object.assign(e,{gt:time,gx:e.x,gz:e.z,ph:0,rn:0,mv:0,an:Math.random()*9,sl:e.st,s0:time,w:{}});const dt=clamp(time-e.gt,0,.1),d=Math.min(.6,Math.hypot(e.x-e.gx,e.z-e.gz)),sp=dt?d/dt:0;e.gt=time;e.gx=e.x;e.gz=e.z;e.an+=dt;if(e.sl!==e.st){e.sl=e.st;e.s0=time}
@@ -195,7 +193,7 @@ const DRAW={
 // ---------- Jumpscares ----------
 // When something catches you its face fills the screen for about a second and a half.
 let scare=null;
-const SCARE={nutcracker:{d:.7,s:'wood'},still:{d:.56,s:'still',len:5100},headhunter:{d:1.6,s:'deep',y:.1},caroler:{d:.62,s:'wood'},bacterium:{d:.66,s:'deep',y:.05},bellhop:{d:.62,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
+const SCARE={nutcracker:{d:.7,s:'wood'},still:{d:.56,s:'still',len:5100},headhunter:{d:1.6,s:'deep',y:.1},caroler:{d:.62,s:'wood'},bellhop:{d:.62,s:'scream'},misprint:{d:.64,s:'machine'},giant:{d:1.4,s:'deep'},mimic:{d:.56,s:'scream'},misremembered:{d:.66,s:'wood'},dice:{d:.62,s:'machine'}};
 // The Bellhop does not jump at the screen. You watch him from outside: he grabs you, throws you down and slams your head into the floor.
 let smash=null;
 // Timed to the recording, whose sound is the kill clip: he grabs you from behind, throws you on your face, slams three times, hauls you up, turns you round, and slams you once more.

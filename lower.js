@@ -2,13 +2,13 @@
 // Way 1: a small room off the south edge of the Backrooms, through its door, down the pit with the blue tape, out of a tunnel into a street
 //        where everything is lit red, into the last house on the left, along the corridor and over the edge.
 // Way 2: the Northeast Wing of the Dead Mall.
-// The only way out of the Lower Lobby is a green glow. It keeps moving, and sometimes there is none.
-const LOWX=160,GREEN_T=70,GREEN_ON=48;
+// The only way out of the Lower Lobby is a green glow. Three rooms have it at a time, and every so often it moves. The rest of the Lower Lobby is in depths.js
+const LOWX=160,GREEN_T=100,GREEN_ON=97;
 // the wall under a roof: a triangle on top of a house front
 function gable(L,x,n,z0,z1,h,rg,st){const m=(z0+z1)/2;quad(L.v,[x,h-.02,z0],[x,h-.02,z1],[x,h+rg,m],[x,h+rg,m],[n,0,0],st.w,st.wm)}
 // tall trees with the red light in them
 function redTree(L,x,z,y,h){const R=rng((x*17+z*29|0)+3);L.add(G.cyl,mul(T(x,y+h*.3,z),S(.34,h*.62,.34)),[.24,.12,.1],M.wood);for(let k=0;k<46;k++){const t=k/46,a=k*2.4+R(),r=h*.2*(1-Math.abs(t-.35))*(.5+R()*.6),g=.35+R()*.9,q=.55+R()*.75;L.add(G.sphere,mul(mul(T(x+Math.cos(a)*r,y+h*(.34+t*.66),z+Math.sin(a)*r),RZ(R()*2)),S(q*1.5,q*.8,q*1.2)),[.62*g,.2*g,.17*g],M.grass)}L.solid(x-.2,z-.2,x+.2,z+.2,y,y+h)}
-function buildRed(){const L=newLevel(244,186,{name:'Red Neighborhood',fog:[.0025,.0006,.0006],dens:.02,amb:[.032,.012,.011],start:[58.5,9,Math.PI]}),s=STY,R=rng(4117),RED=[1,.05,.035],W=[1,.95,.78],y=.14;
+function buildRed(){const L=newLevel(LOWW,186,{name:'Red Neighborhood',fog:[.0025,.0006,.0006],dens:.02,amb:[.032,.012,.011],start:[58.5,9,Math.PI]}),s=STY,R=rng(4117),RED=[1,.05,.035],W=[1,.95,.78],y=.14;
  const P=(w,f,c,o)=>sty(w,M.plaster,f,M.carpet,c,M.ceil,o);
  s.r_tun=P([.62,.58,.36],[.42,.37,.22],[.58,.54,.36]);s.r_road=sty([.012,.005,.005],M.plain,[.2,.17,.17],M.asphalt,[.004,.003,.004],M.plain);s.r_walk=sty([.012,.005,.005],M.plain,[.42,.36,.34],M.concrete,[.004,.003,.004],M.plain);
  s.r_lawn=sty([.012,.005,.005],M.plain,[.11,.12,.08],M.grass,[.004,.003,.004],M.plain);const H=(w,m=M.siding)=>sty(w,m,[.1,.08,.08],M.concrete,[.004,.003,.004],M.plain,{opaque:1});
@@ -67,10 +67,10 @@ function buildRed(){const L=newLevel(244,186,{name:'Red Neighborhood',fog:[.0025
  L.light(151,148,[1,.97,.8],.75,11,'panel');L.light(156,142,[1,.95,.7],.4,9,'panel');for(let k=0;k<12;k++)L.box(147+R()*12,.812+k*.0006,139+R()*18,.3,.01,.42,[.78,.76,.6],0,R()*6);
  const low={w:[.62,.63,.28],wm:M.plaster,f:[.62,.63,.28],fm:M.plaster,c:[.4,.38,.24],cm:M.ceil};L.carve(LOWX-1,138,LOWX,145,low,1.9,5.2);L.carve(LOWX-1,151,LOWX,158,low,1.9,5.2);
  lowerLobby(L);
- L.portals=[];L.subject('redstreet',58.5,2,90,40);L.subject('lower',194,-1,142,26);L.spot('spot21',58.5,100);L.items.push({id:'gift21',x:36.6,y,z:133.4},{id:'gift22',x:225.4,y:-4.2,z:170});L.menu=[58.5,2.6,34,60,2.6,80];return L}
+ {const f0=L.fog,a0=L.amb;L.fogAt=x=>{const q=x>=LOWX-.5;L.amb=q?[.03,.031,.013]:a0;L.dens=q?.035:.02;return q?[.0055,.006,.0018]:f0}}L.portals=[];L.subject('redstreet',58.5,2,90,40);L.subject('lower',194,-1,142,26);L.spot('spot21',58.5,100);L.items.push({id:'gift21',x:36.6,y,z:133.4},{id:'gift22',x:225.4,y:-4.2,z:170});L.menu=[58.5,2.6,34,60,2.6,80];return L}
 function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=112,Z1=172,Y=[.95,.96,.5],W=[1,.98,.8];
- const wall=[.4,.38,.2],lip=[.66,.67,.3];s.l_hall=sty(wall,M.plaster,[.36,.28,.15],M.carpet,[.15,.085,.06],M.concrete);s.l_top=sty([.46,.46,.2],M.plaster,[.5,.52,.22],M.carpet,[.15,.085,.06],M.concrete);s.l_dim=sty([.5,.47,.27],M.plaster,[.4,.31,.17],M.carpet,[.45,.42,.27],M.ceil);
- L.carve(X0,Z0,X1,Z1,s.l_hall,F,C);
+ const wall=[.4,.38,.2],lip=[.66,.67,.3];s.l_hall=sty(wall,M.rot,[.36,.28,.15],M.rotf,[.2,.19,.11],M.rotc);s.l_top=sty([.46,.46,.2],M.rot,[.5,.52,.22],M.rotf,[.2,.19,.11],M.rotc);s.l_dim=sty([.5,.47,.27],M.plaster,[.4,.31,.17],M.carpet,[.45,.42,.27],M.ceil);
+ L.carve(X0,Z0,X1,Z1,s.l_hall,F,C);L.greens=[];depths(L);
  const NK=[[182,Z1,0,1],[212,Z1,0,1],[X1,134,1,0],[X1,160,1,0],[170,Z0,0,-1]];
  // the raised green floors: walk up the steps at their ends. A pale lip runs round every edge
  const deck=(a,b,c,d,st)=>{L.carve(a,b,c,d,s.l_top,F+1.35,C);for(let k=0;k<3;k++){const h=F+1.35*(3-k)/4;if(st==='x+')L.carve(c+k,b+1,c+k+1,b+5,s.l_top,h,C);if(st==='x-')L.carve(a-k-1,d-5,a-k,d-1,s.l_top,h,C);if(st==='z+')L.carve(a+1,d+k,a+5,d+k+1,s.l_top,h,C);if(st==='z-')L.carve(c-5,b-k-1,c-1,b-k,s.l_top,h,C)}
@@ -78,7 +78,7 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
  deck(166,120,184,136,'x+');deck(192,140,214,154,'z+');deck(170,146,184,164,'x+');deck(200,116,222,130,'x-');
  const under=(x,z)=>L.f[L.i(x,z)];
  // columns: most stand straight, some have given up
- const col=(x,z,t=0,w=.9)=>{const f=under(x,z),h=C-f;L.box(x,f+h/2,z,w,h+Math.abs(t)*2,w,[.44,.42,.21],M.plaster,0,t);if(!t){L.box(x,f+.16,z,w+.14,.3,w+.14,[.34,.32,.16]);L.box(x,C-.3,z,w+.2,.5,w+.2,[.34,.32,.16])}L.solid(x-w/2,z-w/2,x+w/2,z+w/2,f,C)};
+ const col=(x,z,t=0,w=.9)=>{const f=under(x,z),h=C-f;L.box(x,f+h/2,z,w,h+Math.abs(t)*2,w,[.44,.42,.21],M.rot,0,t);if(!t){L.box(x,f+.16,z,w+.14,.3,w+.14,[.34,.32,.16]);L.box(x,C-.3,z,w+.2,.5,w+.2,[.34,.32,.16])}L.solid(x-w/2,z-w/2,x+w/2,z+w/2,f,C)};
  for(const[x,z,t]of[[163.5,130,0],[163.5,142,0],[163.5,155,0],[176,128,0],[170,133,.1],[182,122,0],[188,132,0],[188,144,-.13],[178,154,0],[182,161,0],[173,160,.07],[190,158,0],[196,134,0],[198,147,0],[206,142.5,0],[211,151,-.09],[206,123,0],[214,119,0],[218,127,.08],[218,136,0],[221,146,0],[216,160,0],[204,163,.12],[194,167,0],[224,166,0],[188,117,0]])col(x,z,t);
  // beams, and a ceiling that is coming down: hanging tiles, bare slots, ducts
  for(let x=X0+8;x<X1;x+=10)L.box(x,C-.35,(Z0+Z1)/2,.5,.7,Z1-Z0,[.24,.2,.11],M.plaster);for(let z=Z0+8;z<Z1;z+=12)L.box((X0+X1)/2,C-.2,z,X1-X0,.4,.4,[.2,.16,.09],M.plaster);
@@ -86,7 +86,7 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
  for(const z of[124,149])L.add(G.cyl,mul(mul(T(194,C-1,z),RZ(1.571)),S(.7,56,.7)),[.2,.18,.12],M.metal);
  // boarded panels along the walls, wide curved plaster like the side of a ship
  for(let x=X0+3;x<X1;x+=6)for(const[z,d]of[[Z0+.1,1],[Z1-.1,-1]]){if([-3,-2,-1,0,1,2,3].some(q=>L.open(x+q,z-d))||NK.some(n=>Math.abs(n[1]-z)<1&&Math.abs(n[0]-x)<4))continue;L.box(x,F+3.4,z+d*.12,4.4,6.4,.22,[.46,.43,.23],M.plaster,0,0,d*.05)}
- for(let z=Z0+5;z<Z1;z+=7)if(z<137||z>159){L.box(X0+.12,F+3.2,z,.2,6,4.6,[.46,.43,.23],M.plaster)}for(let z=Z0+5;z<Z1;z+=7)if(!NK.some(n=>n[0]===X1&&Math.abs(n[1]-z)<4))L.box(X1-.12,F+3.2,z,.2,6,4.6,[.46,.43,.23],M.plaster);
+ for(let z=Z0+5;z<Z1;z+=7)if(z<137||z>159){L.box(X0+.12,F+3.2,z,.2,6,4.6,[.46,.43,.23],M.plaster)}for(let z=Z0+5;z<Z1;z+=7)if(!NK.some(n=>n[0]===X1&&Math.abs(n[1]-z)<4)&&![-2,-1,0,1,2].some(q=>L.open(X1,z+q)))L.box(X1-.12,F+3.2,z,.2,6,4.6,[.46,.43,.23],M.plaster);
  // the lit gallery you can see and never reach
  L.carve(178,105,216,Z0,s.l_dim,1.4,5.2);for(let x=182;x<216;x+=8){L.light(x,108,[1,.8,.45],.95,8,'panel');}L.carve(178,Z0-1,216,Z0,{...s.l_dim,f:lip,fm:M.plaster},2.3,5.2);for(let x=182;x<216;x+=6)L.box(x,3.3,111.5,.5,4,.5,[.44,.42,.21],M.plaster);prop.plant(L,199,1.4,109,1.5);
  // lamps: few, and one that is only a square of light far away
@@ -99,7 +99,7 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
  {const x=187.5,z=126,b=[.08,.08,.06];L.box(x,F+1.2,z,.06,2.4,.06,b);L.box(x+.9,F+1.2,z,.06,2.4,.06,b);for(const q of[0,.9]){L.box(x+q,F+2.5,z,.78,.4,.07,[.78,.76,.6]);sign(L,'EXIT',x+q,F+2.5,z+.05,'+z',.2,[.08,.07,.05],0);sign(L,'EXIT',x+q,F+2.5,z-.05,'-z',.2,[.08,.07,.05],0)}L.solid(x-.1,z-.1,x+1,z+.1,F,F+2.6);L.subject('exits',x+.45,F+2.4,z,12)}
  prop.chair(L,205,F+1.35,151,1);prop.chair(L,180.6,F,143.4,3);prop.table(L,167.4,F,166.6,1.8,.9);
  // the rooms where the green glow can be: a short passage with a round top, plaster walls, a sun drawn by hand, a vent
- L.greens=[];s.l_way=sty([.5,.49,.44],M.plaster,[.2,.19,.17],M.carpet,[.4,.39,.35],M.ceil);
+ s.l_way=sty([.5,.49,.44],M.plaster,[.2,.19,.17],M.carpet,[.4,.39,.35],M.ceil);
  const nook=(x,z,dx,dz)=>{const ax=dx?'x':'z',A=(a,b,c,d,h)=>{const q=[x+(dx?(dx>0?a:-c):b),z+(dz?(dz>0?a:-c):b),x+(dx?(dx>0?c:-a):d),z+(dz?(dz>0?c:-a):d)];L.carve(...q,s.l_way,F,h)};A(0,-1,5,1,F+3);A(5,-3,11,3,F+3.4);
   const cx=x+dx*8,cz=z+dz*8,wx=x+dx*10.93,wz=z+dz*10.93,put=(u,v,w,h,rz,c=[.09,.1,.07])=>dx?L.box(wx,F+v,wz+u,.03,h,w,c,0,0,0,-rz*dx):L.box(wx+u,F+v,wz,w,h,.03,c,0,0,rz);
   for(let k=0;k<26;k++){const a=k/26*6.283;put(Math.cos(a)*.62,1.75+Math.sin(a)*.62,.17,.035,a+1.571)}for(let k=0;k<13;k++){const a=k/13*6.283,r=1.02+(k%2)*.16;for(const q of[-.13,.13])put(Math.cos(a+q*.7)*r,1.75+Math.sin(a+q*.7)*r,.52,.03,a+q*1.6)}for(const q of[-.22,.22]){put(q,1.92,.16,.03,0);put(q,1.88,.05,.05,.785)}put(0,1.72,.03,.2,.1);for(let k=0;k<5;k++)put(-.24+k*.12,1.46-Math.sin(k/4*3.14)*.08,.13,.03,(k-2)*.25);for(let k=0;k<16;k++)put((R()-.5)*4.6,.5+R()*2.4,.3+R()*.7,.02,R()*3);
@@ -111,9 +111,9 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
 // ----- the green glow -----
 // Which room it is in comes from the clock, so everybody sees it in the same place
 let greenK=-1,greenS=0;const arcs=[];
-function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON)return null;return{g:L.greens[Math.abs(Math.imul(n^n>>>7,2654435761)>>>9)%L.greens.length],t,k:n}}
+function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON)return null;const c=L.greens.length,h=Math.abs(Math.imul(n^n>>>7,2654435761)>>>9);let g=null,b=1e9;for(let k=0;k<3;k++){const q=L.greens[(h+k*Math.max(1,Math.floor(c/3)))%c],d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d<b){b=d;g=q}}return{g,t,k:n}}
 function greenTick(dt){if(!L.greens){greenS=0;return}const q=mode==='play'&&pl.x>=LOWX?greenNow():null;greenS+=((q?clamp(q.t/2,0,1)*clamp((GREEN_ON-q.t)/2,0,1):0)-greenS)*Math.min(1,dt*3);if(!q)return;const g=q.g,d=Math.hypot(g.x-pl.x,g.z-pl.z);
- if(q.k!==greenK){greenK=q.k;if(!busy)say('Something green is glowing')}
+ if(q.k!==greenK&&d<45){greenK=q.k;if(!busy)say('Something green is glowing close by')}
  L.gz=(L.gz||0)-dt;if(L.gz<0&&d<40){L.gz=.35+Math.random()*.5;const v=(1-d/40)**2;burst(2600+Math.random()*1800,5,.16*v,.09);tone(96+Math.random()*9,.12*v,.6,0,'sawtooth')}
  if(d<1.9&&!busy&&greenS>.4){L.gz=9;const f=$('flash');f.style.transition='none';f.style.background='#b9ff9a';f.style.opacity=1;setTimeout(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0;setTimeout(()=>f.style.background='',1300)},700);tone(220,.3,1.1);tone(660,.2,1.1,.1);burst(5200,1,.5,.6);portal('lobby')}}
 function greenLight(u){const q=L.greens&&greenS>.02&&cam.x>LOWX-2?greenNow():null;q?gl.uniform4f(u.uGn,q.g.x-q.g.dx*.6,q.g.y+1.9,q.g.z-q.g.dz*.6,2.6*greenS*(.88+.12*Math.sin(time*9)*Math.sin(time*5.3))):gl.uniform4f(u.uGn,0,0,0,0)}

@@ -3,7 +3,7 @@ const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,stencil:tr
 const VS=`attribute vec3 aP,aN,aC;attribute float aM;attribute vec2 aU;attribute vec3 aQ,aR,aJ;uniform float uMix,uSkin;uniform mat4 uB[20];uniform mat4 uVP,uM,uSP;uniform float uPass;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
 void main(){vec3 p0=mix(aP,aQ,uMix),n0=mix(aN,aR,uMix);if(uSkin>.5){float k=aJ.z/255.;mat4 b=uB[int(aJ.x+.5)]*(1.-k)+uB[int(aJ.y+.5)]*k;p0=(b*vec4(p0,1.)).xyz;n0=mat3(b)*n0;}vec4 w=uM*vec4(p0,1.);if(uPass>1.5){w=uSP*w;w/=w.w;}vP=w.xyz;vN=mat3(uM)*n0;vC=aC;vM=aM;vU=aU;gl_Position=uVP*w;}`;
 const FS=`precision highp float;varying vec3 vP,vN,vC;varying float vM;varying vec2 vU;
-uniform vec4 uGn;uniform sampler2D uL,uTV,uK,uA;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP,uGh;uniform vec3 uQD;uniform sampler2D uS,uF;uniform mat4 uFM;uniform float uPass,uPw,uSh,uFS;
+uniform vec4 uGn;uniform sampler2D uL,uTV,uK,uA,uR;uniform vec2 uSz,uRes;uniform vec3 uE,uFog,uAmb,uFP,uFD,uTint,uPl;uniform float uDen,uT,uFl,uMO,uDim,uSelf,uUW,uShot;uniform vec4 uSpk,uQP,uGh;uniform vec3 uQD;uniform sampler2D uS,uF;uniform mat4 uFM;uniform float uPass,uPw,uSh,uFS;
 float far(vec2 q){return dot(texture2D(uS,q),vec4(1.,1./255.,1./65025.,1./16581375.))*48.;}
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -18,7 +18,7 @@ void main(){
  else if(m<3.5){vec2 g=abs(fract(p/1.25)-.5);c*=(.9+.12*n(p*8.))*(1.-.4*smoothstep(.482,.497,max(g.x,g.y))*mix(.3,1.,k));}
  else if(m<4.5){c*=.68+.34*n(p*.7)+(n(p*30.)-.5)*.5*k;c*=1.-.35*smoothstep(.05,.0,abs(n(p*.55+3.)-.5))*k;gloss=.12;}
  else if(m<5.5){float r=floor(p.y/.17),j=floor(p.x/1.7+h(vec2(r,3.)));c*=.68+.5*h(vec2(r,j))+.28*(n(vec2(p.x*2.5,p.y*48.))-.5);c*=1.-.5*smoothstep(.44,.5,abs(fract(p.y/.17)-.5))*k;gloss=.3;}
- else if(m<6.5){vec2 q=p/.5,g=abs(fract(q)-.5);c*=.86+.12*h(floor(q))+.14*n(p*.6);c*=1.-.45*smoothstep(.465,.49,max(g.x,g.y))*mix(.25,1.,k);gloss=.35;if(vP.y<-.28)c*=vec3(.45,.95,.82);}
+ else if(m<6.5){vec2 q=p/.5,g=abs(fract(q)-.5);c*=.86+.12*h(floor(q))+.14*n(p*.6);c*=1.-.45*smoothstep(.465,.49,max(g.x,g.y))*mix(.25,1.,k);gloss=.35;if(vP.y<-.28&&vP.y>-3.9)c*=vec3(.45,.95,.82);}
  else if(m<7.5){vec2 q=vP.xz*1.6;float w=n(q+uT*.5)+n(q*1.9-uT*.42);N=normalize(vec3((n(q+uT*.5+vec2(.2,0.))+n(q*1.9-uT*.42+vec2(.2,0.))-w)*1.1,1.,(n(q+uT*.5+vec2(0.,.2))+n(q*1.9-uT*.42+vec2(0.,.2))-w)*1.1));a=.62;gloss=1.;c*=.8+.35*w;}
  else if(m<8.5)em=c;
  else if(m<9.5){em=texture2D(uTV,vU).rgb*(.9+.1*sin(vU.y*700.))*1.05;vec2 e=vU-.5;em*=1.-dot(e,e)*.6;c=vec3(.02);}
@@ -32,7 +32,14 @@ void main(){
  else if(m<17.5)c*=.6+.5*n(p*.7)+.5*n(p*vec2(26.,19.))*mix(.4,1.,k);
  else if(m<18.5)gloss=.3;
  else if(m<19.5){vec3 t=texture2D(uK,vU).rgb;c*=t*t*1.25;gloss=.08;}
- else if(m>21.5){if(m<22.5){vec2 q=p*1.9;q.x+=.5*mod(floor(q.y),2.);vec2 g=fract(q)-.5;float a2=atan(g.y,g.x),e=length(g),st=smoothstep(.05,.0,e-.13-.13*pow(abs(cos(a2*4.)),3.));c=mix(c*.85,c*vec3(1.9,2.6,2.4)+.015,st*mix(.35,.75,k));c*=.86+.28*n(p*22.)*mix(.4,1.,k);}
+ else if(m>24.5){
+  // the Lower Lobby: plaster (25), carpet (26) and ceiling tiles (27) with cracks, damp and dark roots spreading over them. The pattern is drawn once, by rotTex
+  vec4 t=texture2D(uR,p/8.);float gr=texture2D(uR,p/53.+vec2(m*.37,.2)).a+(m<25.5?smoothstep(-2.,-4.1,vP.y)*.24:.05);
+  if(m<25.5){c*=(.6+.5*t.g)*(1.-.45*t.b*k)*(1.-.4*smoothstep(.62,.8,n(p*vec2(1.3,.45)+31.)));}
+  else if(m<26.5)c*=.5+.42*t.g+(n(p*44.)*.4+.05*sin(p.x*62.))*mix(.4,1.,k);
+  else{vec2 g=abs(fract(p/1.25)-.5);c*=(.75+.3*t.g)*(1.-.4*smoothstep(.482,.497,max(g.x,g.y))*mix(.3,1.,k))*mix(1.,.05,step(.955,h(floor(p/1.25)+3.)));}
+  gr=smoothstep(.55,.83,gr);float v=smoothstep(.05+.2*gr,.01,t.r)*smoothstep(0.,.35,gr);c=mix(c,vec3(.055,.06,.018)*(.55+1.1*t.g),v*.93)*(1.-.35*gr);
+ }else if(m>21.5){if(m<22.5){vec2 q=p*1.9;q.x+=.5*mod(floor(q.y),2.);vec2 g=fract(q)-.5;float a2=atan(g.y,g.x),e=length(g),st=smoothstep(.05,.0,e-.13-.13*pow(abs(cos(a2*4.)),3.));c=mix(c*.85,c*vec3(1.9,2.6,2.4)+.015,st*mix(.35,.75,k));c*=.86+.28*n(p*22.)*mix(.4,1.,k);}
   else if(m>23.5){vec2 q=p*.95,i=floor(q),f=fract(q);float e=h(i)>.5?step(f.x,f.y):step(f.x,1.-f.y);c*=.5+.95*h(i+e*17.3)+.3*n(p*30.)*mix(.4,1.,k);}
   else{float w=sin(p.x*3.1+sin(p.y*1.7)*1.6+n(p*1.3)*4.)*sin(p.y*7.+sin(p.x*2.3)*1.2);c*=.78+.42*smoothstep(-.1,.75,w)+.2*n(p*vec2(6.,34.))*mix(.4,1.,k);}}
  else{vec4 t=texture2D(uA,vU);if(t.a<.45)discard;if(m>20.5)em=c*t.rgb*t.rgb*1.5+.002;c*=t.rgb*t.rgb*1.35;gloss=.1;}
@@ -63,6 +70,11 @@ function texture(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);fo
 const tvTex=texture(),ID=T(0,0,0);
 // The pictures for the Headhunter, Still Life and Lamp Man, all on one sheet
 const modTex=texture();{gl.useProgram(P1.p);gl.uniform1i(P1.u.uA,3);const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,modTex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.activeTexture(gl.TEXTURE0)};im.src=MODELS.tex}
+// One 8 m square of the Lower Lobby's skin, repeating: distance to the nearest root, stains, cracks, and big soft patches that say where roots grow
+{const S=512,px=new Uint8Array(S*S*4),hs=(x,y,k)=>{let q=Math.imul(x*374761+y*668265263+k*1274126177|0,1103515245);q=Math.imul(q^q>>>13,1274126177);return((q^q>>>16)>>>0)/4294967296},ns=(x,y,P,k)=>{const i=Math.floor(x),j=Math.floor(y),w=v=>((v%P)+P)%P;let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=hs(w(i),w(j),k),b=hs(w(i+1),w(j),k),c=hs(w(i),w(j+1),k),d=hs(w(i+1),w(j+1),k);return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g},C=12;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,i=(y*S+x)*4,qx=u*C+(ns(u*18,v*18,18,1)-.5)*1.5,qy=v*C+(ns(u*18,v*18,18,2)-.5)*1.5,bx=Math.floor(qx),by=Math.floor(qy);let a=9,b=9;for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const cx=((bx+k)%C+C)%C,cy=((by+j)%C+C)%C,d=Math.hypot(k+hs(cx,cy,3)*.9-qx+bx,j+hs(cx,cy,4)*.9-qy+by);if(d<a){b=a;a=d}else if(d<b)b=d}
+  const w=Math.abs(ns(u*25+ns(u*14,v*14,14,5)*2,v*34,1e6,6)-.5);px[i]=Math.min(255,(b-a)*255);px[i+1]=(ns(u*9,v*9,9,7)*.45+ns(u*40,v*11,440,8)*.2+ns(u*128,v*128,128,9)*.35)*255;px[i+2]=Math.max(0,1-w/.04)*Math.min(1,Math.max(0,(ns(u*6,v*6,6,10)-.42)*5))*255;px[i+3]=(ns(u*9,v*9,9,11)*.72+ns(u*29,v*29,29,12)*.4)*228}
+ const t=texture();gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S,S,0,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.REPEAT);gl.activeTexture(gl.TEXTURE0);gl.useProgram(P1.p);gl.uniform1i(P1.u.uR,6)}
 // The Caroler's skin lives on its own texture unit for the whole game.
 const carTex=texture();gl.useProgram(P1.p);gl.uniform1i(P1.u.uK,2);
 {const put=img=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,carTex);img?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([60,30,20]));gl.activeTexture(gl.TEXTURE0)};put();const im=new Image();im.onload=()=>put(im);im.src=CAROLER.tex}
@@ -123,7 +135,7 @@ const DEF={nuthall:['Places','The trail of lights','The Nutcracker\'s halls'],li
  gift17:['Festive','Golden gift','Empty Studio, crawl to it'],
  gift18:['Festive','Golden gift','Empty Studio, end of the long hall'],
  speakers:['Places','Room of speakers','Empty Studio'],
- tape:['Places','The pit with blue tape','Backrooms, south, through a small room with a stool'],redstreet:['Places','The red street','Red Neighborhood'],brickhouse:['Places','The last house on the left','Red Neighborhood'],lower:['Places','The Lower Lobby','Over the edge at the end of the long corridor'],exits:['Places','Two exits, no way out','The Lower Lobby'],newing:['Places','Northeast Wing','Dead Mall, middle floor'],gallery:['Places','The grey gallery','Empty Studio'],
+ tape:['Places','The pit with blue tape','Backrooms, south, through a small room with a stool'],redstreet:['Places','The red street','Red Neighborhood'],brickhouse:['Places','The last house on the left','Red Neighborhood'],lower:['Places','The Lower Lobby','Over the edge at the end of the long corridor'],exits:['Places','Two exits, no way out','The Lower Lobby'],rotting:['Places','Rotting away','Lower Lobby, north of the big hall'],deepbelow:['Places','The deep below','Lower Lobby, a pit through many floors'],gallery:['Places','Painting gallery','Lower Lobby, brown walls, roots'],forgotten:['Places','Forgotten','Lower Lobby, an empty room, a round-topped way out'],bacpit:['Photo spots','Bacterial pit','Lower Lobby, next to Rotting away'],centralsun:['Photo spots','Central sun','Lower Lobby, frames inside frames'],overdoor:['Photo spots','Doorway overgrowth','Lower Lobby, a door that will not shut'],tangledtv:['Photo spots','Entangled television','Lower Lobby, a blue light in the dark'],streetsign:['Photo spots','Forgotten street sign','Lower Lobby, follow the arrows'],dontmove:['Photo spots','Don\'t move, stay still','Lower Lobby, a drawing with eyes'],omwindow:['Photo spots','Ominous window','Lower Lobby, green light behind small windows'],hangtile:['Photo spots','Suspended ceiling tile','Lower Lobby, held up by roots'],tilearray:['Photo spots','Tile array','Lower Lobby, an orange room'],warded:['Photo spots','Warded off','Lower Lobby, windows and a dead end sign'],spire:['Photo spots','Cardboard spire','Lower Lobby, in a corner'],drypool:['Places','The empty pool','Lower Lobby, white tiles, no water'],lostroom:['Places','The forgotten home','Lower Lobby, beige walls, wooden floor'],newing:['Places','Northeast Wing','Dead Mall, middle floor'],gallery:['Places','The grey gallery','Empty Studio'],
  spot21:['Photo spots','Middle of the road','Red Neighborhood'],gift21:['Festive','Golden gift','Red Neighborhood, behind a house'],gift22:['Festive','Golden gift','The Lower Lobby, a far corner'],
  fronts:['Places','Red windows','Empty Studio'],
  playroom:['Places','Playroom','Empty Studio'],
@@ -185,7 +197,7 @@ const DEF={nuthall:['Places','The trail of lights','The Nutcracker\'s halls'],li
  misremembered:['Entities','Misremembered','A copy of you. Some follow, some wander, some chase'],
  headhunter:['Entities','Headhunter','Arrives after 10 to 20 minutes. Listens and hunts. Wears the head of the last person he killed'],
  caroler:['Entities','Caroler','Festive Rooms. Freezes while you look, but do not stare for long. Light sets it off'],
- nutcracker:['Entities','Nutcracker','Its own halls past Festive Rooms. If he sees you, he shoots'],bacterium:['Entities','Bacterium','Hides as a nest in the dim wing'],
+ nutcracker:['Entities','Nutcracker','Its own halls past Festive Rooms. If he sees you, he shoots'],bacterium:['Entities','Bacterium','The Lower Lobby. Hides in the roots, runs faster than you. Get out of its sight or crawl into a hole'],
  lampman:['Entities','Lamp man','Friendly. Sits in the blue house, flickers when danger is near'],
  chair:['Entities','Following chair','Harmless. Moves when you look away'],
  bellhop:['Entities','Bellhop','Follow the music, take the card, and let him read it'],
@@ -256,7 +268,7 @@ let mobs=[],own=[],fieldT=0,shots=[],spawnT=40,ticket=0,rolling=null;
 const KIND={
  headhunter:{ai:'stalk',sp:4.9,walk:1.7,eye:2.2,kill:1},
  nutcracker:{ai:'shoot',area:1,see:22,sp:2.3,walk:1.25,eye:1.6,kill:0,stun:3},
- caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6,eye:1.2,kill:1},
+ caroler:{ai:'carol',sp:6.5,walk:1.5,eye:1.6,kill:1,area:1},bacterium:{ai:'nest',sp:6.7,walk:1.9,eye:1.9,kill:1},
  bellhop:{ai:'ticket',see:15,sp:6.6,walk:1.6,eye:1.7,kill:1},misprint:{ai:'hunt',see:17,sp:6.1,walk:2,eye:1.2,kill:1,stun:8},
  captain:{ai:'hunt',see:16,hear:9,sp:4.3,walk:1.3,eye:2.1,kill:1,hit:100,crawl:3.5},still:{ai:'hunt',see:20,hear:13,sp:5.2,walk:1.5,eye:2,kill:1,stun:3},giant:{ai:'giant',sp:6.2,eye:2.4,kill:1},
  mannequin:{ai:'watched',sp:2.2,eye:1.6,kill:0,gap:2.2},chair:{ai:'watched',sp:2.6,eye:.7,kill:0,gap:1.8},lampman:{ai:'sit',eye:1.3,kill:0},
@@ -336,7 +348,7 @@ function simulate(dt){if(!mobs.length)return;const P=targets2();fieldT-=dt;if(fi
    e.in=(e.in||0)+dt;e.stare=clamp(e.stare+(w?dt:-dt*.5),0,9);if(e.stare>4){e.rage=6;e.stare=0}if(P.some(p=>inArea(p)&&beam(p,e)))e.rage=Math.max(e.rage,5);e.hot=0;
    if(e.in>.9&&(!w||e.rage>0)){e.hot=1;follow(e,f,e.rage>0?q.sp+.6:q.sp,dt)}continue}
   if(q.ai==='giant'){const c=(e.t-GIANT_CALM)%31;e.st=c<9?0:c<24?1:2;e.hot=0;const w=P.some(p=>watchedBy(p,e,1.6));if(T&&r<80&&((e.st===1&&!w)||e.st===2)){follow(e,f,e.st===2?q.sp:3.4,dt);e.hot=1}continue}
-  if(q.ai==='nest'){if(!e.st){e.hot=0;if(T&&d<5.5&&r<9&&spy(e,T,6)){e.st=1;e.t=0}}else if(e.st===1){e.hot=1;if(T&&e.t>.8)follow(e,f,q.sp,dt);if(e.t>8||!T){e.st=2;const n=L.nests[Math.random()*L.nests.length|0];e.nf=flow(n[0],n[1])}}else{e.hot=0;follow(e,e.nf,2.4,dt);if(e.nf[L.i(e.x,e.z)]<=0||e.nf[L.i(e.x,e.z)]===undefined)e.st=0}continue}
+  if(q.ai==='nest'){nestThink(e,q,P,dt);continue}
   // The Nutcracker does not care whether you look at him. If he sees you for a moment he levels the gun and fires at where you stand,
   // up to three shots. Keep moving or break his line of sight: then he marches to where you were, looks around and goes back to his round
   if(q.ai==='shoot'){e.hot=0;e.cool=Math.max(0,(e.cool||0)-dt);const vis=P.filter(p=>inArea(p,e.k)&&sees(e,p,q.see)).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z));
@@ -376,10 +388,10 @@ function think(dt){if(sv.calm)return;const host=isHost();if(host)simulate(dt);el
  if(rolling){rolling.t+=dt;if(rolling.t>1.7){const n=rolling.n;rolling=null;if(n===1)return lose('dice');sv.tok+=n===6?40:n*3;save();hud();say(n===6?'A six. +40 shards':`You rolled a ${n}. +${n*3} shards`);chime()}}
  if(mode!=='play'||busy)return;let fear=0;const safe=inLift();
  for(const e of[...mobs,...own]){if(hidden(e))continue;const q=KIND[e.k],d=near(e);
-  if(d<16&&q.kill){const lv=e.walk-(e.lw||0);e.lw=e.walk;e.stp=(e.stp||0)+Math.max(0,lv);if(e.stp>2.2){e.stp=0;const v=.4*(1-d/17);e.k==='caroler'?0:e.k==='captain'?(e.stun>0?burst(420,1,v*.7,.2,'lowpass'):(e.peg=!e.peg)?burst(820,3,v*1.3,.07):burst(170,1,v*1.2,.13,'lowpass')):e.k==='misprint'?burst(1900,5,v,.06):e.k==='giant'?burst(170,1,v*1.4,.2,'lowpass'):burst(260,1,v,.12,'lowpass')}}
-  if(e.hot&&!e.was&&d<20&&q.kill){if(e.k==='still'){}else if(q.ai!=='watched'){tone(98,.25,1.6,0,'sawtooth');tone(104,.2,1.6,0,'sawtooth')}}e.was=e.hot;
+  if(d<16&&q.kill){const lv=e.walk-(e.lw||0);e.lw=e.walk;e.stp=(e.stp||0)+Math.max(0,lv);if(e.stp>2.2){e.stp=0;const v=.4*(1-d/17);e.k==='caroler'||e.k==='bacterium'?0:e.k==='captain'?(e.stun>0?burst(420,1,v*.7,.2,'lowpass'):(e.peg=!e.peg)?burst(820,3,v*1.3,.07):burst(170,1,v*1.2,.13,'lowpass')):e.k==='misprint'?burst(1900,5,v,.06):e.k==='giant'?burst(170,1,v*1.4,.2,'lowpass'):burst(260,1,v,.12,'lowpass')}}
+  if(e.hot&&!e.was&&d<20&&q.kill){if(e.k==='still'||e.k==='bacterium'){}else if(q.ai!=='watched'){tone(98,.25,1.6,0,'sawtooth');tone(104,.2,1.6,0,'sawtooth')}}e.was=e.hot;
   if(q.kill&&(e.hot||q.ai==='watched'))fear=Math.max(fear,e.hot?1.05-d/17:.6-d/16);
-  if(q.kill&&e.hot&&d<(q.hit?1.15:.95)&&Math.abs(e.y-pl.y)<1.6&&!safe&&(e.k!=='bellhop'||e.tgt===me()))return lose(e.k,e);
+  if(q.kill&&e.hot&&d<(q.hit||e.k==='bacterium'?1.15:.95)&&Math.abs(e.y-pl.y)<1.6&&!safe&&(e.k!=='bellhop'||e.tgt===me()))return lose(e.k,e);
   if(e.k==='bellhop'){if(e.st!==e.seen){e.seen=e.st;if(e.tgt===me()){if(e.st===5)setTimeout(()=>{if(e.st!==5||mode!=='play')return;say('Follow the music');if(!bellPlay('task',1)){tone(880,.2,.5);tone(1108,.16,.5,.16);tone(1318,.14,.7,.32)}},800);if(e.st===3)say('He is coming for the card. Stay where you are');if(e.st===6){tone(660,.14,.4);tone(880,.12,.6,.2)}if(e.st===2){say('Time is up. Run');tone(70,.4,1.4,0,'sawtooth')}}}
    if(e.tgt===me()&&(e.st===1||e.st===5)){const t=$('tick');t.hidden=false;t.textContent=e.st===5?'Follow the music':`Follow the music: ${Math.max(0,Math.ceil(e.left))}`;const D=Math.hypot(e.tx-pl.x,e.tz-pl.z);e.mt=(e.mt||0)-dt;if(e.mt<0&&ticket!==e.no){e.mt=.27;e.mn=(e.mn||0)+1;const N2=[659,587,494,587,659,784,659,0,587,523,440,523,587,659,494,0][e.mn%16];if(N2)tone(N2,.2*Math.max(.04,1-D/34)**1.4,.5,0,'triangle')}}else if(e.tgt===me())$('tick').hidden=true}}
  if(!mobs.some(e=>e.k==='bellhop'&&e.tgt===me()&&(e.st===1||e.st===5)))$('tick').hidden=true;
@@ -467,7 +479,7 @@ function drawEnts(){if(!sv.calm&&!smash)for(const e of[...mobs,...own])if(!hidde
  if(L.dice){const r=rolling,m=mul(T(L.dice.x,L.f[L.i(L.dice.x,L.dice.z)]+.2+(r?Math.abs(Math.sin(r.t*7))*.5*(1.7-r.t):0),L.dice.z),r?mul(RX(r.t*13),RZ(r.t*9)):ID),p=pen(m);p('box',0,0,0,.36,.36,.36,[.85,.84,.8]);const n=r?r.n:diceTop,D=[[0,0],[-.1,-.1],[.1,.1],[-.1,.1],[.1,-.1],[-.1,0],[.1,0]];for(const i of[[],[0],[1,2],[0,1,2],[1,2,3,4],[0,1,2,3,4],[1,2,3,4,5,6]][n])p('sphere',D[i][0],.18,D[i][1],.065,.03,.065,[.02,.02,.02]);for(const s of[-1,1]){p('sphere',0,0,s*.18,.07,.07,.03,[.02,.02,.02]);for(const q of[-.09,.09])p('sphere',s*.18,q,q,.03,.07,.07,[.02,.02,.02])}}
  for(const d of L.doors){if(Math.hypot(d.x-cam.x,d.z-cam.z)>45)continue;const m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65))));if(L.hotelDoors){hotelLeaf((a,y,z,w,h,t,c,mt)=>part('box',mul(m,mul(T(.48+a,y,z),S(w,h,t))),c,mt));continue}part('box',mul(m,mul(T(.48,1.1,0),S(.96,2.2,.07))),d.c);for(const y of[.62,1.6])for(const x of[.27,.69])part('box',mul(m,mul(T(x,y,0),S(.31,.74,.1))),d.c.map(v=>v*.84));for(const y of d.k?[.78,1.12,1.42]:[1.02])part('sphere',mul(m,mul(T(.87,y,0),S(.08,.08,.26))),[.7,.55,.2])}
  for(const i of L.items){if(sv.got[i.id])continue;const m=mul(T(i.x,i.y+.04+Math.sin(time*2)*.03,i.z),RY(time*.5)),lt=i.id[0]==='l',go=i.id[0]==='g';part('box',mul(m,mul(T(0,.2,0),S(.52,.38,.4))),go?[.85,.58,.12]:lt?[.08,.3,.15]:[.72,.1,.1]);part('box',mul(m,mul(T(0,.4,0),S(.56,.06,.44))),go?[.7,.08,.08]:[.85,.78,.55]);if(go){part('box',mul(m,mul(T(0,.2,0),S(.1,.39,.41))),[.7,.08,.08]);for(const s of[-1,1])part('sphere',mul(m,mul(T(s*.09,.47,0),S(.18,.12,.1))),[.7,.08,.08])}else for(let k=0;k<5;k++)lt?part('sphere',mul(m,mul(T(-.2+k*.1,.46,(k%2)*.12-.06),S(.08,.1,.08))),BULB[k%4],M.glow):part('cap',mul(m,mul(mul(T(-.2+k*.1,.48,0),RX(k%2?.5:-.5)),S(.05,.12,.05))),k%2?[.8,.1,.1]:[.9,.88,.84])}
- drawCab();greenDraw();fanDraw();storeDraw();
+ drawCab();greenDraw();decoyDraw();fanDraw();storeDraw();
  if(prompt&&prompt.d&&mode==='play'){const d=prompt.d,m=mul(T(d.x,d.y,d.z),mul(d.ax==='x'?RY(1.571):ID,mul(T(-.48,0,0),RY(-d.o*1.65)))),w=[.85,.85,.82];for(const[x,y,a,b]of[[.48,2.2,.96,.014],[.48,.01,.96,.014],[0,1.1,.014,2.2],[.96,1.1,.014,2.2]])part('box',mul(m,mul(T(x,y,0),S(a,b,.1))),w,M.glow)}
  if(mode==='menu'&&L.key==='lobby')DRAW.nutcracker(menuNut)}
 const menuNut={k:'nutcracker',x:99.95,y:0,z:301.75,yaw:-.62,walk:0,chase:0,home:[2,0],menu:1};
@@ -602,9 +614,9 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=
 let plT=0,rmT=0;function tick(dt){if((plT-=dt)<0){plT=1;players()}if((rmT-=dt)<0){rmT=8;remember()}const ico=emOn&&mode==='play'||mode==='panel'&&['store','emote'].includes(draw.v);if(ico)emIcons(dt);
  if(rag)ragTick(dt);if(mode==='panel'&&(!net.on||back!=='play')){if(ico)render();if(net.on){time+=dt;netTick(dt)}return}time+=dt;netTick(dt);drawTV(time);
  if(mode==='menu'){const q=L.menu,a=Math.sin(time*.07)*(L.key==='lobby'?.16:L.key==='portal'?.6:1.6);cam.x=q[0]+a;cam.y=q[1];cam.z=q[2];const dx=q[3]-cam.x,dy=q[4]-cam.y,dz=q[5]-cam.z,d=Math.hypot(dx,dy,dz);cam.dx=dx/d;cam.dy=dy/d;cam.dz=dz/d;dim=L.key==='lobby'?1:.75}
- else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){if(!slideTick(dt))step(dt);for(const d of L.doors){if(!d.want&&!noGo(L.i(d.x,d.z))&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}cabTick(dt);camera();think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);emoteSound();storeTick(dt);powerTick(dt);greenTick(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
+ else{dim=lerp(dim,1,.1);if(mode==='play'&&!busy){if(!slideTick(dt))step(dt);for(const d of L.doors){if(!d.want&&!noGo(L.i(d.x,d.z))&&[...mobs,...own].some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.2))d.want=1;d.o+=clamp(d.want-d.o,-dt*2.6,dt*2.6)}if(tool===3){spk=Math.max(0,spk-dt/28);if(!spk&&!spk0){spk0=1;say('The sparkler went out. Put it away to light another')}}else{spk=Math.min(1,spk+dt/12);spk0=0}cabTick(dt);camera();think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);bactSound(dt);emoteSound();storeTick(dt);powerTick(dt);greenTick(dt);look();if(tool===1){const t=targets(),s=onSpot();$('finder').classList.toggle('lock',!!(t.length||s));$('ft').textContent=t.length?(sv.got[t[0]]?DEF[t[0]][1]:'Something worth keeping'):s?'Photo spot':'Find something worth keeping'}
    $('sta').style.width=pl.sta*100+'%';$('sta').style.background=pl.tired?'#e0342c':'';if([...mobs,...own].some(e=>e.hot&&KIND[e.k].kill&&near(e)<16))dim=.72+Math.sin(time*9)*.1}
-  else{if(net.on&&!busy)think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);emoteSound();if(mode!=='menu')powerTick(dt);camera()}}
+  else{if(net.on&&!busy)think(dt);stillVoice(dt);bellSteps(dt);carSound(dt);bactSound(dt);emoteSound();if(mode!=='menu')powerTick(dt);camera()}}
  tags();
  render();if(shotReq){shotReq=false;snap();$('flash').style.transition='none';$('flash').style.opacity=.75;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0}))}shotLight=Math.max(0,shotLight-dt*4);
  if(mode==='tv')tvv.drawImage(tv,0,0);
