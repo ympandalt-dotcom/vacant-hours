@@ -31,6 +31,11 @@ function nestThink(e,q,P,dt){const i=L.i(e.x,e.z);P=P.filter(p=>p.x>=LOWX&&p.y<1
  const nest=()=>{const f=flow(e.x,e.z),c=L.nests.filter(n=>f[L.i(n[0],n[1])]>6),nr=c.filter(n=>P.some(p=>{const d=Math.hypot(p.x-n[0],p.z-n[1]);return d>13&&d<32})),l=nr.length&&Math.random()<.92?nr:c,n=l[Math.random()*l.length|0];if(!n){e.left=20;set(0);return}set(4);e.gf=flow(n[0]|0,n[1]|0);e.to=n};
  const go=sp=>{if(!e.gf||!(e.gf[i]>0))return true;const x=e.x,z=e.z;follow(e,e.gf,sp,dt);e.jam=Math.hypot(e.x-x,e.z-z)<sp*dt*.2?(e.jam||0)+dt:0;if(e.jam>1){e.jam=0;return true}return false};
  e.hot=0;
+ // walk up to any nest and it is in there: while nobody can see either place, it slips into the nest you are heading for
+ if(e.st===2)e.rest=time+40;if((e.st===0||e.st===4)&&!S&&!(e.rest>time)&&(e.slip=(e.slip||0)-dt)<0){e.slip=.3;const fs=P.map(p=>[p,flows.get(p.id)]).filter(q=>q[1]),hid=(x,z,r)=>!P.some(p=>{const d=Math.hypot(p.x-x,p.z-z);return d<r&&[.6,1.8].some(h=>sight(p.x,p.y+1.6,p.z,x,L.f[L.i(x,z)]+h,z))});
+  if(fs.length&&hid(e.x,e.z,36)){let b=null,bd=Math.min(30,...fs.map(q=>q[1][i]<0?99:q[1][i]-5));for(const n of L.nests)for(const[,f]of fs){const v=f[L.i(n[0],n[1])];if(v>9&&v<bd&&hid(n[0],n[1],24)){bd=v;b=n}}if(b){e.x=b[0];e.z=b[1];e.y=L.f[L.i(e.x,e.z)];e.left=40;e.to=null;set(0);return}}
+  // stand at an empty nest and it comes to see who is there
+  if(!(e.come>time))for(const[p]of fs){const n=L.nests.find(n=>Math.hypot(p.x-n[0],p.z-n[1])<5&&Math.hypot(e.x-n[0],e.z-n[1])>3);if(n){e.come=time+25;set(4);e.gf=flow(n[0]|0,n[1]|0);e.to=n;break}}}
  if(e.st===0){e.left=(e.left??9)-dt;if(S){e.who=S.id;turnTo(e,S.x-e.x,S.z-e.z,.2);set(1)}else if(e.left<0&&P.length)nest();return}
  if(e.st===1){const p=S||P.find(p=>p.id===e.who);if(p){turnTo(e,p.x-e.x,p.z-e.z,dt);e.lx=p.x;e.lz=p.z}if(e.t>1.1)set(2);return}
  if(e.st===2){e.hot=1;if(S){e.lost=0;e.lx=S.x;e.lz=S.z;e.gf=null;follow(e,flows.get(S.id),q.sp,dt)}else{e.lost+=dt;if(!e.gf)e.gf=flow(e.lx,e.lz);if(go(q.sp)||e.lost>2)set(3)}return}

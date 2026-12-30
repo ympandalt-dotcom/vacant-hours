@@ -2,8 +2,10 @@
 // Way 1: a small room off the south edge of the Backrooms, through its door, down the pit with the blue tape, out of a tunnel into a street
 //        where everything is lit red, into the last house on the left, along the corridor and over the edge.
 // Way 2: the Northeast Wing of the Dead Mall.
-// The only way out of the Lower Lobby is a green glow. Five rooms have it at a time, and every three minutes it moves. The rest of the Lower Lobby is in depths.js
-const LOWX=160,GREEN_T=180,GREEN_ON=177;
+// The only way out of the Lower Lobby is a green glow. Every fifteen minutes there is an 18 percent chance that it lights up, in five rooms, for five minutes. The rest of the Lower Lobby is in depths.js
+const LOWX=160,GREEN_T=900,GREEN_ON=300,GREEN_P=18;
+// the same answer for everybody, because it only depends on the clock
+function greenLuck(n){let h=Math.imul(n^n>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return((h^h>>>16)>>>0)%100<GREEN_P}
 // the wall under a roof: a triangle on top of a house front
 function gable(L,x,n,z0,z1,h,rg,st){const m=(z0+z1)/2;quad(L.v,[x,h-.02,z0],[x,h-.02,z1],[x,h+rg,m],[x,h+rg,m],[n,0,0],st.w,st.wm)}
 // tall trees with the red light in them
@@ -112,18 +114,18 @@ function lowerLobby(L){const s=STY,R=rng(90210),F=-4.2,C=6.2,X0=LOWX,X1=228,Z0=1
 // Which room it is in comes from the clock, so everybody sees it in the same place
 let greenK=-1,greenS=0;const arcs=[];
 function greenOn(n){const c=L.greens.length,h=Math.abs(Math.imul(n^n>>>7,2654435761)>>>9);return Array.from({length:Math.min(5,c)},(_,k)=>L.greens[(h+k*2)%c])}
-function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON)return null;let g=null,b=1e9;for(const q of greenOn(n)){const d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d<b){b=d;g=q}}return{g,t,k:n}}
+function greenNow(now=Date.now()/1000){if(!L||!L.greens)return null;const n=Math.floor(now/GREEN_T),t=now-n*GREEN_T;if(t>GREEN_ON||!greenLuck(n))return null;let g=null,b=1e9;for(const q of greenOn(n)){const d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d<b){b=d;g=q}}return{g,t,k:n}}
 // ----- the arrows -----
-// Somebody drew arrows beside the doors. They point the way to the nearest green room, whichever that is now. Some rooms have none
+// Somebody drew arrows beside the doors. They point the way to the nearest green room, and only show while there is one. Some rooms have none
 let trail=null;
 function trailMake(n){const F=-4.2,W=L.W,f=new Int16Array(W*L.H).fill(-1);for(const g of greenOn(n)){const d=flow(g.x,g.z);for(let i=0;i<f.length;i++)if(d[i]>=0&&(f[i]<0||d[i]<f[i]))f[i]=d[i]}
  const hall={x0:LOWX,z0:112,x1:228,z1:172,n:1,doors:[['N',220,5],['N',161,5],['E',118,5],['E',148,4],['S',181,2],['S',211,2],['E',133,2],['E',159,2],['N',169,2]].map(([side,p,w])=>({side,p,w}))},A=[];
  for(const r of[hall,...L.rooms]){if(r.small||r!==hall&&(r.n*7+3)%5===0)continue;let b=null,bd=1e9;for(const o of r.doors){if(o.kind==='crawl')continue;const c=o.p+(o.w>>1),i=o.side==='E'?c*W+r.x1:o.side==='W'?c*W+r.x0-1:o.side==='S'?r.z1*W+c:(r.z0-1)*W+c;if(f[i]>=0&&f[i]<bd){bd=f[i];b=o}}
   if(!b||r!==hall&&L.greens.some(g=>g.x>r.x0&&g.x<r.x1&&g.z>r.z0&&g.z<r.z1&&f[L.i(g.x,g.z)]===0))continue;const w=wallOf(r,b.side,F),v=b.side==='E'||b.side==='W',mid=v?(r.z0+r.z1)/2:(r.x0+r.x1)/2,dir=v?-w.nx:w.nz,lo=v?r.z0:r.x0,hi=v?r.z1:r.x1,after=hi-(b.p+b.w)>1.7,c=after?b.p+b.w+.95:b.p-.95;if(!after&&b.p-lo<1.7)continue;A.push({w,u:(c-mid)*dir,s:(after?-1:1)*dir,at:w.at((c-mid)*dir,1.55),far:bd})}
  return{L,n,A}}
-function trailDraw(){if(part.dry||!L.rooms||cam.x<LOWX-2)return;const n=Math.floor(Date.now()/1000/GREEN_T);if(!trail||trail.L!==L||trail.n!==n)trail=trailMake(n);const c=[.16,.42,.12],line=(a,u0,v0,u1,v1)=>{const p=a.w.at(a.u+(u0+u1)/2*a.s,1.55+(v0+v1)/2,.03),l=Math.hypot(u1-u0,v1-v0)+.03;part('box',mul(mul(T(...p),mul(RY(a.w.ry),RZ(Math.atan2(v1-v0,(u1-u0)*a.s)))),S(l,.045,.012)),c,M.glow)};
+function trailDraw(){if(part.dry||!L.rooms||cam.x<LOWX-2||!greenNow())return;const n=Math.floor(Date.now()/1000/GREEN_T);if(!trail||trail.L!==L||trail.n!==n)trail=trailMake(n);const c=[.16,.42,.12],line=(a,u0,v0,u1,v1)=>{const p=a.w.at(a.u+(u0+u1)/2*a.s,1.55+(v0+v1)/2,.03),l=Math.hypot(u1-u0,v1-v0)+.03;part('box',mul(mul(T(...p),mul(RY(a.w.ry),RZ(Math.atan2(v1-v0,(u1-u0)*a.s)))),S(l,.045,.012)),c,M.glow)};
  for(const a of trail.A)if(Math.hypot(a.at[0]-cam.x,a.at[2]-cam.z)<30&&seenAt(a.at[0],a.at[2])){line(a,-.5,0,.45,0);line(a,.5,0,.2,.24);line(a,.5,0,.2,-.24)}}
-function greenTick(dt){if(!L.greens){greenS=0;return}const q=mode==='play'&&pl.x>=LOWX?greenNow():null;greenS+=((q?clamp(q.t/2,0,1)*clamp((GREEN_ON-q.t)/2,0,1):0)-greenS)*Math.min(1,dt*3);if(!q)return;const g=q.g,d=Math.hypot(g.x-pl.x,g.z-pl.z);
+function greenTick(dt){if(!L.greens){greenS=0;return}const q=mode==='play'&&pl.x>=LOWX?greenNow():null;greenS+=((q?clamp(q.t/2,0,1)*clamp((GREEN_ON-q.t)/2,0,1):0)-greenS)*Math.min(1,dt*3);if(!q)return;const g=q.g,d=Math.hypot(g.x-pl.x,g.z-pl.z);if(L.gn!==q.k){L.gn=q.k;feed('Something green lit up somewhere. Follow the arrows before it goes out')}
  if(q.k!==greenK&&d<60){greenK=q.k;if(!busy)say('Something green is glowing close by')}
  L.gz=(L.gz||0)-dt;if(L.gz<0&&d<60){L.gz=.35+Math.random()*.5;const v=(1-d/60)**1.8;burst(2600+Math.random()*1800,5,.16*v,.09);tone(96+Math.random()*9,.12*v,.6,0,'sawtooth')}
  // it gathers strength before it strikes
