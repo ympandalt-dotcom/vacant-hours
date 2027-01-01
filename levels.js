@@ -118,7 +118,7 @@ const SENTRY=(()=>{const r=[.62,.07,.07],k=[.04,.035,.035],g=[.8,.6,.2],s=[.78,.
 
 // ---------- Level 1: the lobby and the street inside it ----------
 function buildLobby(){
- const L=newLevel(230,352,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
+ const L=newLevel(270,352,{name:'The Lobby',fog:[.034,.03,.018],dens:.026,amb:[.03,.027,.015],start:[16,60,0],step:'soft'}),s=STY,Y=[1,.9,.6],W=[1,.95,.78];
  // street
  L.carve(8,3,24,87,s.walk,.14,16);L.carve(11,3,21,87,s.road,0,16);L.carve(2,3,8,87,s.yard,.14,16);
  [[6,16,s.house2],[24,36,s.house],[52,64,s.house2],[72,83,s.house]].forEach(([a,b,h])=>{L.carve(2,a,8,b,h,4.6,16);
